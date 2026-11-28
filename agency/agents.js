@@ -66,7 +66,17 @@ function pmPrompt(c) {
 }
 
 // Code checks on the AI's output. Returns a log line and sets c.checks[id].flag when something is wrong.
+// Gemini sometimes returns a bare list instead of {"drafts": [...]}; accept both shapes.
+function normalise(id, o) {
+  if (id === "promo" && Array.isArray(o)) return { drafts: o };
+  if (id === "venue" && Array.isArray(o)) return { run_of_show: o, notes: "" };
+  if (id === "promo" && o && !o.drafts) { const k = Object.keys(o).find(k => Array.isArray(o[k])); if (k) return { drafts: o[k] }; }
+  if (id === "venue" && o && !o.run_of_show) { const k = Object.keys(o).find(k => Array.isArray(o[k])); if (k) return { run_of_show: o[k], notes: o.notes || "" }; }
+  return o;
+}
+
 function codeCheck(id, c) {
+  c.out[id] = normalise(id, c.out[id]);
   const o = c.out[id];
   if (id === "promo") {
     const k = CORE.checkCopy(o?.drafts || [], c.D.event); k.flag = k.some(x => !x.ok) || k.length < 6; c.checks.promo = k;
