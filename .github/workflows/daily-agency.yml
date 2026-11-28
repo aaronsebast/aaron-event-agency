@@ -1,0 +1,49 @@
+# Runs the whole agency every morning on GitHub's servers, so it works with your laptop off.
+# Repository secrets (Settings > Secrets and variables > Actions > New repository secret):
+#   GEMINI_API_KEY      free key from https://aistudio.google.com/apikey
+#   SHEET_WEBHOOK_URL   the Apps Script web app URL (ends with /exec)
+#   SHEET_TOKEN         the same secret word you put in Code.gs
+#   SHEET_URL           (optional) link to your Google Sheet, shown in the email
+name: Daily agency run
+
+on:
+  schedule:
+    - cron: "0 6 * * *"        # 06:00 UTC = 08:00 in Riga in winter (09:00 in summer)
+  workflow_dispatch: {}         # adds a "Run workflow" button for demos
+
+permissions:
+  contents: write               # lets the run save its results back into the repo
+
+concurrency:
+  group: daily-agency
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the maths (tests)
+        run: node --test tests/*.test.js
+      - name: Run the agency
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+          SHEET_TOKEN: ${{ secrets.SHEET_TOKEN }}
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+          DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          SIMULATE_SALES: "1"   # adds made-up sales each day so the numbers move; set to "0" when you use real data
+        run: node agency/run.js
+      - name: Save the results to the repo (updates the dashboard)
+        if: always()
+        run: |
+          git config user.name "aaron-agency-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data runs data/tickets.csv
+          git diff --cached --quiet || git commit -m "Agency run $(TZ=Europe/Riga date +%F)"
+          git push

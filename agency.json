@@ -1,0 +1,33 @@
+{
+  "agency": "AARON AI Event Production Agency",
+  "licence": "MIT",
+  "example_event": "Northern Lights Night (fictional), Hall Saule, Riga, 19 December 2026",
+  "schedule": "Every day at 08:00 Riga time (GitHub Actions, 06:00 UTC)",
+  "ledger": ["Timestamp", "Agent Name", "Task Performed", "Output Status"],
+  "team": [
+    { "id": "ticket",  "name": "Box Office Analyst",        "kit": "ad-manager-employee",            "folder": "employees/box-office-analyst",   "reports_to": "Event Producer",
+      "charter": "Reads ticket sales, works out revenue, pace and the sell-out date, spots spikes and slow tiers, and recommends what to push.",
+      "hands_off_to": ["Promo Writer", "Crowd Safety Planner", "Budget Controller"] },
+    { "id": "booking", "name": "Artist Liaison",            "kit": "sales-employee",                 "folder": "employees/artist-liaison",       "reports_to": "Event Producer",
+      "charter": "Chases contracts, riders and travel for every act, checks set times for overlaps and the music cut-off, tracks money still owed.",
+      "hands_off_to": ["Venue & Logistics Planner"] },
+    { "id": "promo",   "name": "Promo Writer",              "kit": "social-media-employee",          "folder": "employees/promo-writer",         "reports_to": "Event Producer",
+      "charter": "Writes posts, stories, the newsletter and SMS in the event's tone, always with the ticket link and never with a banned phrase.",
+      "hands_off_to": [] },
+    { "id": "sponsor", "name": "Sponsorship Lead",          "kit": "sales-employee",                 "folder": "employees/sponsorship-lead",     "reports_to": "Event Producer",
+      "charter": "Cleans the sponsor lead list, scores each brand for fit with the audience and drafts a pitch to the best one.",
+      "hands_off_to": ["Budget Controller"] },
+    { "id": "venue",   "name": "Venue & Logistics Planner", "kit": "gtm-engineer",                   "folder": "employees/venue-planner",        "reports_to": "Event Producer",
+      "charter": "Builds the run-of-show from load-in to load-out and fixes set-time problems so the night fits the venue's rules.",
+      "hands_off_to": ["Crowd Safety Planner"] },
+    { "id": "safety",  "name": "Crowd Safety Planner",      "kit": "customer-satisfaction-employee", "folder": "employees/crowd-safety-planner", "reports_to": "Event Producer",
+      "charter": "Plans guards, entry lanes and capacity for the expected crowd so nobody queues more than 30 minutes and the hall never goes over capacity.",
+      "hands_off_to": ["Budget Controller"] },
+    { "id": "budget",  "name": "Budget Controller",         "kit": "ad-manager-employee",            "folder": "employees/budget-controller",    "reports_to": "Event Producer",
+      "charter": "Keeps the profit and loss up to date, including the other agents' extra costs, and forecasts the break-even date.",
+      "hands_off_to": [] },
+    { "id": "pm",      "name": "Event Producer",            "kit": "chief-of-staff",                 "folder": "employees/event-producer",       "reports_to": "Aaron (human producer)",
+      "charter": "Project manager. Audits every agent's output, approves or flags it, links the findings, writes every task to the Google Sheet ledger and emails the morning brief.",
+      "hands_off_to": ["Aaron (human producer)"] }
+  ]
+}

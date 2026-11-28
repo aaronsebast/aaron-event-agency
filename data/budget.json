@@ -1,0 +1,38 @@
+{
+  "costs": [
+    [
+      "Venue hire",
+      3000
+    ],
+    [
+      "Production and stage design",
+      2200
+    ],
+    [
+      "Sound and light",
+      1800
+    ],
+    [
+      "Bar, door and cloakroom staff",
+      900
+    ],
+    [
+      "Promotion",
+      600
+    ],
+    [
+      "Insurance",
+      350
+    ],
+    [
+      "Other",
+      300
+    ]
+  ],
+  "sponsors_confirmed": [
+    [
+      "Vilnis Craft Soda",
+      500
+    ]
+  ]
+}

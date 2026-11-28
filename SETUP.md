@@ -1,0 +1,108 @@
+# Setup guide
+
+About 15 minutes, all free. You need a GitHub account and a Google account (any Gmail works).
+
+When you're done:
+- the agency runs by itself **every morning at 08:00** (Riga time) on GitHub's servers, with your laptop off
+- every task is written to **your Google Sheet**
+- the Event Producer's brief arrives **in your Gmail inbox**
+- the dashboard website shows the latest run
+
+---
+
+## 1. Put the code on GitHub
+
+Create a new **public** repository called `aaron-event-agency`. Leave it empty: no README, no licence.
+
+Then upload this folder. The easiest way is the command line (or GitHub Desktop, which does the same):
+
+```bash
+cd aaron-event-agency
+git init
+git add -A
+git commit -m "AARON AI Event Production Agency"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/aaron-event-agency.git
+git push -u origin main
+```
+
+> **Uploading in the browser instead?** GitHub's web upload takes at most 100 files at a time, and the `employees/` folder has several hundred. Upload everything except `employees/`, then go to **Actions → Hire the team → Run workflow**. That installs the eight kits on GitHub and commits them for you. Make sure the hidden `.github` folder got uploaded too. If it didn't, create the two files in `.github/workflows/` with **Add file → Create new file** and paste their contents.
+
+## 2. Get a free Gemini API key (2 minutes)
+
+1. Go to **https://aistudio.google.com/apikey** and sign in with your Google account.
+2. Click **Create API key** and copy it. Keep it private.
+
+## 3. Connect the Google Sheet and email (5 minutes)
+
+1. Go to **https://sheets.new** to create a sheet. Call it `Aaron Event Agency · Ledger`.
+2. In the sheet, open **Extensions → Apps Script**.
+3. Delete the code you see, paste in everything from `apps_script/Code.gs`, and change this line to your own secret word:
+   ```js
+   const TOKEN = 'CHANGE-ME-to-a-long-random-secret';
+   ```
+   Something like `northern-lights-7Kq29xP`. Click **Save**.
+4. In the toolbar, choose the function **setup** and press **Run**. Google asks for permission:
+   **Review permissions → your account → Advanced → Go to … (unsafe) → Allow**.
+   This is normal for your own scripts. It needs permission to edit the sheet and send email as you.
+5. Optional: choose **sendTestEmail** and press **Run**. You should get a test email within a minute.
+6. Click **Deploy → New deployment**. Click the gear icon and choose **Web app**, then set:
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+
+   Click **Deploy** and copy the **Web app URL** (it ends with `/exec`).
+7. Paste that URL into a new browser tab. You should see `{"ok":true,...}`. That means the bridge is live.
+
+> **Who gets the email?** By default it goes to the Google account that owns the sheet. To send it somewhere else, put the address in `EMAIL_TO` in Code.gs. After any change to Code.gs, go to **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**, or the old code keeps running.
+
+## 4. Add the secrets on GitHub
+
+In your repository: **Settings → Secrets and variables → Actions → New repository secret**. Add:
+
+| Name | Value |
+|---|---|
+| `GEMINI_API_KEY` | the key from step 2 |
+| `SHEET_WEBHOOK_URL` | the web app URL from step 3 (ends with `/exec`) |
+| `SHEET_TOKEN` | the same secret word you put in Code.gs |
+| `SHEET_URL` | *(optional)* the normal link to your Google Sheet, so the email links to it |
+
+Secrets are hidden. Nobody can read them, including people who can see the public repo.
+
+## 5. Turn on the dashboard website
+
+**Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder: `/docs` → Save.**
+
+After a minute or two it's live at `https://YOUR-USERNAME.github.io/aaron-event-agency/`.
+
+## 6. First run
+
+1. Open the **Actions** tab. If GitHub asks, click **I understand my workflows, go ahead and enable them**.
+2. Click **Daily agency run → Run workflow → Run workflow**.
+3. Wait about 1–2 minutes for the green tick. Then check that:
+   - the Google Sheet has **9 new rows** in the Ledger tab
+   - the **brief is in your inbox** (check spam the first time and mark it "Not spam")
+   - the dashboard shows the new run (refresh after a minute or so)
+
+That's it. From now on it runs **every day at 08:00** by itself.
+
+---
+
+## Good to know
+
+- **Timing.** GitHub's scheduler can start a few minutes late on busy mornings. That's normal.
+- **It keeps itself awake.** GitHub pauses scheduled runs in a public repo after 60 days with no activity. Every run commits its results, so that doesn't happen.
+- **Moving numbers.** `SIMULATE_SALES: "1"` in `.github/workflows/daily-agency.yml` adds a day of made-up ticket sales before each run, so every morning's brief is different. When you use real data, set it to `"0"`.
+- **Your own event.** Replace the files in `data/` (brief, ticket sales export, bookings, venue rules, budget, sponsor leads). The agents read whatever is there.
+- **Run it on your computer.** Install Node 20+, copy `.env.example` to `.env` and fill it in, then run `node agency/run.js`. With no key it does a **dry run** using the prepared example, which is handy for testing the Sheet connection.
+- **Claude instead of Gemini.** Add an `ANTHROPIC_API_KEY` secret and remove `GEMINI_API_KEY`. This one is paid, not free.
+
+## If something goes wrong
+
+| What you see | Fix |
+|---|---|
+| Run is red: *Gemini rejected the API key* | Check the `GEMINI_API_KEY` secret: no spaces, the full key. |
+| *wrong token* | `SHEET_TOKEN` on GitHub must match `TOKEN` in Code.gs exactly. If you changed Code.gs, deploy a **new version**. |
+| *not JSON (is the web app deployed with access "Anyone"?)* | Redeploy the web app with **Who has access: Anyone**, and use the `/exec` URL, not `/dev`. |
+| Ledger fills but no email | Run **sendTestEmail** in Apps Script and look for errors. Check your spam folder. |
+| *HTTP 429* | The free Gemini limit was hit. The agency already waits and retries; just run it again later. |
+| Dashboard still shows old data | Pages takes a minute to update after each run. Refresh with Ctrl+F5. |

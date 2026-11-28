@@ -1,0 +1,13 @@
+{
+  "name": "aaron-event-agency",
+  "version": "1.0.0",
+  "description": "A free, open-source AI event production agency: eight AI agents plan an event, log to a Google Sheet and email a daily brief.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "run": "node agency/run.js",
+    "test": "node --test tests/*.test.js",
+    "build-dashboard": "node scripts/build_dashboard.js"
+  },
+  "engines": { "node": ">=20" }
+}

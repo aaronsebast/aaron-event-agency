@@ -1,0 +1,16 @@
+{
+  "capacity": 600,
+  "entrances": 2,
+  "guests_per_lane_per_min": 2,
+  "peak_arrival_share": 0.7,
+  "peak_window": "22:00-23:00",
+  "guard_ratio": 100,
+  "extra_guards_entrances": 2,
+  "guards_booked": 6,
+  "guard_hours": 8,
+  "guard_rate_eur": 25,
+  "music_end": "02:45",
+  "load_in": "14:00",
+  "doors": "21:00",
+  "lane_staff_cost_eur": 150
+}

@@ -1,0 +1,55 @@
+[
+  {
+    "act": "DJ Kalns",
+    "role": "Headliner",
+    "fee_eur": 2500,
+    "contract_signed": true,
+    "rider_received": true,
+    "travel": "Flight from Berlin not booked yet",
+    "deposit_paid_eur": 1250,
+    "set": [
+      "01:30",
+      "03:00"
+    ]
+  },
+  {
+    "act": "Mira Vale",
+    "role": "Live set",
+    "fee_eur": 1200,
+    "contract_signed": false,
+    "contract_sent": "2026-11-10",
+    "rider_received": false,
+    "travel": "Local",
+    "deposit_paid_eur": 0,
+    "set": [
+      "00:30",
+      "01:45"
+    ]
+  },
+  {
+    "act": "Ostra Duo",
+    "role": "Support",
+    "fee_eur": 600,
+    "contract_signed": true,
+    "rider_received": true,
+    "travel": "Local",
+    "deposit_paid_eur": 300,
+    "set": [
+      "23:00",
+      "00:30"
+    ]
+  },
+  {
+    "act": "Lina K",
+    "role": "Opener",
+    "fee_eur": 250,
+    "contract_signed": true,
+    "rider_received": false,
+    "travel": "Local",
+    "deposit_paid_eur": 0,
+    "set": [
+      "22:00",
+      "23:00"
+    ]
+  }
+]

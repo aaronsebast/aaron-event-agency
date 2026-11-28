@@ -1,0 +1,31 @@
+{
+  "name": "Northern Lights Night",
+  "fictional": true,
+  "date": "2026-12-19",
+  "doors": "21:00",
+  "curfew": "03:00",
+  "venue": "Hall Saule, Riga",
+  "capacity": 600,
+  "link": "northernlights.example.com/tickets",
+  "producer": "Aaron",
+  "tiers": {
+    "Early bird": {
+      "price": 22,
+      "limit": 150
+    },
+    "Regular": {
+      "price": 32,
+      "limit": null
+    },
+    "VIP": {
+      "price": 65,
+      "limit": 60
+    }
+  },
+  "promo_budget": 600,
+  "must_not_say": [
+    "free drinks",
+    "guaranteed",
+    "last tickets"
+  ]
+}
