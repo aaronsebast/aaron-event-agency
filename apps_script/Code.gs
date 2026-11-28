@@ -16,6 +16,7 @@
 const TOKEN = 'CHANGE-ME-to-a-long-random-secret';   // same value as the SHEET_TOKEN secret
 const EMAIL_TO = '';                                  // empty = the Google account that owns this sheet; or 'a@x.com,b@y.com'
 const AGENCY = 'AARON AI Event Production Agency';
+const SEND_HTML = false;                              // true = designed HTML email (Gmail may hold it back for a new sender)
 // --------------------------------------------------------------------------------------------
 
 const LEDGER = 'Ledger';
@@ -103,8 +104,9 @@ function doPost(e) {
     }
     if (body.action === 'brief') {
       const to = recipient_();
-      MailApp.sendEmail({ to: to, subject: String(body.subject || AGENCY + ' brief'), name: 'AARON Event Producer',
-                          htmlBody: String(body.html || ''), body: String(body.text || '') });
+      const subject = String(body.subject || AGENCY + ' brief');
+      if (SEND_HTML) MailApp.sendEmail({ to: to, subject: subject, htmlBody: String(body.html || ''), body: String(body.text || '') });
+      else MailApp.sendEmail(to, subject, String(body.text || ''));   // plain text: the most reliable way into Gmail
       sheet_(BRIEFS, BRIEF_HEADERS)
           .appendRow([String(body.date || ''), String(body.subject || ''), String(body.text || '').slice(0, 45000), to, new Date()]);
       return json_({ ok: true, to: to });
