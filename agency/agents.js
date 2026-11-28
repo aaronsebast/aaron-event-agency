@@ -20,6 +20,11 @@ function house(today) {
   return `You work in AARON, a small AI event production agency. The event is fictional and the facts below are the only truth: never invent numbers, names or dates. Write in plain, warm, natural English like a capable colleague, short sentences, no hype words, no emoji, no headings. Use **bold** only for the key figures. Today is ${today}.`;
 }
 
+function keyFacts(c) {
+  const E = c.D.event, T = c.R.T, Bu = c.R.Bu, S = c.R.S;
+  return `KEY FACTS (computed by code, always correct): event ${E.name} on ${E.date} at ${E.venue}, doors ${E.doors}, music ends ${c.D.venue.music_end}, capacity ${E.capacity}. Sold ${T.sold} (${eur(T.revenue)} ticket revenue), ${T.left} left, selling about ${T.pace.toFixed(1)} a day, sell-out forecast ${T.selloutDate || "not before the event"}. VIP ${T.vip.sold}/${T.vip.limit}. Guards needed ${S.need}, booked ${S.booked}. Peak entry wait ${S.entry.wait} min with ${S.entry.lanes} lanes, ${S.fix.wait} min with ${S.fix.lanes}. Costs with safety fixes ${eur(Bu.totalFix)}, income so far ${eur(Bu.ticketRevenue + Bu.sponsor)}, break-even forecast ${Bu.gapToBreakEven <= 0 ? "reached" : Bu.beDate}.`;
+}
+
 // ctx = { D, R, out, checks, today }
 const STEPS = {
   ticket: {
@@ -39,7 +44,7 @@ const STEPS = {
   sponsor: {
     json: true,
     task: c => `Cleaned ${CORE.parseCSV(c.D.sponsors_csv).length} sponsor leads (${c.R.Sp.dropped.length} dropped), scored ${c.R.Sp.prospects.length}, drafted 1 pitch`,
-    prompt: c => `${house(c.today)}\nYou are the Sponsorship Lead. Score each prospect 1-10 for fit with this event and its audience, with a one-sentence reason. Then write a short, friendly pitch email (under 170 words, signed "Aaron, Northern Lights Night") to the best prospect, proposing something concrete and low-risk for them.\nAUDIENCE: students and young professionals aged 20-35 in Riga.\nALREADY CONFIRMED: ${JSON.stringify(c.D.budget.sponsors_confirmed)}\nPROSPECTS (cleaned by code): ${JSON.stringify(c.R.Sp.prospects.map(({ company, contact, email, category, audience, past_events, note }) => ({ company, contact, email, category, audience, past_events, note })))}\nReturn JSON only: {"scores":[{"company":"...","score":0,"why":"..."}],"pitch":{"to":"email","subject":"...","body":"..."}}`,
+    prompt: c => `${house(c.today)}\nYou are the Sponsorship Lead. Use only these event details: ${keyFacts(c)}\nScore each prospect 1-10 for fit with this event and its audience, with a one-sentence reason. Then write a short, friendly pitch email (under 170 words, signed "Aaron, Northern Lights Night") to the best prospect, proposing something concrete and low-risk for them.\nAUDIENCE: students and young professionals aged 20-35 in Riga.\nALREADY CONFIRMED: ${JSON.stringify(c.D.budget.sponsors_confirmed)}\nPROSPECTS (cleaned by code): ${JSON.stringify(c.R.Sp.prospects.map(({ company, contact, email, category, audience, past_events, note }) => ({ company, contact, email, category, audience, past_events, note })))}\nReturn JSON only: {"scores":[{"company":"...","score":0,"why":"..."}],"pitch":{"to":"email","subject":"...","body":"..."}}`,
   },
   venue: {
     json: true,
@@ -57,7 +62,7 @@ const STEPS = {
 };
 
 function pmPrompt(c) {
-  return `${house(c.today)}\nYou are the Event Producer, the project manager. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: c.checks.promo, venue: c.checks.venue })}\nOUTPUTS: ${JSON.stringify(c.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}`;
+  return `${house(c.today)}\nYou are the Event Producer, the project manager.\n${keyFacts(c)}\nJudge every output against these key facts: flag an agent only when it states something that contradicts them, breaks the rules in the brief, or misses something important. A sell-out forecast before the event date is normal, not a contradiction. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: c.checks.promo, venue: c.checks.venue })}\nOUTPUTS: ${JSON.stringify(c.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}`;
 }
 
 // Code checks on the AI's output. Returns a log line and sets c.checks[id].flag when something is wrong.
