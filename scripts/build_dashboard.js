@@ -7,7 +7,9 @@ const j = o => JSON.stringify(o).replace(/<\//g, "<\\/");
 let t = fs.readFileSync(path.join(__dirname, "dashboard_template.html"), "utf8");
 const core = fs.readFileSync(path.join(ROOT, "agency", "core.js"), "utf8");
 const examples = JSON.parse(fs.readFileSync(path.join(ROOT, "agency", "examples.json"), "utf8"));
-t = t.replace("/*CORE*/", () => core).replace("/*DATA*/", () => j(loadData(ROOT))).replace("/*EXAMPLE*/", () => j(examples)).replace('/*HOST*/"claude"', '"pages"');
+const mod = (name, file) => `def(${JSON.stringify(name)}, function (require, module) {\n${fs.readFileSync(path.join(ROOT, "agency", file), "utf8")}\n});`;
+const shim = `\nconst MODS = {};\n(function () {\n  const req = n => n === "./core" ? CORE : MODS[n.replace("./", "")];\n  function def(name, fn) { const module = { exports: {} }; fn(req, module); MODS[name] = module.exports; }\n  ${mod("agents", "agents.js")}\n  ${mod("brief", "brief.js")}\n})();\nconst AG = MODS.agents, BR = MODS.brief;\n`;
+t = t.replace("/*CORE*/", () => core + shim).replace("/*DATA*/", () => j(loadData(ROOT))).replace("/*EXAMPLE*/", () => j(examples)).replace('/*HOST*/"claude"', '"pages"');
 const head = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n`;
 // the template starts with <title>, <meta>, <link> and <style>: keep those in <head>, the rest in <body>
 const cut = t.indexOf("</style>") + "</style>".length;

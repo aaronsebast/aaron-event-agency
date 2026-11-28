@@ -102,4 +102,4 @@ function finalStatus(id, c, failed) {
   return base;
 }
 
-module.exports = { AGENTS, NAME, STEPS, pmPrompt, codeCheck, finalStatus, nice };
+module.exports = { AGENTS, NAME, STEPS, pmPrompt, codeCheck, finalStatus, nice, normalise, keyFacts };

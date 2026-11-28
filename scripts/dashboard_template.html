@@ -246,6 +246,24 @@ details.raw pre{margin:0;padding:0 16px 16px;font-family:var(--mono);font-size:1
 .split ul{margin:0;padding-left:18px;color:var(--text)} .split li{margin:6px 0}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);font-size:12.5px;text-align:center}
 
+/* live mode: progress + connect panel */
+.prog{height:2px;background:rgba(243,235,221,.08);margin:14px 0 0;position:relative;overflow:hidden;display:none}
+.prog.on{display:block}
+.prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--goldDim),var(--gold2));transition:width .6s ease}
+.prog-txt{display:none;font-family:var(--mono);font-size:11.5px;color:var(--gold2);margin-top:8px;letter-spacing:.04em}
+.prog-txt.on{display:block}
+.veil{position:fixed;inset:0;background:rgba(5,4,3,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.veil.on{display:flex}
+.panel{width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#1E1915,#120F0C);border:1px solid var(--line2);padding:30px 28px 24px;position:relative;box-shadow:0 40px 80px -20px rgba(0,0,0,.9)}
+.panel:before{content:"";position:absolute;inset:6px;border:1px solid var(--line);pointer-events:none}
+.panel h3{font-size:28px;margin:6px 0 4px}
+.panel p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.panel .fld{margin-bottom:14px}
+.panel .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.panel .x{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;z-index:1}
+.conn{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:14px;color:var(--muted)}
+.conn span:before{content:"○ ";color:var(--faint)} .conn span.y:before{content:"● ";color:var(--ok)} .conn span.n:before{content:"● ";color:var(--bad)}
+
 @media (max-width:980px){
   .kpis{grid-template-columns:1fr 1fr}
   .kpi.ring{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}
@@ -299,9 +317,12 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);f
     <button class="btn primary" id="btnLive" disabled>Run live with AI</button>
     <button class="btn" id="btnReplay">Replay example</button>
     <button class="btn" id="btnStop" style="display:none">Stop</button>
+    <button class="btn" id="btnConnect" style="display:none">Connect</button>
+    <a class="btn" id="btnGh" style="display:none;text-decoration:none" target="_blank" rel="noopener">Run on GitHub</a>
     <select class="tier" id="tier" aria-label="AI speed"><option value="quick">Fast model</option><option value="default">Thorough model</option></select>
     <div class="ctl-note" id="ctlNote">Checking whether live AI is available…</div>
   </div>
+  <div class="prog" id="prog"><b id="progBar"></b></div><div class="prog-txt" id="progTxt"></div>
 
   <nav class="tabs" role="tablist" id="tabs">
     <button class="tab" role="tab" data-p="room" aria-selected="true">Control room</button>
@@ -403,6 +424,19 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);f
     </div>
   </section>
 </main>
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="panel">
+  <button class="x" id="cClose" aria-label="Close">×</button>
+  <div class="sc">Connect the agency</div>
+  <h3 class="serif" id="cTitle">Run it live, <em style="color:var(--gold2)">right here</em></h3>
+  <p>Paste your keys once. They are saved only in this browser on this device, never in the website or on GitHub. Anyone else who opens the site sees the latest morning run.</p>
+  <div class="fld"><label for="cKey">Gemini API key</label><input id="cKey" type="password" autocomplete="off" placeholder="AQ.… or AIza…"><small>From aistudio.google.com/apikey. Needed for live AI.</small></div>
+  <div class="fld"><label for="cUrl">Google Sheet web app URL</label><input id="cUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><small>Optional. With it, the run writes the ledger and emails the brief.</small></div>
+  <div class="fld"><label for="cTok">Secret word</label><input id="cTok" type="password" autocomplete="off" placeholder="the TOKEN from Code.gs"></div>
+  <div class="fld"><label for="cSheet">Google Sheet link</label><input id="cSheet" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…"><small>Optional. Shown as a link in the email.</small></div>
+  <div class="row"><button class="btn primary" id="cSave">Save &amp; test</button><button class="btn" id="cForget">Forget on this device</button></div>
+  <div class="conn" id="cStatus"></div>
+  <div class="msg" id="cMsg"></div>
+</div></div>
 <footer><div class="wrap">AARON · AI Event Production Agency · Prototype · Northern Lights Night and every company named here are fictional.</div></footer>
 
 <script>
@@ -610,10 +644,97 @@ async function ask(id, prompt, { json = false, onText = () => {}, instant = fals
   if (S.mode === "example") {
     const v = EXAMPLE[id]; await fakeStream(typeof v === "string" ? v : JSON.stringify(v, null, 1), onText, instant); return clone(v);
   }
+  if (HOST === "pages") return await geminiAsk(prompt, { json, onText });
   const o = { modelTier: S.tier, signal: S.ctl.signal };
   if (json) return await S.sample.json(prompt, o);
   o.onText = u => onText(u.text);
   return (await S.sample(prompt, o)).text;
+}
+
+/* ---------- browser live mode (GitHub Pages): Gemini + Apps Script bridge ---------- */
+const CFG = { key: "", url: "", token: "", sheet: "" };
+try { Object.assign(CFG, JSON.parse(localStorage.getItem("aaron-agency-connect") || "{}")); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem("aaron-agency-connect", JSON.stringify(CFG)); } catch (e) {} };
+const GM = { model: null };
+function parseJSON(text){
+  const t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  try { return JSON.parse(t); } catch (e) { const a = t.indexOf("{"), b = t.lastIndexOf("}"), c = t.indexOf("["), d = t.lastIndexOf("]");
+    if (a >= 0 && b > a) try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {}
+    if (c >= 0 && d > c) return JSON.parse(t.slice(c, d + 1));
+    throw new Error("The AI did not return valid JSON"); }
+}
+async function geminiAsk(prompt, { json = false, onText = () => {} } = {}){
+  if (!CFG.key) throw { code: "no_key", message: "Add your Gemini key in Connect" };
+  const models = GM.model ? [GM.model] : ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-lite-latest"];
+  let last;
+  for (const model of models) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (S.ctl.signal.aborted) throw { code: "cancelled" };
+      let res;
+      try {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+          method: "POST", signal: S.ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": CFG.key },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 4096, ...(json ? { responseMimeType: "application/json" } : {}) } }) });
+      } catch (e) { if (S.ctl.signal.aborted) throw { code: "cancelled" }; last = new Error("network problem reaching Gemini"); await sleep(1500); continue; }
+      if (!res.ok) {
+        const body = await res.text(); last = new Error(`Gemini ${model} ${res.status}: ${body.replace(/\s+/g, " ").slice(0, 140)}`);
+        if (res.status === 401 || res.status === 403) throw { code: "bad_key", message: "Gemini rejected the key. Check it in Connect." };
+        if (res.status === 404 || res.status === 400) break;
+        if (res.status === 429 && /limit: ?0\b|PerDay|per day/i.test(body)) break;
+        if (res.status === 429 || res.status >= 500) {
+          const hint = Number((body.match(/retry in ([\d.]+)s/i) || body.match(/"retryDelay":\s*"(\d+)s"/) || [])[1]);
+          const wait = Math.min(isFinite(hint) && hint > 0 ? hint * 1000 + 500 : attempt * 6000, 30000);
+          log(`   ↳ Gemini is busy, waiting ${Math.round(wait / 1000)} s`, "w"); await sleep(wait); continue;
+        }
+        throw last;
+      }
+      const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", text = "";
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true }); let i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if (!line.startsWith("data:")) continue;
+          try { const j = JSON.parse(line.slice(5)); const piece = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join(""); if (piece) { text += piece; onText(text); } } catch (e) {}
+        }
+      }
+      if (!text.trim()) { last = new Error("empty answer from Gemini"); continue; }
+      if (GM.model !== model) log(`   ↳ model: ${esc(model)}`, "t");
+      GM.model = model;
+      return json ? parseJSON(text) : text.trim();
+    }
+  }
+  throw last || new Error("Gemini did not answer");
+}
+async function bridge(body){
+  const res = await fetch(CFG.url, { method: "POST", body: JSON.stringify({ token: CFG.token, ...body }) });
+  const txt = await res.text(); try { return JSON.parse(txt); } catch (e) { return { ok: false, error: "the web app did not answer with JSON" }; }
+}
+const ctxAG = () => ({ D: S.D, R: S.R, out: S.out, checks: S.checks, today: REPORT_DATE });
+async function deliver(){
+  const live = HOST === "pages" && S.mode === "live" && CFG.url && CFG.token;
+  if (!live) { S.ledger.push({ ts: stamp(), agent: "Event Producer", task: "Producer's brief emailed (preview)", status: "Sent (prototype preview)", id: "pm" }); return; }
+  progress(8, "Emailing the brief and writing the Google Sheet");
+  log(`<span class="a">Event Producer</span> · emailing the brief and writing the Google Sheet`);
+  let st = "Failed", to = "";
+  try {
+    const b = BR.compose({ D: S.D, R: S.R, out: S.out, ledger: S.ledger, today: REPORT_DATE, mode: "gemini", dashboardUrl: location.origin + location.pathname, sheetUrl: CFG.sheet || "" });
+    const r = await bridge({ action: "brief", subject: b.subject, html: b.html, text: b.text, date: REPORT_DATE });
+    st = r.ok ? "Sent" : "Failed: " + r.error; to = r.to || "";
+  } catch (e) { st = "Failed: " + (e.message || e); }
+  S.ledger.push({ ts: stamp(), agent: "Event Producer", task: `Producer's brief emailed${to ? " to " + to : ""}`, status: st, id: "pm" });
+  log(`   ↳ brief: ${esc(st)}${to ? " (" + esc(to) + ")" : ""}`, /^Sent/.test(st) ? "ok" : "e");
+  try { const r = await bridge({ action: "log", rows: S.ledger.map(r => [r.ts, r.agent, r.task, r.status]) });
+    log(r.ok ? `   ↳ ${r.added} rows written to the Google Sheet` : "   ↳ sheet: " + esc(r.error), r.ok ? "ok" : "e");
+  } catch (e) { log("   ↳ sheet: " + esc(e.message || e), "e"); }
+}
+let progT0 = 0;
+function progress(step, label){
+  const on = step != null; $("#prog").classList.toggle("on", on); $("#progTxt").classList.toggle("on", on);
+  if (!on) return; if (step === 0) progT0 = Date.now();
+  $("#progBar").style.width = Math.min(100, step / 8 * 100) + "%";
+  const s = Math.round((Date.now() - progT0) / 1000);
+  $("#progTxt").textContent = `${Math.min(step + 1, 8)} / 8 · ${label} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 const HOUSE = `You work in AARON, a small AI event production agency. The event is fictional and the facts below are the only truth: never invent numbers, names or dates. Write in plain, warm, natural English like a capable colleague, short sentences, no hype words, no emoji, no headings. Use **bold** only for the key figures. Today is ${REPORT_DATE}.`;
@@ -653,6 +774,7 @@ function finalStatus(id){
 }
 
 function codeCheck(id){
+  if (typeof AG !== "undefined" && AG.normalise) S.out[id] = AG.normalise(id, S.out[id]);
   const D = S.D, o = S.out[id];
   if (id === "promo") { const c = CORE.checkCopy(o?.drafts || [], D.event); S.checks.promo = c; c.flag = c.some(x => !x.ok) || c.length < 6; return c.flag ? `code check: ${c.filter(x => !x.ok).length} draft(s) flagged (${[...new Set(c.flatMap(x => x.banned))].join(", ") || "missing link"})` : "code check: all drafts pass"; }
   if (id === "venue") { const v = CORE.validateRunOfShow(o?.run_of_show || [], D.venue); S.checks.venue = v; v.flag = !v.ok; return v.ok ? `code check: passes, music ends ${v.lastMusic}` : "code check failed: " + v.errs.join("; "); }
@@ -665,7 +787,7 @@ const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, "0");
 async function runCycle(mode, instant = false){
   if (S.running) return;
   S.mode = mode; S.running = true; S.ctl = new AbortController(); S.out = {}; S.checks = {}; S.status = {}; S.ledger = []; S.runAt = stamp();
-  $("#modeTxt").textContent = mode === "live" ? "Live AI" : (LATEST ? "Last run · " + LATEST.ran_at.slice(5, 16).replace("-", "/") : "Example replay"); $("#modeBadge").classList.toggle("live", mode === "live");
+  $("#modeTxt").textContent = mode === "live" ? "Live AI · running" : (LATEST ? "Last run · " + LATEST.ran_at.slice(5, 16).replace("-", "/") : "Example replay"); $("#modeBadge").classList.toggle("live", mode === "live");
   $("#btnStop").style.display = instant ? "none" : ""; $("#btnLive").disabled = true; $("#btnReplay").disabled = true;
   $("#log").innerHTML = ""; renderRoster(); renderAll();
   log(`<span class="a">Event Producer</span> · morning run for ${esc(S.D.event.name)}${mode === "example" ? " (prepared example)" : " (live AI, " + (S.tier === "quick" ? "fast" : "thorough") + " model)"}`);
@@ -677,7 +799,8 @@ async function runCycle(mode, instant = false){
       writing(a.name, "");
       if (!instant) await sleep(mode === "example" ? 260 : 0);
       try {
-        const res = await ask(a.id, st.prompt(), { json: !!st.json, instant, onText: t => writing(a.name, t) });
+        if (mode === "live" && HOST === "pages") progress(AGENTS.indexOf(a), a.name);
+        const res = await ask(a.id, HOST === "pages" ? AG.STEPS[a.id].prompt(ctxAG()) : st.prompt(), { json: !!st.json, instant, onText: t => writing(a.name, t) });
         S.out[a.id] = res;
         const c = codeCheck(a.id);
         if (c) log(`   ↳ ${esc(c)}`, S.checks[a.id]?.flag ? "w" : "ok");
@@ -685,7 +808,7 @@ async function runCycle(mode, instant = false){
         log(`   ↳ done`, "ok");
       } catch (e) {
         if (e?.code === "cancelled" || e?.name === "AbortError" || S.ctl.signal.aborted) throw { code: "cancelled" };
-        if (["not_granted", "sampling_disabled", "session_expired"].includes(e?.code)) throw e;
+        if (["not_granted", "sampling_disabled", "session_expired", "bad_key", "no_key"].includes(e?.code)) throw e;
         setStatus(a.id, "failed"); log(`   ↳ failed: ${esc(e?.message || e?.code || e)}`, "e");
       }
       S.ledger.push({ ts: stamp(), agent: a.name, task: st.task(), status: S.status[a.id] === "failed" ? "Failed" : S.checks[a.id]?.flag ? "Completed - needs review" : "Completed", id: a.id });
@@ -694,28 +817,31 @@ async function runCycle(mode, instant = false){
     // producer
     setStatus("pm", "working"); log(`<span class="a">Event Producer</span> · auditing ${Object.keys(S.out).length} outputs and linking findings`);
     writing("Event Producer", "");
-    const pmPrompt = `${HOUSE}\nYou are the Event Producer, the project manager. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: S.checks.promo, venue: S.checks.venue })}\nOUTPUTS: ${JSON.stringify(S.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}`;
+    if (mode === "live" && HOST === "pages") progress(7, "Event Producer");
+    const pmPrompt = HOST === "pages" ? AG.pmPrompt(ctxAG()) : `${HOUSE}\nYou are the Event Producer, the project manager. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: S.checks.promo, venue: S.checks.venue })}\nOUTPUTS: ${JSON.stringify(S.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}`;
     try { S.out.pm = await ask("pm", pmPrompt, { json: true, instant, onText: t => writing("Event Producer", t) }); }
-    catch (e) { if (S.ctl.signal.aborted || e?.code === "cancelled") throw { code: "cancelled" }; if (["not_granted", "sampling_disabled", "session_expired"].includes(e?.code)) throw e; log(`   ↳ review failed: ${esc(e?.message || e)}`, "e"); S.out.pm = null; }
+    catch (e) { if (S.ctl.signal.aborted || e?.code === "cancelled") throw { code: "cancelled" }; if (["not_granted", "sampling_disabled", "session_expired", "bad_key", "no_key"].includes(e?.code)) throw e; log(`   ↳ review failed: ${esc(e?.message || e)}`, "e"); S.out.pm = null; }
     // apply verdicts
     S.ledger.forEach(r => { r.status = finalStatus(r.id); });
     AGENTS.slice(0, 7).forEach(a => { const f = finalStatus(a.id); if (S.status[a.id] !== "failed") setStatus(a.id, /review|redo/i.test(f) ? "review" : "done"); });
     const flagged = S.ledger.filter(r => r.status !== "Completed");
     flagged.forEach(r => log(`   ↳ flagged for review: ${esc(r.agent)}`, "w"));
     S.ledger.push({ ts: stamp(), agent: "Event Producer", task: `Reviewed 7 outputs, ${flagged.length} flagged for review`, status: S.out.pm ? "Completed" : "Failed", id: "pm" });
-    S.ledger.push({ ts: stamp(), agent: "Event Producer", task: `Producer's brief emailed to aaron@aaron-agency.example`, status: "Sent (prototype preview)", id: "pm" });
+    if (HOST === "pages") await deliver();
+    else S.ledger.push({ ts: stamp(), agent: "Event Producer", task: `Producer's brief emailed to aaron@aaron-agency.example`, status: "Sent (prototype preview)", id: "pm" });
     setStatus("pm", S.out.pm ? "done" : "failed");
-    log(`<span class="a">Event Producer</span> · ${S.ledger.length} rows written to the ledger, brief sent`, "ok");
+    log(`<span class="a">Event Producer</span> · finished: ${S.ledger.length} tasks in the ledger`, "ok"); if (mode === "live" && HOST === "pages") progress(8, "Done");
     writing("", S.out.pm?.headline || "Run finished.", false);
   } catch (e) {
     stopped = true;
     AGENTS.forEach(a => { if (S.status[a.id] === "working") setStatus(a.id, "idle"); });
     if (e?.code === "cancelled") log("Stopped. Nothing else will be sent.", "w");
+    else if (e?.code === "bad_key" || e?.code === "no_key") { log(esc(e.message), "e"); openConnect(); }
     else { log(`Live AI isn't available here (${esc(e?.code || e?.message || e)}). Use Replay example.`, "e"); }
     writing("", "", false);
   } finally {
-    S.running = false; $("#btnStop").style.display = "none"; if (LATEST && S.mode === "example" && !S.edited) { S.ledger = LATEST.ledger; S.runAt = LATEST.ran_at; }
-    $("#btnReplay").disabled = false; $("#btnLive").disabled = HOST === "pages" ? !actionsUrl() : !S.sample;
+    S.running = false; $("#btnStop").style.display = "none"; if (S.mode === "live") $("#modeTxt").textContent = stopped ? "Live AI · stopped" : "Live run · " + S.runAt.slice(11, 16); if (LATEST && S.mode === "example" && !S.edited) { S.ledger = LATEST.ledger; S.runAt = LATEST.ran_at; }
+    $("#btnReplay").disabled = false; $("#btnLive").disabled = HOST === "pages" ? false : !S.sample; if (HOST === "pages" && S.mode === "live") setTimeout(() => progress(null), stopped ? 0 : 6000);
     renderAll(); if (!stopped && !instant) flashLedger();
   }
 }
@@ -832,7 +958,9 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 }));
 document.querySelectorAll("#sheetTabs button").forEach(b => b.addEventListener("click", () => { S.sheetTab = b.dataset.s; renderSheet(); }));
 $("#btnReplay").addEventListener("click", () => { if (S.edited) { S.D = clone(DATA0); S.edited = false; renderForm(); recompute(); } runCycle("example"); });
-$("#btnLive").addEventListener("click", () => { if (HOST === "pages") { const u = actionsUrl(); if (u) window.open(u, "_blank", "noopener"); return; } runCycle("live"); });
+$("#btnLive").addEventListener("click", () => {
+  if (HOST === "pages") { if (!CFG.key) return openConnect(); document.querySelector('.tab[data-p=room]').click(); return runCycle("live"); }
+  runCycle("live"); });
 function actionsUrl(){ const m = location.hostname.match(/^([^.]+)\.github\.io$/); const repo = location.pathname.split("/").filter(Boolean)[0]; return m && repo ? `https://github.com/${m[1]}/${repo}/actions/workflows/daily-agency.yml` : null; }
 $("#btnStop").addEventListener("click", () => S.ctl?.abort());
 $("#tier").addEventListener("change", e => S.tier = e.target.value);
@@ -843,18 +971,45 @@ async function save(filename, data){
 $("#dlCsv").addEventListener("click", () => save("aaron-event-ledger.csv", ["Timestamp,Agent Name,Task Performed,Output Status", ...S.ledger.map(r => [r.ts, r.agent, r.task, r.status].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n")));
 $("#dlBrief").addEventListener("click", () => save("producers-brief.txt", briefText()));
 
+function setLiveLabel(){ if (HOST !== "pages") return; $("#btnLive").textContent = CFG.key ? "Run live with AI" : "Connect & run live"; connStatus(); }
+function connStatus(extra = {}){
+  const s = (on, txt) => `<span class="${on === true ? "y" : on === false ? "n" : ""}">${txt}</span>`;
+  $("#cStatus").innerHTML = s(extra.ai ?? (CFG.key ? null : false), "Gemini " + (extra.ai === true ? "answers" : CFG.key ? "key saved" : "no key")) + s(extra.sheet ?? (CFG.url && CFG.token ? null : undefined), "Google Sheet " + (extra.sheet === true ? "connected" + (extra.to ? " · email to " + esc(extra.to) : "") : extra.sheet === false ? "not reachable" : CFG.url ? "saved" : "optional"));
+}
+function openConnect(){ $("#cKey").value = CFG.key; $("#cUrl").value = CFG.url; $("#cTok").value = CFG.token; $("#cSheet").value = CFG.sheet; $("#cMsg").textContent = ""; connStatus(); $("#veil").classList.add("on"); setTimeout(() => $("#cKey").focus(), 50); }
+function closeConnect(){ $("#veil").classList.remove("on"); }
+$("#btnConnect").addEventListener("click", openConnect);
+$("#cClose").addEventListener("click", closeConnect);
+$("#veil").addEventListener("click", e => { if (e.target.id === "veil") closeConnect(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeConnect(); });
+$("#cForget").addEventListener("click", () => { Object.assign(CFG, { key: "", url: "", token: "", sheet: "" }); try { localStorage.removeItem("aaron-agency-connect"); } catch (e) {} openConnect(); setLiveLabel(); $("#cMsg").textContent = "Forgotten on this device."; });
+$("#cSave").addEventListener("click", async () => {
+  CFG.key = $("#cKey").value.trim(); CFG.url = $("#cUrl").value.trim(); CFG.token = $("#cTok").value.trim(); CFG.sheet = $("#cSheet").value.trim();
+  if (CFG.url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(CFG.url)) { $("#cMsg").textContent = "The web app URL should start with https://script.google.com/macros/s/ and end with /exec"; return; }
+  saveCfg(); setLiveLabel(); $("#cMsg").textContent = "Saved. Testing…";
+  const st = {};
+  if (CFG.key) { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": CFG.key } }); st.ai = r.ok; } catch (e) { st.ai = false; } }
+  if (CFG.url && CFG.token) { try { const r = await bridge({ action: "ping" }); st.sheet = !!r.ok; st.to = r.to; if (!r.ok) $("#cMsg").textContent = "Sheet: " + r.error; } catch (e) { st.sheet = false; } }
+  connStatus(st);
+  if (st.ai !== false && st.sheet !== false) { $("#cMsg").textContent = "All set. Close this and press Run live with AI."; $("#ctlNote").textContent = "Connected. Press Run live with AI to run the whole agency again, right here."; }
+  else if (st.ai === false) $("#cMsg").textContent = "Gemini did not accept that key.";
+});
+
 renderForm(); recompute(); runCycle("example", true);
 async function loadLatest(){
   while (S.running) await sleep(20);
   try { const r = await fetch("data/latest.json", { cache: "no-store" }); if (r.ok) LATEST = await r.json(); } catch (e) {}
   $("#tier").style.display = "none"; $("#dlCsv").style.display = "none"; $("#dlBrief").style.display = "none";
-  const u = actionsUrl(); $("#btnLive").textContent = "Run now on GitHub"; $("#btnLive").disabled = !u;
+  const u = actionsUrl(); $("#btnLive").disabled = false; $("#btnConnect").style.display = "";
+  if (u) { $("#btnGh").href = u; $("#btnGh").style.display = ""; }
+  setLiveLabel();
   if (LATEST?.outputs && LATEST?.data) {
+    $("#btnReplay").textContent = "Replay morning run";
     DATA0 = LATEST.data; EXAMPLE = LATEST.outputs; REPORT_DATE = LATEST.report_date; S.D = clone(DATA0); S.edited = false;
     renderForm(); recompute(); await runCycle("example", true);
     S.ledger = LATEST.ledger; S.runAt = LATEST.ran_at; renderAll();
     const who = LATEST.mode === "dry-run" ? "a dry run (no AI key yet)" : "live AI (" + LATEST.model + ")";
-    $("#ctlNote").textContent = `Showing the latest real run, ${LATEST.ran_at} Riga time, written by ${who}. The agency runs by itself every morning at 08:00.` + (u ? " Run now on GitHub starts a new run (repo owner only); refresh this page about two minutes later." : "");
+    $("#ctlNote").textContent = `Showing this morning's automatic run (${LATEST.ran_at}, ${who}). ` + (CFG.key ? "Press Run live with AI to run the whole agency again, right here." : "Press Connect once to run the agency live on this page.");
   } else {
     $("#ctlNote").textContent = "No run saved yet, so this is the prepared example. After the first run on GitHub, this page shows the real results.";
   }
