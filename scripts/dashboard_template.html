@@ -246,6 +246,12 @@ details.raw pre{margin:0;padding:0 16px 16px;font-family:var(--mono);font-size:1
 .split ul{margin:0;padding-left:18px;color:var(--text)} .split li{margin:6px 0}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);font-size:12.5px;text-align:center}
 
+/* embedded inside the portals */
+.embed .top,.embed footer{display:none}
+.embed .hero .wrap{padding-top:30px;padding-bottom:28px}
+.embed .hero h1{font-size:clamp(34px,6vw,66px)}
+.embed .hero .sub,.embed .hero .fict{display:none}
+.embed .count{margin-top:24px}.embed .count b{font-size:clamp(30px,4.5vw,46px)}
 /* live mode: progress + connect panel */
 .prog{height:2px;background:rgba(243,235,221,.08);margin:14px 0 0;position:relative;overflow:hidden;display:none}
 .prog.on{display:block}
@@ -446,7 +452,16 @@ let EXAMPLE = /*EXAMPLE*/;
 let REPORT_DATE = "2026-11-28";
 const HOST = /*HOST*/"claude";
 let LATEST = null;
-const EVENT_START = Date.parse("2026-12-19T21:00:00+02:00");
+let EVENT_START = Date.parse("2026-12-19T21:00:00+02:00");
+const QS = new URLSearchParams(location.search);
+const EVENT_ID = QS.get("event") || "northern-lights";
+const EMBED = QS.has("embed");
+if (EMBED) document.documentElement.classList.add("embed");
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const todayISO = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 
 const AGENTS = [
   { id:"ticket",  n:"I",   name:"Box Office Analyst",       role:"Ticket sales & forecast" },
@@ -530,6 +545,13 @@ function recompute(){ S.R = CORE.computeAll(S.D, REPORT_DATE); renderHeader(); r
 
 function renderHeader(){
   const E = S.D.event;
+  EVENT_START = Date.parse(E.date + "T" + (E.doors || "21:00") + ":00+02:00");
+  if (EVENT_ID !== "northern-lights") {
+    const w = E.name.trim().split(/\s+/), k = w.length > 2 ? 1 : w.length - 1;
+    $("#evName").innerHTML = w.map((x, i) => i === k ? `<em>${esc(x)}</em>` : esc(x)).join(" ");
+    $("#evSub").textContent = E.tagline || `An evening at ${E.venue}, produced by eight AI agents and one producer.`;
+  }
+  document.title = E.name + " · AARON";
   $("#evMeta").innerHTML = [E.venue, niceLong(E.date).replace(/ \d{4}$/, ""), "Doors " + E.doors, E.capacity + " guests"].map(s=>`<span>${esc(s)}</span>`).join("");
 }
 
@@ -642,7 +664,8 @@ async function fakeStream(text, onText, fast){
 }
 async function ask(id, prompt, { json = false, onText = () => {}, instant = false } = {}){
   if (S.mode === "example") {
-    const v = EXAMPLE[id]; await fakeStream(typeof v === "string" ? v : JSON.stringify(v, null, 1), onText, instant); return clone(v);
+    const v = EXAMPLE[id]; await fakeStream(typeof v === "string" ? v : JSON.stringify(v, null, 1), onText, instant);
+    return typeof AG !== "undefined" && v && typeof v === "object" ? AG.normalise(id, clone(v)) : clone(v);
   }
   if (HOST === "pages") return await geminiAsk(prompt, { json, onText });
   const o = { modelTier: S.tier, signal: S.ctl.signal };
@@ -701,7 +724,8 @@ async function geminiAsk(prompt, { json = false, onText = () => {} } = {}){
       if (!text.trim()) { last = new Error("empty answer from Gemini"); continue; }
       if (GM.model !== model) log(`   ↳ model: ${esc(model)}`, "t");
       GM.model = model;
-      return json ? parseJSON(text) : text.trim();
+      if (!json) return text.trim();
+      try { return parseJSON(text); } catch (e) { last = e; log("   ↳ the answer wasn't valid JSON, asking again", "w"); continue; }
     }
   }
   throw last || new Error("Gemini did not answer");
@@ -713,12 +737,13 @@ async function bridge(body){
 const ctxAG = () => ({ D: S.D, R: S.R, out: S.out, checks: S.checks, today: REPORT_DATE });
 async function deliver(){
   const live = HOST === "pages" && S.mode === "live" && CFG.url && CFG.token;
+  let b = null;
+  try { b = BR.compose({ D: S.D, R: S.R, out: S.out, ledger: S.ledger, today: REPORT_DATE, mode: "gemini", dashboardUrl: location.origin + location.pathname + "?event=" + EVENT_ID, sheetUrl: CFG.sheet || "" }); S.briefSubject = b.subject; S.briefText = b.text; } catch (e) {}
   if (!live) { S.ledger.push({ ts: stamp(), agent: "Event Producer", task: "Producer's brief emailed (preview)", status: "Sent (prototype preview)", id: "pm" }); return; }
   progress(8, "Emailing the brief and writing the Google Sheet");
   log(`<span class="a">Event Producer</span> · emailing the brief and writing the Google Sheet`);
   let st = "Failed", to = "";
   try {
-    const b = BR.compose({ D: S.D, R: S.R, out: S.out, ledger: S.ledger, today: REPORT_DATE, mode: "gemini", dashboardUrl: location.origin + location.pathname, sheetUrl: CFG.sheet || "" });
     const r = await bridge({ action: "brief", subject: b.subject, html: b.html, text: b.text, date: REPORT_DATE });
     st = r.ok ? "Sent" : "Failed: " + r.error; to = r.to || "";
   } catch (e) { st = "Failed: " + (e.message || e); }
@@ -727,6 +752,15 @@ async function deliver(){
   try { const r = await bridge({ action: "log", rows: S.ledger.map(r => [r.ts, r.agent, r.task, r.status]) });
     log(r.ok ? `   ↳ ${r.added} rows written to the Google Sheet` : "   ↳ sheet: " + esc(r.error), r.ok ? "ok" : "e");
   } catch (e) { log("   ↳ sheet: " + esc(e.message || e), "e"); }
+}
+function saveRun(){
+  const rec = { agency: "AARON AI Event Production Agency", event: EVENT_ID, event_name: S.D.event.name, ran_at: S.runAt, report_date: REPORT_DATE, mode: "live", model: GM.model || "gemini", source: "website",
+    data: S.D, outputs: S.out, checks: S.checks, ledger: S.ledger, brief: S.briefText ? { subject: S.briefSubject, text: S.briefText } : null };
+  store.set("aaron-run-" + EVENT_ID, rec);
+  const h = store.get("aaron-history", []);
+  h.unshift({ event: EVENT_ID, event_name: rec.event_name, ran_at: rec.ran_at, model: rec.model, source: "website", headline: S.out.pm?.headline || "", ledger: S.ledger, brief: rec.brief });
+  store.set("aaron-history", h.slice(0, 40));
+  LATEST = rec; EXAMPLE = clone(S.out); DATA0 = clone(S.D); $("#btnReplay").textContent = "Replay last run";
 }
 let progT0 = 0;
 function progress(step, label){
@@ -819,7 +853,7 @@ async function runCycle(mode, instant = false){
     writing("Event Producer", "");
     if (mode === "live" && HOST === "pages") progress(7, "Event Producer");
     const pmPrompt = HOST === "pages" ? AG.pmPrompt(ctxAG()) : `${HOUSE}\nYou are the Event Producer, the project manager. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: S.checks.promo, venue: S.checks.venue })}\nOUTPUTS: ${JSON.stringify(S.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}`;
-    try { S.out.pm = await ask("pm", pmPrompt, { json: true, instant, onText: t => writing("Event Producer", t) }); }
+    try { S.out.pm = await ask("pm", pmPrompt, { json: true, instant, onText: t => writing("Event Producer", t) }); if (typeof AG !== "undefined") S.out.pm = AG.normalise("pm", S.out.pm); }
     catch (e) { if (S.ctl.signal.aborted || e?.code === "cancelled") throw { code: "cancelled" }; if (["not_granted", "sampling_disabled", "session_expired", "bad_key", "no_key"].includes(e?.code)) throw e; log(`   ↳ review failed: ${esc(e?.message || e)}`, "e"); S.out.pm = null; }
     // apply verdicts
     S.ledger.forEach(r => { r.status = finalStatus(r.id); });
@@ -832,6 +866,7 @@ async function runCycle(mode, instant = false){
     setStatus("pm", S.out.pm ? "done" : "failed");
     log(`<span class="a">Event Producer</span> · finished: ${S.ledger.length} tasks in the ledger`, "ok"); if (mode === "live" && HOST === "pages") progress(8, "Done");
     writing("", S.out.pm?.headline || "Run finished.", false);
+    if (mode === "live" && HOST === "pages") saveRun();
   } catch (e) {
     stopped = true;
     AGENTS.forEach(a => { if (S.status[a.id] === "working") setStatus(a.id, "idle"); });
@@ -841,7 +876,7 @@ async function runCycle(mode, instant = false){
     writing("", "", false);
   } finally {
     S.running = false; $("#btnStop").style.display = "none"; if (S.mode === "live") $("#modeTxt").textContent = stopped ? "Live AI · stopped" : "Live run · " + S.runAt.slice(11, 16); if (LATEST && S.mode === "example" && !S.edited) { S.ledger = LATEST.ledger; S.runAt = LATEST.ran_at; }
-    $("#btnReplay").disabled = false; $("#btnLive").disabled = HOST === "pages" ? false : !S.sample; if (HOST === "pages" && S.mode === "live") setTimeout(() => progress(null), stopped ? 0 : 6000);
+    $("#btnReplay").disabled = HOST === "pages" && EVENT_ID !== "northern-lights" && !LATEST; $("#btnLive").disabled = HOST === "pages" ? false : !S.sample; if (HOST === "pages" && S.mode === "live") setTimeout(() => progress(null), stopped ? 0 : 6000);
     renderAll(); if (!stopped && !instant) flashLedger();
   }
 }
@@ -905,7 +940,7 @@ function renderBrief(){
   const m = briefModel(), pm = m.pm, daysTo = CORE.daysBetween(REPORT_DATE, m.E.date);
   $("#letter").innerHTML = `<div class="lh"><div class="mm">A</div><b>AARON</b><span>AI Event Production Agency</span></div>
    <div class="env"><span>From</span><div>${esc(m.from)}</div><span>To</span><div>${esc(m.to)}</div><span>Subject</span><div>${esc(m.subject)}</div><span>Sent</span><div class="mono" style="font-size:12px">${esc(S.runAt || "")}</div></div>
-   <div class="lb">${!pm ? `<p>The Producer's review didn't finish on this run, so there is no brief yet. Replay the example or run again.</p>` : `
+   <div class="lb">${!pm ? `<p>${S.runAt ? "The Producer's review didn't finish on this run, so there is no brief yet. Run it again." : "No brief yet. Run the agency on this event and the Producer's letter appears here."}</p>` : `
     <p>Good morning Aaron,</p>
     <p class="hl">${esc(pm.headline)}</p>
     <div class="nums"><div><b>${m.T.sold}</b><span>of ${m.T.cap} sold</span></div><div><b>${eur(m.T.revenue)}</b><span>tickets</span></div><div><b>${nice(m.T.selloutDate)}</b><span>sell-out</span></div><div><b>${daysTo}</b><span>days to go</span></div></div>
@@ -995,21 +1030,37 @@ $("#cSave").addEventListener("click", async () => {
   else if (st.ai === false) $("#cMsg").textContent = "Gemini did not accept that key.";
 });
 
-renderForm(); recompute(); runCycle("example", true);
+renderForm(); recompute(); if (HOST !== "pages" || EVENT_ID === "northern-lights") runCycle("example", true);
 async function loadLatest(){
   while (S.running) await sleep(20);
-  try { const r = await fetch("data/latest.json", { cache: "no-store" }); if (r.ok) LATEST = await r.json(); } catch (e) {}
+  const custom = EVENT_ID !== "northern-lights";
+  if (!custom) { try { const r = await fetch("data/latest.json", { cache: "no-store" }); if (r.ok) LATEST = await r.json(); } catch (e) {} }
+  else {
+    const ev = store.get("aaron-events", []).find(e => e.id === EVENT_ID);
+    if (!ev) { $("#ctlNote").textContent = "This event isn't saved in this browser. Open it from the portal on the device where it was created."; return; }
+    DATA0 = clone(ev.data); REPORT_DATE = todayISO();
+  }
+  const localRun = store.get("aaron-run-" + EVENT_ID, null);
+  if (localRun && (!LATEST || String(localRun.ran_at) > String(LATEST.ran_at))) LATEST = localRun;
   $("#tier").style.display = "none"; $("#dlCsv").style.display = "none"; $("#dlBrief").style.display = "none";
   const u = actionsUrl(); $("#btnLive").disabled = false; $("#btnConnect").style.display = "";
-  if (u) { $("#btnGh").href = u; $("#btnGh").style.display = ""; }
+  if (u && !custom) { $("#btnGh").href = u; $("#btnGh").style.display = ""; }
   setLiveLabel();
   if (LATEST?.outputs && LATEST?.data) {
-    $("#btnReplay").textContent = "Replay morning run";
-    DATA0 = LATEST.data; EXAMPLE = LATEST.outputs; REPORT_DATE = LATEST.report_date; S.D = clone(DATA0); S.edited = false;
+    $("#btnReplay").textContent = LATEST.source === "website" ? "Replay last run" : "Replay morning run";
+    DATA0 = LATEST.data; EXAMPLE = LATEST.outputs; REPORT_DATE = LATEST.report_date || REPORT_DATE; S.D = clone(DATA0); S.edited = false;
     renderForm(); recompute(); await runCycle("example", true);
     S.ledger = LATEST.ledger; S.runAt = LATEST.ran_at; renderAll();
     const who = LATEST.mode === "dry-run" ? "a dry run (no AI key yet)" : "live AI (" + LATEST.model + ")";
-    $("#ctlNote").textContent = `Showing this morning's automatic run (${LATEST.ran_at}, ${who}). ` + (CFG.key ? "Press Run live with AI to run the whole agency again, right here." : "Press Connect once to run the agency live on this page.");
+    const what = LATEST.source === "website" ? "the last live run from this website" : "this morning's automatic run";
+    $("#ctlNote").textContent = `Showing ${what} (${LATEST.ran_at}, ${who}). ` + (CFG.key ? "Press Run live with AI to run the whole agency again, right here." : "Press Connect once to run the agency live on this page.");
+  } else if (custom) {
+    S.D = clone(DATA0); S.edited = false; renderForm(); recompute();
+    S.out = {}; S.status = {}; S.checks = {}; S.ledger = []; S.runAt = null; renderAll();
+    $("#log").innerHTML = ""; log(`<span class="a">Event Producer</span> · ${esc(S.D.event.name)} is set up. Nobody has run the agency on it yet.`);
+    writing("", "Press Run live with AI and the eight agents will start on this event.", false);
+    $("#btnReplay").disabled = true; $("#modeTxt").textContent = "Not run yet";
+    $("#ctlNote").textContent = CFG.key ? "Press Run live with AI to let the eight agents work on this event." : "Press Connect once, then run the agency live on this event.";
   } else {
     $("#ctlNote").textContent = "No run saved yet, so this is the prepared example. After the first run on GitHub, this page shows the real results.";
   }

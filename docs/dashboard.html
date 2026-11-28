@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aaron Event Agency</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#0D0B09; --ink2:#141110; --panel:#1A1613; --panel2:#211C17;
+  --line:rgba(201,164,92,.26); --line2:rgba(201,164,92,.5);
+  --gold:#C9A45C; --gold2:#E6CC92; --goldDim:#8C7240;
+  --ivory:#F3EBDD; --text:#E9E0D0; --muted:#A39883; --faint:#6F6656;
+  --ox:#7A2433; --oxText:#E59AA4; --ok:#8DB59A; --warn:#E0B25E; --bad:#D9737E;
+  --paper:#F6F0E3; --paperInk:#2A231B; --paperLine:#DDD2BD; --paperMuted:#7C705E;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Jost","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);font-weight:300;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gold2)}
+.sc{font-family:var(--sans);font-weight:400;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.serif{font-family:var(--serif)}
+.mono{font-family:var(--mono)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);border:0;margin:0}
+.orn{display:flex;align-items:center;gap:14px;color:var(--gold)}
+.orn:before,.orn:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line2))}
+.orn:after{background:linear-gradient(90deg,var(--line2),transparent)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(13,11,9,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.mono-mark{width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:var(--gold2);flex:none;position:relative}
+.mono-mark:after{content:"";position:absolute;inset:3px;border:1px solid var(--line);border-radius:50%}
+.brand{line-height:1.15;min-width:0}
+.brand b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;letter-spacing:.08em;color:var(--ivory);white-space:nowrap}
+.brand span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.top .sp{flex:1}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);white-space:nowrap}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.15)}
+.badge.live i{background:var(--ok);box-shadow:0 0 0 3px rgba(141,181,154,.18);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.hero .wrap{position:relative;padding-top:64px;padding-bottom:56px;text-align:center}
+.hero .eyebrow{margin-bottom:22px}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,9vw,104px);line-height:.95;margin:0;color:var(--ivory);letter-spacing:.01em}
+.hero h1 em{font-style:italic;color:var(--gold2)}
+.hero .sub{margin:22px auto 0;max-width:640px;font-family:var(--serif);font-size:clamp(18px,2.4vw,22px);font-style:italic;color:var(--muted)}
+.hero .meta{margin-top:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px}
+.hero .meta span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--text)}
+.hero .meta span+span:before{content:"◆";color:var(--gold);font-size:7px;margin-right:22px;vertical-align:2px}
+.count{display:flex;justify-content:center;gap:clamp(10px,3vw,34px);margin-top:38px}
+.count div{min-width:70px}
+.count b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(38px,6vw,64px);line-height:1;color:var(--gold2);font-variant-numeric:tabular-nums}
+.count span{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+.count .sep{min-width:0;font-family:var(--serif);font-size:clamp(30px,5vw,52px);color:var(--goldDim);line-height:1}
+.fict{margin-top:30px;font-size:12px;color:var(--faint);letter-spacing:.04em}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:1.25fr repeat(4,1fr);border-bottom:1px solid var(--line)}
+.kpi{padding:26px 22px;border-right:1px solid var(--line);min-width:0}
+.kpi:last-child{border-right:0}
+.kpi .v{font-family:var(--serif);font-size:38px;line-height:1.05;color:var(--ivory);margin-top:8px;font-variant-numeric:lining-nums tabular-nums}
+.kpi .n{font-size:13px;color:var(--muted);margin-top:4px}
+.kpi.ring{display:flex;align-items:center;gap:18px}
+.kpi.ring svg{flex:none}
+.good{color:var(--ok)} .warnc{color:var(--warn)} .badc{color:var(--bad)}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:28px 0 6px}
+.btn{border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:12px 22px;border-radius:2px;letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:400;cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:rgba(201,164,92,.1)}
+.btn.primary{background:linear-gradient(180deg,#D9B873,#B8924B);color:#1A140C;border-color:#D9B873;font-weight:500}
+.btn.primary:hover{background:linear-gradient(180deg,#E6C98A,#C49C55)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:8px 14px;font-size:11px}
+.ctl-note{font-size:13px;color:var(--muted);flex:1;min-width:220px}
+select.tier{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:10px 12px;font-size:13px;color:var(--text)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:22px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:14px 16px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:1px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--gold2);border-bottom-color:var(--gold)}
+.pane{display:none;padding:34px 0 70px}
+.pane.on{display:block}
+h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;margin:0 0 6px;color:var(--ivory)}
+h2 em{color:var(--gold2)}
+.lede{color:var(--muted);margin:0 0 26px;max-width:720px}
+h3{font-family:var(--serif);font-weight:500;font-size:23px;margin:0;color:var(--ivory)}
+
+/* control room */
+.room{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px}
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.agent{position:relative;background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--line);padding:16px 16px 14px;min-width:0;transition:border-color .3s,box-shadow .3s}
+.agent .num{font-family:var(--serif);font-size:15px;color:var(--gold);letter-spacing:.1em}
+.agent .nm{font-family:var(--serif);font-size:19px;line-height:1.2;color:var(--ivory);margin-top:2px}
+.agent .rl{font-size:12px;color:var(--muted);margin-top:2px;min-height:19px}
+.agent .st{margin-top:10px}
+.agent.working{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,164,92,.25),0 0 28px rgba(201,164,92,.12)}
+.agent.pm{grid-column:1/-1;background:linear-gradient(120deg,#231C13,#15110D);border-color:var(--line2)}
+.agent.pm .nm{font-size:22px}
+.agent.pm:before{content:"";position:absolute;inset:4px;border:1px solid var(--line);pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.pill.working{color:var(--gold2);border-color:var(--gold)} .pill.working i{background:var(--gold);animation:pulse 1s infinite}
+.pill.done{color:var(--ok);border-color:rgba(141,181,154,.45)} .pill.done i{background:var(--ok)}
+.pill.review{color:var(--warn);border-color:rgba(224,178,94,.5)} .pill.review i{background:var(--warn)}
+.pill.failed{color:var(--bad);border-color:rgba(217,115,126,.5)} .pill.failed i{background:var(--bad)}
+.console{background:#090807;border:1px solid var(--line);display:flex;flex-direction:column;min-height:520px;min-width:0}
+.console .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.log{flex:1;padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.75;overflow-y:auto;max-height:360px;color:#CFC5B3}
+.log div{white-space:pre-wrap;word-break:break-word}
+.log .t{color:var(--goldDim)} .log .a{color:var(--gold2)} .log .ok{color:var(--ok)} .log .w{color:var(--warn)} .log .e{color:var(--bad)}
+.writing{border-top:1px solid var(--line);padding:12px 16px 16px}
+.writing .txt{font-family:var(--serif);font-size:16px;line-height:1.5;color:var(--text);max-height:132px;overflow:hidden;white-space:pre-wrap;mask-image:linear-gradient(180deg,#000 70%,transparent);-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);min-height:44px}
+.caret{display:inline-block;width:7px;height:15px;background:var(--gold);vertical-align:-2px;animation:pulse .9s infinite;margin-left:2px}
+
+/* dashboard cards */
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;margin-top:34px}
+.card{background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--line);padding:22px;min-width:0}
+.card .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card .hd .sc{white-space:nowrap}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--gold);vertical-align:middle;margin-right:7px}
+.legend i.d{border-top-style:dashed;border-color:var(--gold2)} .legend i.c{border-top:1px dashed var(--muted)}
+.ready{list-style:none;margin:0;padding:0}
+.ready li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(201,164,92,.12);font-size:14px}
+.ready li:last-child{border-bottom:0}
+.ready .mk{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;margin-top:1px;border:1px solid}
+.mk.y{color:var(--ok);border-color:rgba(141,181,154,.6)} .mk.n{color:var(--bad);border-color:rgba(217,115,126,.6)} .mk.p{color:var(--warn);border-color:rgba(224,178,94,.6)}
+.ready small{display:block;color:var(--muted);font-size:12.5px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:26px}
+.bar{height:10px;background:rgba(243,235,221,.07);position:relative;margin:8px 0 4px}
+.bar b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--goldDim),var(--gold))}
+.bar b.bad{background:linear-gradient(90deg,#8E3A44,var(--bad))}
+.bar b.ok{background:linear-gradient(90deg,#4F7A5D,var(--ok))}
+.bar .tgt{position:absolute;top:-5px;bottom:-5px;width:1px;background:var(--ivory)}
+.mrow{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);gap:8px}
+.mrow b{color:var(--ivory);font-weight:400}
+
+/* dossiers */
+.doss{display:grid;gap:22px}
+.dos{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--ink2))}
+.dos>.hd{display:flex;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dos>.hd .num{font-family:var(--serif);font-size:30px;color:var(--gold);width:44px;line-height:1}
+.dos>.hd .t{flex:1;min-width:180px}
+.dos>.hd .t small{display:block;color:var(--muted);font-size:13px}
+.dos .bd{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:0}
+.dos .code{padding:20px 22px;border-right:1px solid var(--line);background:rgba(0,0,0,.18);min-width:0}
+.dos .ai{padding:20px 24px;min-width:0}
+.tag{display:inline-block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.tag.ai:before{content:"✦ "} .tag.cd:before{content:"⌗ "}
+.kv{width:100%;border-collapse:collapse;font-size:13px}
+.kv td{padding:6px 0;border-bottom:1px solid rgba(201,164,92,.1);vertical-align:top}
+.kv td:last-child{text-align:right;font-family:var(--mono);font-size:12px;color:var(--ivory);padding-left:10px}
+.md{font-size:15px;color:var(--text)}
+.md p{margin:0 0 12px} .md ul{margin:0 0 12px;padding-left:18px} .md li{margin:3px 0}
+.md strong{color:var(--ivory);font-weight:500}
+.md h4{font-family:var(--serif);font-size:19px;font-weight:500;margin:14px 0 6px;color:var(--gold2)}
+.drafts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.draft{border:1px solid var(--line);padding:14px;background:rgba(0,0,0,.2);min-width:0}
+.draft .h{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;align-items:center}
+.draft p{margin:0;font-family:var(--serif);font-size:16px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.draft.flag{border-color:rgba(217,115,126,.55)}
+.draft mark{background:rgba(217,115,126,.25);color:var(--oxText);padding:0 2px}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:400;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding:8px 10px 8px 0;border-bottom:1px solid var(--line2);white-space:nowrap}
+.tbl td{padding:8px 10px 8px 0;border-bottom:1px solid rgba(201,164,92,.1);vertical-align:top}
+.tbl td.m{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);font-style:italic;font-family:var(--serif);font-size:16px}
+.chk{font-size:12.5px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);background:rgba(0,0,0,.2)}
+.chk.bad{border-color:rgba(217,115,126,.5);color:var(--oxText)} .chk.ok{border-color:rgba(141,181,154,.45);color:var(--ok)}
+.letter-mini{border:1px solid var(--line);padding:14px;margin-top:12px;font-family:var(--serif);font-size:16px;white-space:pre-wrap;line-height:1.45}
+
+/* ledger (paper) */
+.sheet{background:var(--paper);color:var(--paperInk);border:1px solid #CBBE9F;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);font-family:var(--sans);font-weight:400}
+.sheet .bar1{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--paperLine);flex-wrap:wrap}
+.sheet .bar1 .ic{width:26px;height:26px;border-radius:3px;background:#2F6B46;display:grid;place-items:center;color:#fff;font-size:13px;flex:none}
+.sheet .bar1 b{font-weight:500;font-size:15px}
+.sheet .bar1 small{color:var(--paperMuted);font-size:12px}
+.sheet .fx{display:flex;border-bottom:1px solid var(--paperLine);font-size:12px}
+.sheet .fx span{padding:5px 12px;border-right:1px solid var(--paperLine);color:var(--paperMuted)}
+.sheet .fx em{padding:5px 12px;font-style:normal;color:var(--paperInk);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.grid-wrap{overflow-x:auto}
+.gs{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}
+.gs th{background:#EDE4D1;color:var(--paperMuted);font-weight:400;font-size:11px;border:1px solid var(--paperLine);padding:3px 8px}
+.gs td{border:1px solid var(--paperLine);padding:6px 9px;vertical-align:top;background:#FBF7EE}
+.gs td.rn{background:#EDE4D1;color:var(--paperMuted);text-align:center;font-size:11px;width:34px}
+.gs tr.head td{font-weight:500;background:#F1E8D4}
+.gs td.ts{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.st-ok{color:#2F6B46} .st-rv{color:#9A6A12} .st-bad{color:#A3313F} .st-sent{color:#2E5C8A}
+.sheet .tabs2{display:flex;border-top:1px solid var(--paperLine);background:#EFE7D6;overflow-x:auto}
+.sheet .tabs2 button{border:0;background:none;padding:8px 16px;font-size:12px;color:var(--paperMuted);cursor:pointer;border-right:1px solid var(--paperLine);white-space:nowrap}
+.sheet .tabs2 button[aria-selected=true]{background:#FBF7EE;color:#2F6B46;font-weight:500;box-shadow:inset 0 2px 0 #2F6B46}
+.new-row td{animation:rowin 1.4s ease}
+@keyframes rowin{from{background:#F3E2B5}}
+
+/* letter */
+.letter{background:var(--paper);color:var(--paperInk);max-width:820px;margin:0 auto;border:1px solid #CBBE9F;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);position:relative}
+.letter:before{content:"";position:absolute;inset:8px;border:1px solid #D9CCB0;pointer-events:none}
+.letter .lh{text-align:center;padding:40px 40px 18px}
+.letter .lh .mm{width:52px;height:52px;margin:0 auto 10px;border:1px solid #A8874A;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:28px;color:#8A6A2E}
+.letter .lh b{display:block;font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:.16em}
+.letter .lh span{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--paperMuted)}
+.letter .env{margin:0 44px;padding:12px 0;border-top:1px solid #D9CCB0;border-bottom:1px solid #D9CCB0;font-size:13px;display:grid;grid-template-columns:70px 1fr;gap:3px 10px}
+.letter .env span{color:var(--paperMuted);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding-top:2px}
+.letter .lb{padding:26px 44px 44px;font-family:var(--serif);font-size:18px;line-height:1.55}
+.letter .lb h4{font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8A6A2E;margin:24px 0 8px}
+.letter .lb p{margin:0 0 12px} .letter .lb ul{margin:0 0 10px;padding-left:20px} .letter .lb li{margin:4px 0}
+.letter .lb .hl{font-size:23px;font-style:italic;line-height:1.35;color:#3A2E20}
+.letter .nums{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #D9CCB0;border-bottom:1px solid #D9CCB0;margin:18px 0}
+.letter .nums div{padding:12px 10px;border-right:1px solid #D9CCB0;text-align:center}
+.letter .nums div:last-child{border-right:0}
+.letter .nums b{display:block;font-size:26px;font-weight:500}
+.letter .nums span{font-family:var(--sans);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--paperMuted)}
+.letter .sig{font-style:italic;margin-top:26px}
+.dl-row{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+
+/* event form */
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fld label{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.fld input{width:100%;background:var(--ink2);border:1px solid var(--line);padding:10px 12px;border-radius:2px;color:var(--ivory);font-family:var(--mono);font-size:14px}
+.fld input:focus{outline:none;border-color:var(--gold)}
+.fld small{display:block;font-size:12px;color:var(--faint);margin-top:4px}
+details.raw{border:1px solid var(--line);margin-top:14px;background:var(--ink2)}
+details.raw summary{cursor:pointer;padding:12px 16px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2)}
+details.raw pre{margin:0;padding:0 16px 16px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-word;color:var(--muted);max-height:340px;overflow:auto}
+.msg{margin-top:14px;font-size:14px;color:var(--gold2);min-height:22px}
+
+/* how it works */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 0 30px}
+.flow .step{border:1px solid var(--line);padding:18px;background:linear-gradient(180deg,var(--panel),var(--ink2));position:relative}
+.flow .step b{font-family:var(--serif);font-size:34px;color:var(--gold);font-weight:400;line-height:1}
+.flow .step h4{font-family:var(--serif);font-weight:500;font-size:20px;margin:8px 0 6px;color:var(--ivory)}
+.flow .step p{margin:0;font-size:14px;color:var(--muted)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.split ul{margin:0;padding-left:18px;color:var(--text)} .split li{margin:6px 0}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);font-size:12.5px;text-align:center}
+
+/* embedded inside the portals */
+.embed .top,.embed footer{display:none}
+.embed .hero .wrap{padding-top:30px;padding-bottom:28px}
+.embed .hero h1{font-size:clamp(34px,6vw,66px)}
+.embed .hero .sub,.embed .hero .fict{display:none}
+.embed .count{margin-top:24px}.embed .count b{font-size:clamp(30px,4.5vw,46px)}
+/* live mode: progress + connect panel */
+.prog{height:2px;background:rgba(243,235,221,.08);margin:14px 0 0;position:relative;overflow:hidden;display:none}
+.prog.on{display:block}
+.prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--goldDim),var(--gold2));transition:width .6s ease}
+.prog-txt{display:none;font-family:var(--mono);font-size:11.5px;color:var(--gold2);margin-top:8px;letter-spacing:.04em}
+.prog-txt.on{display:block}
+.veil{position:fixed;inset:0;background:rgba(5,4,3,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.veil.on{display:flex}
+.panel{width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#1E1915,#120F0C);border:1px solid var(--line2);padding:30px 28px 24px;position:relative;box-shadow:0 40px 80px -20px rgba(0,0,0,.9)}
+.panel:before{content:"";position:absolute;inset:6px;border:1px solid var(--line);pointer-events:none}
+.panel h3{font-size:28px;margin:6px 0 4px}
+.panel p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.panel .fld{margin-bottom:14px}
+.panel .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.panel .x{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;z-index:1}
+.conn{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:14px;color:var(--muted)}
+.conn span:before{content:"○ ";color:var(--faint)} .conn span.y:before{content:"● ";color:var(--ok)} .conn span.n:before{content:"● ";color:var(--bad)}
+
+@media (max-width:980px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi.ring{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}
+  .kpi:nth-child(3),.kpi:nth-child(5){border-right:0}
+  .kpi:nth-child(2),.kpi:nth-child(3){border-bottom:1px solid var(--line)}
+  .room,.grid2,.split{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  .dos .bd{grid-template-columns:1fr} .dos .code{border-right:0;border-bottom:1px solid var(--line)}
+  .form{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .brand span{display:none}
+  .top .badge{padding:4px 9px;font-size:10px}
+  .kpi{padding:18px 14px} .kpi .v{font-size:30px}
+  .roster{grid-template-columns:1fr 1fr;gap:8px} .agent{padding:12px} .agent .nm{font-size:16px} .agent .rl{display:none}
+  .drafts{grid-template-columns:1fr}
+  .letter .env,.letter .lb{margin:0;padding-left:22px;padding-right:22px}
+  .letter .env{margin:0 22px;padding-left:0;padding-right:0}
+  .letter .lh{padding:30px 22px 14px}
+  .letter .nums{grid-template-columns:1fr 1fr} .letter .nums div:nth-child(2){border-right:0} .letter .nums div:nth-child(-n+2){border-bottom:1px solid #D9CCB0}
+  .flow{grid-template-columns:1fr}
+  .count div{min-width:54px}
+  .btn{padding:11px 16px}
+}
+</style>
+</head>
+<body>
+
+
+<header class="top"><div class="wrap">
+  <div class="mono-mark">A</div>
+  <div class="brand"><b>AARON</b><span>AI Event Production Agency</span></div>
+  <div class="sp"></div>
+  <span class="badge" id="modeBadge"><i></i><span id="modeTxt">Example replay</span></span>
+</div></header>
+
+<section class="hero">
+  <canvas id="aurora" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="orn eyebrow"><span class="sc">The agency presents</span></div>
+    <h1 id="evName">Northern <em>Lights</em> Night</h1>
+    <p class="sub" id="evSub">An evening of electronic and live music in a restored 1930s concert hall, produced by eight AI agents and one producer.</p>
+    <div class="meta" id="evMeta"></div>
+    <div class="count" id="count" aria-label="Countdown to doors"></div>
+    <div class="fict">A fictional event, made up so the agency has something real-looking to work on. Every number below is computed from its data.</div>
+  </div>
+</section>
+
+<section class="kpis wrap" id="kpis" style="padding-left:0;padding-right:0"></section>
+
+<main class="wrap">
+  <div class="controls">
+    <button class="btn primary" id="btnLive" disabled>Run live with AI</button>
+    <button class="btn" id="btnReplay">Replay example</button>
+    <button class="btn" id="btnStop" style="display:none">Stop</button>
+    <button class="btn" id="btnConnect" style="display:none">Connect</button>
+    <a class="btn" id="btnGh" style="display:none;text-decoration:none" target="_blank" rel="noopener">Run on GitHub</a>
+    <select class="tier" id="tier" aria-label="AI speed"><option value="quick">Fast model</option><option value="default">Thorough model</option></select>
+    <div class="ctl-note" id="ctlNote">Checking whether live AI is available…</div>
+  </div>
+  <div class="prog" id="prog"><b id="progBar"></b></div><div class="prog-txt" id="progTxt"></div>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-p="room" aria-selected="true">Control room</button>
+    <button class="tab" role="tab" data-p="doss">Agent dossiers</button>
+    <button class="tab" role="tab" data-p="ledger">Ledger</button>
+    <button class="tab" role="tab" data-p="brief">Producer's brief</button>
+    <button class="tab" role="tab" data-p="event">The event</button>
+    <button class="tab" role="tab" data-p="how">How it works</button>
+  </nav>
+
+  <section class="pane on" id="p-room">
+    <h2>The <em>control room</em></h2>
+    <p class="lede">Seven specialists work through the event one after another and hand their findings on. The Event Producer then audits everything, links the findings together, writes every row to the ledger and sends the morning brief.</p>
+    <div class="room">
+      <div class="roster" id="roster"></div>
+      <div class="console">
+        <div class="hd"><span class="sc">Agency console</span><span class="mono" style="font-size:11px;color:var(--faint)" id="clock"></span></div>
+        <div class="log" id="log"></div>
+        <div class="writing"><div class="sc" style="margin-bottom:6px" id="wrWho">Now writing</div><div class="txt" id="wrTxt"></div></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card chart"><div class="hd"><h3>Ticket sales</h3><span class="sc" id="chartCap"></span></div><div id="salesChart"></div>
+        <div class="legend"><span><i></i>Sold so far</span><span><i class="d"></i>Projection at the last 14 days' pace</span><span><i class="c"></i>Capacity</span></div></div>
+      <div class="card"><div class="hd"><h3>Night readiness</h3><span class="sc" id="readyCap"></span></div><ul class="ready" id="ready"></ul></div>
+    </div>
+    <div class="card" style="margin-top:26px"><div class="hd"><h3>Running order</h3><span class="sc">21:00 – 03:00</span></div><div id="ros"></div></div>
+    <div class="grid3">
+      <div class="card"><div class="hd"><h3>Entry queue</h3><span class="sc">Goal ≤ 30 min</span></div><div id="queue"></div></div>
+      <div class="card"><div class="hd"><h3>Security</h3><span class="sc">1 per 100 + 2</span></div><div id="guards"></div></div>
+      <div class="card"><div class="hd"><h3>Break-even</h3><span class="sc" id="beCap"></span></div><div id="be"></div></div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-doss">
+    <h2>Agent <em>dossiers</em></h2>
+    <p class="lede">Each agent's work in full. The left side is computed by code, so the maths is exact. The right side is written by the AI from those numbers. Code checks run on the AI's output before the Producer sees it.</p>
+    <div class="doss" id="doss"></div>
+  </section>
+
+  <section class="pane" id="p-ledger">
+    <h2>The <em>ledger</em></h2>
+    <p class="lede">The Producer writes one row per task to a Google Sheet in the four columns the brief asks for. In the full system this sheet is live; here it is a faithful preview of what gets written.</p>
+    <div class="sheet">
+      <div class="bar1"><div class="ic">▦</div><div><b>Aaron Event Agency · Ledger</b><br><small>Google Sheets · written by the Event Producer</small></div><div style="flex:1"></div><button class="btn small" id="dlCsv" style="color:#2F6B46;border-color:#2F6B46">Download CSV</button></div>
+      <div class="fx"><span>fx</span><em id="fxv">Timestamp</em></div>
+      <div class="grid-wrap" id="sheetBody"></div>
+      <div class="tabs2" id="sheetTabs"><button aria-selected="true" data-s="Ledger">Ledger</button><button data-s="Briefs">Briefs</button><button data-s="Dashboard">Dashboard</button></div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-brief">
+    <div class="letter" id="letter"></div>
+    <div class="dl-row"><button class="btn small" id="dlBrief">Download brief</button></div>
+  </section>
+
+  <section class="pane" id="p-event">
+    <h2>The <em>event</em></h2>
+    <p class="lede">Change the numbers and the dashboard recalculates straight away. Press <b>Run live with AI</b> afterwards and every agent rewrites its work for your version. Replay example puts the original back.</p>
+    <form id="evForm" class="form"></form>
+    <div class="controls" style="padding-top:18px"><button class="btn primary" form="evForm" type="submit">Apply changes</button><button class="btn" type="button" id="btnReset">Restore example</button></div>
+    <div class="msg" id="evMsg"></div>
+    <details class="raw" open><summary>Event brief</summary><pre id="rawBrief"></pre></details>
+    <details class="raw"><summary>Bookings</summary><pre id="rawBook"></pre></details>
+    <details class="raw"><summary>Ticket sales CSV</summary><pre id="rawTix"></pre></details>
+    <details class="raw"><summary>Sponsor leads CSV (messy on purpose)</summary><pre id="rawSp"></pre></details>
+    <details class="raw"><summary>Budget lines</summary><pre id="rawBud"></pre></details>
+  </section>
+
+  <section class="pane" id="p-how">
+    <h2>How it <em>works</em></h2>
+    <p class="lede">An event producer spends most of the week chasing the same things: are tickets selling, is every artist signed, does the timetable fit the curfew, is the door safe, are we making money. This agency does that check every morning and tells the producer what to do today.</p>
+    <div class="flow">
+      <div class="step"><b>I</b><h4>Read</h4><p>Ticket sales, bookings, budget, venue rules and sponsor leads, straight from the files the team already keeps.</p></div>
+      <div class="step"><b>II</b><h4>Compute</h4><p>Code does the exact maths: sell-out date, set overlaps, guards needed, queue time, break-even. No guessing.</p></div>
+      <div class="step"><b>III</b><h4>Write</h4><p>Each AI agent turns its numbers into a plan, a draft or a recommendation, and passes findings to the next.</p></div>
+      <div class="step"><b>IV</b><h4>Audit &amp; report</h4><p>The Producer checks every output, links the findings, logs each task to the Google Sheet and emails the brief.</p></div>
+    </div>
+    <div class="split">
+      <div class="card"><h3 style="margin-bottom:10px">Code does</h3><ul>
+        <li>Ticket totals, revenue, 14-day pace and sell-out date</li>
+        <li>Contract, rider and travel checks; set overlaps and curfew</li>
+        <li>Cleaning sponsor leads (duplicates, bad emails)</li>
+        <li>Checking promo copy for banned phrases and the ticket link</li>
+        <li>Validating the running order against the 02:45 cut-off</li>
+        <li>Guards, entry lanes, queue time, budget and break-even</li>
+      </ul></div>
+      <div class="card"><h3 style="margin-bottom:10px">AI does</h3><ul>
+        <li>Explains what the numbers mean and what to do about them</li>
+        <li>Writes promo drafts and the sponsor pitch in the event's tone</li>
+        <li>Builds a new running order that fits the rules</li>
+        <li>Scores sponsors by fit, with a reason for each</li>
+        <li>Reviews every output, approves or flags it, and links the findings</li>
+      </ul></div>
+    </div>
+    <div class="card" style="margin-top:26px"><h3 style="margin-bottom:10px">In the full system</h3>
+      <p style="margin:0 0 10px">The same eight agents run as a small Python project on GitHub. A scheduled GitHub Action starts them every morning at 08:00. A Google Apps Script web app receives each result and writes it to the Google Sheet in the columns <span class="mono" style="font-size:13px">Timestamp | Agent Name | Task Performed | Output Status</span>, then emails the Producer's brief. This page shows that run: the same logic and checks, with the sheet and the email shown as previews.</p>
+      <p style="margin:0;color:var(--muted)">Free and open source under the MIT licence. Swap the example files for your own event and it works the same way.</p>
+    </div>
+  </section>
+</main>
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="panel">
+  <button class="x" id="cClose" aria-label="Close">×</button>
+  <div class="sc">Connect the agency</div>
+  <h3 class="serif" id="cTitle">Run it live, <em style="color:var(--gold2)">right here</em></h3>
+  <p>Paste your keys once. They are saved only in this browser on this device, never in the website or on GitHub. Anyone else who opens the site sees the latest morning run.</p>
+  <div class="fld"><label for="cKey">Gemini API key</label><input id="cKey" type="password" autocomplete="off" placeholder="AQ.… or AIza…"><small>From aistudio.google.com/apikey. Needed for live AI.</small></div>
+  <div class="fld"><label for="cUrl">Google Sheet web app URL</label><input id="cUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><small>Optional. With it, the run writes the ledger and emails the brief.</small></div>
+  <div class="fld"><label for="cTok">Secret word</label><input id="cTok" type="password" autocomplete="off" placeholder="the TOKEN from Code.gs"></div>
+  <div class="fld"><label for="cSheet">Google Sheet link</label><input id="cSheet" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…"><small>Optional. Shown as a link in the email.</small></div>
+  <div class="row"><button class="btn primary" id="cSave">Save &amp; test</button><button class="btn" id="cForget">Forget on this device</button></div>
+  <div class="conn" id="cStatus"></div>
+  <div class="msg" id="cMsg"></div>
+</div></div>
+<footer><div class="wrap">AARON · AI Event Production Agency · Prototype · Northern Lights Night and every company named here are fictional.</div></footer>
+
+<script>
+// Exact maths for the agency. Pure functions: same code runs in node tests and in the page.
+const CORE = (() => {
+  const toMin = t => { let [h, m] = t.split(":").map(Number); if (h < 12) h += 24; return h * 60 + m; };
+  const fmtMin = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+  const dayMs = 864e5;
+  const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") + n * dayMs).toISOString().slice(0, 10);
+  const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / dayMs);
+  const eur = n => "€" + Math.round(n).toLocaleString("en-US");
+
+  function parseCSV(text) {
+    const lines = text.trim().split(/\r?\n/); const head = lines.shift().split(",").map(s => s.trim());
+    return lines.filter(l => l.trim()).map(l => { const c = l.split(","); const o = {}; head.forEach((h, i) => o[h] = (c[i] ?? "").trim()); return o; });
+  }
+
+  function tickets(D) {
+    const E = D.event, rows = parseCSV(D.tickets_csv).map(r => ({ ...r, qty: +r.qty }));
+    const byTier = {}, byChannel = {}, byDay = {};
+    let sold = 0, revenue = 0;
+    for (const r of rows) {
+      const p = E.tiers[r.tier]?.price ?? 0;
+      byTier[r.tier] = byTier[r.tier] || { sold: 0, revenue: 0 }; byTier[r.tier].sold += r.qty; byTier[r.tier].revenue += r.qty * p;
+      byChannel[r.channel] = (byChannel[r.channel] || 0) + r.qty;
+      byDay[r.date] = (byDay[r.date] || 0) + r.qty; sold += r.qty; revenue += r.qty * p;
+    }
+    const days = Object.keys(byDay).sort(); const first = days[0], last = days[days.length - 1];
+    const series = []; let cum = 0;
+    for (let i = 0; i <= daysBetween(first, last); i++) { const dt = addDays(first, i); cum += byDay[dt] || 0; series.push({ date: dt, qty: byDay[dt] || 0, cum }); }
+    const last14 = series.slice(-14).reduce((a, s) => a + s.qty, 0), pace = last14 / 14;
+    const prev14 = series.slice(-28, -14).reduce((a, s) => a + s.qty, 0);
+    const cap = E.capacity, left = Math.max(0, cap - sold);
+    const daysToSell = pace > 0 ? Math.ceil(left / pace) : Infinity;
+    const selloutDate = isFinite(daysToSell) ? addDays(last, daysToSell) : null;
+    const daysLeft = daysBetween(last, E.date);
+    const projected = Math.min(cap, Math.round(sold + pace * daysLeft));
+    // biggest 4-day window vs average
+    let best = { start: first, qty: 0 };
+    for (let i = 0; i + 4 <= series.length; i++) { const q = series.slice(i, i + 4).reduce((a, s) => a + s.qty, 0); if (q > best.qty) best = { start: series[i].date, qty: q }; }
+    const avg4 = sold / series.length * 4;
+    const vip = byTier["VIP"]?.sold || 0, vipLimit = E.tiers.VIP.limit;
+    const vipPace14 = rows.filter(r => r.tier === "VIP" && daysBetween(r.date, last) < 14).reduce((a, r) => a + r.qty, 0) / 14;
+    const vipProjected = Math.min(vipLimit, Math.round(vip + vipPace14 * daysLeft));
+    const channels = Object.entries(byChannel).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ channel: k, qty: v, share: v / sold }));
+    return { sold, revenue, left, cap, pct: sold / cap, byTier, channels, series, first, last, pace, last14, prev14, daysLeft, daysToSell, selloutDate,
+      projected, sellsOut: selloutDate && selloutDate <= E.date, spike: { start: best.start, end: addDays(best.start, 3), qty: best.qty, x: best.qty / avg4 },
+      vip: { sold: vip, limit: vipLimit, pace14: vipPace14, projected: vipProjected, unsold: vipLimit - vipProjected } };
+  }
+
+  function bookings(D, today) {
+    const V = D.venue, list = D.bookings, issues = [];
+    const end = toMin(V.music_end);
+    list.forEach(b => {
+      if (!b.contract_signed) issues.push({ act: b.act, sev: "high", what: `Contract not signed (sent ${b.contract_sent}, ${daysBetween(b.contract_sent, today)} days ago)` });
+      if (!b.rider_received) issues.push({ act: b.act, sev: "medium", what: "Technical rider missing" });
+      if (/not booked/i.test(b.travel)) issues.push({ act: b.act, sev: "medium", what: b.travel });
+    });
+    const sets = list.map(b => ({ act: b.act, s: toMin(b.set[0]), e: toMin(b.set[1]) })).sort((a, b) => a.s - b.s);
+    for (let i = 1; i < sets.length; i++) if (sets[i].s < sets[i - 1].e) issues.push({ act: `${sets[i - 1].act} / ${sets[i].act}`, sev: "high", what: `Sets overlap by ${sets[i - 1].e - sets[i].s} min (${fmtMin(sets[i].s)}–${fmtMin(sets[i - 1].e)})` });
+    sets.forEach(s => { if (s.e > end) issues.push({ act: s.act, sev: "high", what: `Set ends ${fmtMin(s.e)}, ${s.e - end} min after the ${V.music_end} music cut-off` }); });
+    const fees = list.reduce((a, b) => a + b.fee_eur, 0), deposits = list.reduce((a, b) => a + b.deposit_paid_eur, 0);
+    return { issues, sets: sets.map(s => ({ act: s.act, start: fmtMin(s.s), end: fmtMin(s.e) })), fees, deposits, outstanding: fees - deposits,
+      signed: list.filter(b => b.contract_signed).length, total: list.length };
+  }
+
+  function checkCopy(drafts, E) {
+    return drafts.map(t => {
+      const low = (t.text || "").toLowerCase();
+      const banned = E.must_not_say.filter(p => low.includes(p));
+      return { channel: t.channel, chars: (t.text || "").length, hasLink: low.includes(E.link.toLowerCase()), banned, ok: !banned.length && low.includes(E.link.toLowerCase()) };
+    });
+  }
+
+  function sponsors(D) {
+    const rows = parseCSV(D.sponsors_csv), seen = new Set(), clean = [], dropped = [];
+    for (const r of rows) {
+      const email = (r.email || "").trim().toLowerCase(), name = (r.contact || "").trim().replace(/\s+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) { dropped.push({ company: r.company, why: "invalid email" }); continue; }
+      if (seen.has(email)) { dropped.push({ company: r.company, why: "duplicate" }); continue; }
+      seen.add(email); clean.push({ ...r, email, contact: name, confirmed: /confirmed/i.test(r.note) });
+    }
+    return { clean, dropped, prospects: clean.filter(c => !c.confirmed) };
+  }
+
+  function validateRunOfShow(items, V) {
+    const errs = []; const sorted = [...items].map(i => ({ ...i, s: toMin(i.start), e: toMin(i.end) }));
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i].s < sorted[i - 1].s) errs.push(`"${sorted[i].item}" is out of order`);
+      if (sorted[i].music && sorted[i - 1].music && sorted[i].s < sorted[i - 1].e) errs.push(`"${sorted[i - 1].item}" overlaps "${sorted[i].item}"`);
+    }
+    const end = toMin(V.music_end), lastMusic = sorted.filter(x => x.music).reduce((a, x) => Math.max(a, x.e), 0);
+    if (lastMusic > end) errs.push(`Music runs to ${fmtMin(lastMusic)}, after the ${V.music_end} cut-off`);
+    const doors = sorted.find(x => /doors/i.test(x.item));
+    if (doors && doors.start !== V.doors) errs.push(`Doors at ${doors.start}, brief says ${V.doors}`);
+    return { ok: !errs.length, errs, lastMusic: fmtMin(lastMusic) };
+  }
+
+  function safety(D, T) {
+    const V = D.venue, att = Math.max(T.projected, T.sold);
+    const need = Math.ceil(V.capacity / V.guard_ratio) + V.extra_guards_entrances, gap = Math.max(0, need - V.guards_booked);
+    const entry = lanes => {
+      const rate = lanes * V.guests_per_lane_per_min, arrivals = Math.round(att * V.peak_arrival_share), per = arrivals / 60;
+      const backlog = Math.max(0, Math.round((per - rate) * 60)), wait = Math.round(backlog / rate);
+      return { lanes, rate, arrivals, backlog, wait, clearBy: fmtMin(toMin("23:00") + wait) };
+    };
+    const now = entry(V.entrances); let fix = now;
+    for (let l = V.entrances; l <= V.entrances + 3; l++) { fix = entry(l); if (fix.wait <= 30) break; }
+    return { attendance: att, need, booked: V.guards_booked, gap, extraCost: gap * V.guard_hours * V.guard_rate_eur, entry: now, fix,
+      extraLanes: fix.lanes - now.lanes, laneCost: (fix.lanes - now.lanes) * (V.lane_staff_cost_eur || 0), overCapacity: T.projected > V.capacity };
+  }
+
+  function budget(D, T, B, S) {
+    const V = D.venue, E = D.event;
+    const secPlan = V.guards_booked * V.guard_hours * V.guard_rate_eur, secFix = S.need * V.guard_hours * V.guard_rate_eur;
+    const base = D.budget.costs.map(([k, v]) => [k, v]);
+    const costsNow = [...base, ["Artist fees", B.fees], ["Security (" + V.guards_booked + " guards)", secPlan]];
+    const costsFix = [...base, ["Artist fees", B.fees], ["Security (" + S.need + " guards)", secFix], ...(S.laneCost ? [["Extra entry lane staff", S.laneCost]] : [])];
+    const sum = a => a.reduce((x, [, v]) => x + v, 0);
+    const sponsor = D.budget.sponsors_confirmed.reduce((a, [, v]) => a + v, 0);
+    const reg = E.tiers.Regular.price, vipP = E.tiers.VIP.price;
+    // forecast: remaining places sold at the recent tier mix
+    const vipLeft = T.vip.limit - T.vip.sold, left = T.left;
+    const fullRevenue = T.revenue + vipLeft * vipP + (left - vipLeft) * reg;
+    const projRevenue = T.revenue + (T.vip.projected - T.vip.sold) * vipP + Math.max(0, T.projected - T.sold - (T.vip.projected - T.vip.sold)) * reg;
+    const totalNow = sum(costsNow), totalFix = sum(costsFix);
+    const gapToBreakEven = Math.max(0, totalFix - sponsor - T.revenue);
+    const ticketsToBreakEven = Math.ceil(gapToBreakEven / reg);
+    const beDays = T.pace > 0 ? Math.ceil(ticketsToBreakEven / T.pace) : Infinity;
+    const beDate = isFinite(beDays) ? addDays(T.last, beDays) : null;
+    const weekBefore = addDays(E.date, -7);
+    return { costsNow, costsFix, totalNow, totalFix, sponsor, ticketRevenue: T.revenue, fullRevenue, projRevenue,
+      profitFull: fullRevenue + sponsor - totalFix, profitProj: projRevenue + sponsor - totalFix, gapToBreakEven, ticketsToBreakEven, beDate,
+      beOnTarget: beDate && beDate <= weekBefore, weekBefore, extraFromFixes: totalFix - totalNow };
+  }
+
+  function computeAll(D, today) {
+    const T = tickets(D), B = bookings(D, today), Sp = sponsors(D), S = safety(D, T), Bu = budget(D, T, B, S);
+    return { T, B, Sp, S, Bu };
+  }
+  return { computeAll, tickets, bookings, sponsors, safety, budget, checkCopy, validateRunOfShow, toMin, fmtMin, eur, addDays, daysBetween, parseCSV };
+})();
+if (typeof module !== "undefined") module.exports = CORE;
+
+const MODS = {};
+(function () {
+  const req = n => n === "./core" ? CORE : MODS[n.replace("./", "")];
+  function def(name, fn) { const module = { exports: {} }; fn(req, module); MODS[name] = module.exports; }
+  def("agents", function (require, module) {
+// The eight agents: who they are, what they are asked, and how their work is checked.
+// Code (core.js) does every number. The AI only writes and judges.
+const CORE = require("./core");
+const eur = CORE.eur;
+const nice = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "n/a";
+
+const AGENTS = [
+  { id: "ticket",  n: "I",    name: "Box Office Analyst",        role: "Ticket sales & forecast",       kit: "ad-manager-employee" },
+  { id: "booking", n: "II",   name: "Artist Liaison",            role: "Contracts, riders, set times",  kit: "sales-employee" },
+  { id: "promo",   n: "III",  name: "Promo Writer",              role: "Posts, stories, newsletter",    kit: "social-media-employee" },
+  { id: "sponsor", n: "IV",   name: "Sponsorship Lead",          role: "Leads, scoring, pitches",       kit: "sales-employee" },
+  { id: "venue",   n: "V",    name: "Venue & Logistics Planner", role: "Run-of-show",                   kit: "gtm-engineer" },
+  { id: "safety",  n: "VI",   name: "Crowd Safety Planner",      role: "Guards, entry, capacity",       kit: "customer-satisfaction-employee" },
+  { id: "budget",  n: "VII",  name: "Budget Controller",         role: "P&L and break-even",            kit: "ad-manager-employee" },
+  { id: "pm",      n: "VIII", name: "Event Producer",            role: "Project manager",               kit: "chief-of-staff" },
+];
+const NAME = Object.fromEntries(AGENTS.map(a => [a.id, a.name]));
+
+function house(today) {
+  return `You work in AARON, a small AI event production agency. The event is fictional and the facts below are the only truth: never invent numbers, names or dates. Write in plain, warm, natural English like a capable colleague, short sentences, no hype words, no emoji, no headings. Use **bold** only for the key figures. Today is ${today}.`;
+}
+
+function keyFacts(c) {
+  const E = c.D.event, T = c.R.T, Bu = c.R.Bu, S = c.R.S;
+  return `KEY FACTS (computed by code, always correct): event ${E.name} on ${new Date(E.date + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} (${E.date}) at ${E.venue}, doors ${E.doors}, music ends ${c.D.venue.music_end}, capacity ${E.capacity}. Sold ${T.sold} (${eur(T.revenue)} ticket revenue), ${T.left} left, selling about ${T.pace.toFixed(1)} a day, sell-out forecast ${T.selloutDate || "not before the event"}. VIP ${T.vip.sold}/${T.vip.limit}. Safety plans for ${S.attendance} guests (the forecast attendance, not tickets sold today). Guards needed ${S.need}, booked ${S.booked}. Peak entry wait ${S.entry.wait} min with ${S.entry.lanes} lanes, ${S.fix.wait} min with ${S.fix.lanes}. Costs with safety fixes ${eur(Bu.totalFix)}, income so far ${eur(Bu.ticketRevenue + Bu.sponsor)}, break-even forecast ${Bu.gapToBreakEven <= 0 ? "reached" : Bu.beDate}.`;
+}
+
+// ctx = { D, R, out, checks, today }
+const STEPS = {
+  ticket: {
+    task: c => `Ticket sales report: ${c.R.T.sold}/${c.R.T.cap} sold, sell-out forecast ${nice(c.R.T.selloutDate)}`,
+    prompt: c => { const { series, ...t } = c.R.T;
+      return `${house(c.today)}\nYou are the Box Office Analyst. Write a 150-200 word ticket sales update for the producer from these computed facts. Cover: sold and revenue, the recent pace and the forecast sell-out date, the biggest spike (the line-up was announced on 15 Nov), channel split, and VIP. End with 2 short bullet recommendations.\nEVENT BRIEF:\n${c.D.brief}\nCOMPUTED FACTS (JSON):\n${JSON.stringify({ ...t, recent_days: series.slice(-14).map(s => [s.date, s.qty]) })}`; },
+  },
+  booking: {
+    task: c => `Booking check: ${c.R.B.total} acts, ${c.R.B.issues.length} issues found`,
+    prompt: c => `${house(c.today)}\nYou are the Artist Liaison. Write a 140-190 word booking status for the producer: what is fine, what is missing, the set-time problems, money still owed, and 2-3 next steps as bullets.\nBOOKINGS: ${JSON.stringify(c.D.bookings)}\nCODE FOUND: ${JSON.stringify(c.R.B)}\nMusic must end ${c.D.venue.music_end}.`,
+  },
+  promo: {
+    json: true,
+    task: c => { const k = c.checks.promo || []; return `Wrote ${k.length} promo drafts; code check: ${k.filter(x => !x.ok).length} flagged`; },
+    prompt: c => `${house(c.today)}\nYou are the Promo Writer. Write 6 short promo drafts, one for each channel: Instagram post, Instagram story, Facebook event update, Email newsletter (start with "Subject: ..."), Student union post, SMS reminder. Every draft must include the link ${c.D.event.link}. Never use these phrases: ${c.D.event.must_not_say.join(", ")}. Tone: elegant, exciting, a little mysterious, never pushy. VIP is selling slowly, so give VIP (balcony access and fast entry) a gentle push in at least two drafts. Tickets left: ${c.R.T.left}.\nEVENT BRIEF:\n${c.D.brief}\nReturn JSON only: {"drafts":[{"channel":"...","text":"..."}]}`,
+  },
+  sponsor: {
+    json: true,
+    task: c => `Cleaned ${CORE.parseCSV(c.D.sponsors_csv).length} sponsor leads (${c.R.Sp.dropped.length} dropped), scored ${c.R.Sp.prospects.length}, drafted 1 pitch`,
+    prompt: c => `${house(c.today)}\nYou are the Sponsorship Lead. Use only these event details: ${keyFacts(c)}\nScore each prospect 1-10 for fit with this event and its audience, with a one-sentence reason. Then write a short, friendly pitch email (under 170 words, signed "Aaron, Northern Lights Night") to the best prospect, proposing something concrete and low-risk for them.\nAUDIENCE: students and young professionals aged 20-35 in Riga.\nALREADY CONFIRMED: ${JSON.stringify(c.D.budget.sponsors_confirmed)}\nPROSPECTS (cleaned by code): ${JSON.stringify(c.R.Sp.prospects.map(({ company, contact, email, category, audience, past_events, note }) => ({ company, contact, email, category, audience, past_events, note })))}\nReturn JSON only: {"scores":[{"company":"...","score":0,"why":"..."}],"pitch":{"to":"email","subject":"...","body":"..."}}`,
+  },
+  venue: {
+    json: true,
+    task: c => { const v = c.checks.venue; return `Built run-of-show, music ends ${v?.lastMusic || "?"}; code check ${v?.ok ? "passed" : "failed"}`; },
+    prompt: c => `${house(c.today)}\nYou are the Venue & Logistics Planner. Build the full run-of-show for the day, from load-in (${c.D.venue.load_in}) to load-out. Doors at ${c.D.venue.doors}. All music must end by ${c.D.venue.music_end}; venue closes ${c.D.event.curfew}. Fix the set-time problems the Artist Liaison found, without dropping any act; keep the headliner as long as reasonable. Include staff briefing, security briefing, last entry at 01:00, and house lights up. Mark live music items with "music": true. Times in HH:MM, listed in time order.\nSETS AS BOOKED: ${JSON.stringify(c.R.B.sets)}\nPROBLEMS: ${JSON.stringify(c.R.B.issues.filter(i => /overlap|cut-off/.test(i.what)))}\nReturn JSON only: {"run_of_show":[{"start":"HH:MM","end":"HH:MM","item":"...","owner":"...","music":true}],"notes":"2-4 sentences on what you changed and why"}`,
+  },
+  safety: {
+    task: c => `Safety plan: ${c.R.S.need} guards needed (${c.R.S.booked} booked), entry wait ${c.R.S.entry.wait}→${c.R.S.fix.wait} min with ${c.R.S.fix.lanes} lanes`,
+    prompt: c => `${house(c.today)}\nYou are the Crowd Safety Planner. Write a 160-210 word safety plan for the producer from these computed facts: security staffing, the entry queue at peak and the fix, and 2-3 other practical points as bullets (capacity count, no re-entry after 01:00, cloakroom). The venue is in Riga in December, so a long outdoor queue matters.\nVENUE RULES: ${JSON.stringify(c.D.venue)}\nCOMPUTED: ${JSON.stringify(c.R.S)}\nTicket forecast: ${c.R.T.sellsOut ? "sell-out by " + c.R.T.selloutDate : "projected " + c.R.T.projected}.`,
+  },
+  budget: {
+    task: c => `Budget: costs ${eur(c.R.Bu.totalFix)}, break-even ${c.R.Bu.gapToBreakEven <= 0 ? "reached" : "forecast " + nice(c.R.Bu.beDate)}`,
+    prompt: c => `${house(c.today)}\nYou are the Budget Controller. Write a 150-200 word budget update for the producer from these computed figures: costs now vs with the safety fixes, income so far, what is still needed to break even and when, the profit forecast, and 2 things to watch as bullets.\nCOMPUTED: ${JSON.stringify(c.R.Bu)}\nArtist fees still unpaid: ${eur(c.R.B.outstanding)}. Regular ticket ${eur(c.D.event.tiers.Regular.price)}, VIP ${eur(c.D.event.tiers.VIP.price)}.`,
+  },
+};
+
+function pmPrompt(c) {
+  return `${house(c.today)}\nYou are the Event Producer, the project manager.\n${keyFacts(c)}\nJudge every output against these key facts: flag an agent only when it states something that contradicts them, breaks the rules in the brief, or misses something important. A sell-out forecast before the event date is normal, not a contradiction. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: c.checks.promo, venue: c.checks.venue })}\nOUTPUTS: ${JSON.stringify(c.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}\nWrite every JSON text value as plain text: no markdown, no asterisks.`;
+}
+
+// Code checks on the AI's output. Returns a log line and sets c.checks[id].flag when something is wrong.
+// Gemini sometimes returns a bare list instead of {"drafts": [...]}; accept both shapes.
+// Gemini sometimes puts **bold** inside JSON text; strip it so emails and tables stay clean.
+function stripStars(v) {
+  if (typeof v === "string") return v.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*\*/g, "");
+  if (Array.isArray(v)) return v.map(stripStars);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, stripStars(x)]));
+  return v;
+}
+
+function normalise(id, o) {
+  if (o && typeof o === "object") o = stripStars(o);
+  if (id === "promo" && Array.isArray(o)) return { drafts: o };
+  if (id === "venue" && Array.isArray(o)) return { run_of_show: o, notes: "" };
+  if (id === "promo" && o && !o.drafts) { const k = Object.keys(o).find(k => Array.isArray(o[k])); if (k) return { drafts: o[k] }; }
+  if (id === "venue" && o && !o.run_of_show) { const k = Object.keys(o).find(k => Array.isArray(o[k])); if (k) return { run_of_show: o[k], notes: o.notes || "" }; }
+  return o;
+}
+
+function codeCheck(id, c) {
+  c.out[id] = normalise(id, c.out[id]);
+  const o = c.out[id];
+  if (id === "promo") {
+    const k = CORE.checkCopy(o?.drafts || [], c.D.event); k.flag = k.some(x => !x.ok) || k.length < 6; c.checks.promo = k;
+    return k.flag ? `code check: ${k.filter(x => !x.ok).length} draft(s) flagged (${[...new Set(k.flatMap(x => x.banned))].join(", ") || "missing link"})` : "code check: all drafts pass";
+  }
+  if (id === "venue") {
+    const v = CORE.validateRunOfShow(o?.run_of_show || [], c.D.venue); v.flag = !v.ok; c.checks.venue = v;
+    return v.ok ? `code check: passes, music ends ${v.lastMusic}` : "code check failed: " + v.errs.join("; ");
+  }
+  if (id === "sponsor") {
+    const ok = Array.isArray(o?.scores) && !!o?.pitch?.body; c.checks.sponsor = { flag: !ok };
+    return ok ? `scored ${o.scores.length}, pitch to ${o.pitch.to}` : "missing scores or pitch";
+  }
+  return null;
+}
+
+function finalStatus(id, c, failed) {
+  if (failed) return "Failed";
+  const base = c.checks[id]?.flag ? "Completed - needs review" : "Completed";
+  const r = (c.out.pm?.agent_reviews || []).find(x => x.agent === id || x.agent === NAME[id]);
+  if (r && /redo/i.test(r.verdict)) return "Redo requested";
+  if (r && /review/i.test(r.verdict)) return "Completed - needs review";
+  return base;
+}
+
+module.exports = { AGENTS, NAME, STEPS, pmPrompt, codeCheck, finalStatus, nice, normalise, keyFacts };
+
+});
+  def("brief", function (require, module) {
+// Builds the Producer's morning brief as an email (HTML + plain text).
+const CORE = require("./core");
+const { NAME, nice } = require("./agents");
+const eur = CORE.eur;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function compose({ D, R, out, ledger, today, mode, dashboardUrl, sheetUrl }) {
+  const pm = out.pm, T = R.T, Bu = R.Bu, E = D.event;
+  const daysTo = CORE.daysBetween(today, E.date);
+  const dayName = new Date(today + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const subject = `${mode === "dry-run" ? "[Dry run] " : ""}${E.name} · Producer's brief · ${dayName}`;
+  const flagged = ledger.filter(r => r.id !== "pm" && r.status !== "Completed");
+  const noteFor = f => (pm?.agent_reviews || []).find(r => r.agent === f.id || NAME[r.agent] === f.agent)?.note || f.task;
+  const nums = [[T.sold, `of ${T.cap} sold`], [eur(T.revenue), "tickets"], [T.selloutDate ? nice(T.selloutDate) : "n/a", "sell-out"], [daysTo, "days to go"]];
+
+  const text = [
+    "Good morning Aaron,", "", pm ? pm.headline : "The Producer's review failed today, so here are the raw numbers only.", "",
+    `Sold: ${T.sold} of ${T.cap} · Tickets: ${eur(T.revenue)} · Sell-out forecast: ${nice(T.selloutDate)} · Break-even: ${Bu.gapToBreakEven <= 0 ? "reached" : nice(Bu.beDate)} · ${daysTo} days to go`, "",
+    ...(pm ? ["HOW TODAY'S FINDINGS CONNECT", ...(pm.links || []).map(l => "- " + l), "",
+      "WHAT NEEDS DOING", ...(pm.next_actions || []).map(a => `- ${a.due}: ${a.action} (${a.owner})`), "",
+      "RISKS", ...(pm.risks || []).map(r => "- " + r), ""] : []),
+    ...(flagged.length ? ["HELD BACK FOR YOUR REVIEW", ...flagged.map(f => `- ${f.agent}: ${noteFor(f)}`), ""] : []),
+    ...(sheetUrl ? ["Ledger: " + sheetUrl] : []), ...(dashboardUrl ? ["Dashboard: " + dashboardUrl] : []), "", "Your Event Producer",
+  ].join("\n");
+
+  const S = {
+    wrap: "background:#0D0B09;padding:28px 12px;font-family:Georgia,'Times New Roman',serif",
+    card: "max-width:640px;margin:0 auto;background:#F6F0E3;color:#2A231B;border:1px solid #CBBE9F",
+    h4: "font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8A6A2E;margin:22px 0 8px",
+    li: "margin:5px 0;font-size:16px;line-height:1.5",
+  };
+  const list = items => `<ul style="padding-left:20px;margin:0">${items.map(i => `<li style="${S.li}">${i}</li>`).join("")}</ul>`;
+  const html = `<div style="${S.wrap}"><div style="${S.card}">
+  <div style="text-align:center;padding:30px 24px 14px">
+    <div style="display:inline-block;width:46px;height:46px;line-height:46px;border:1px solid #A8874A;border-radius:50%;font-size:24px;color:#8A6A2E">A</div>
+    <div style="font-size:20px;letter-spacing:5px;margin-top:8px">AARON</div>
+    <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:3px;color:#7C705E;text-transform:uppercase">AI Event Production Agency</div>
+  </div>
+  <div style="padding:6px 32px 32px;font-size:17px;line-height:1.55">
+    <p style="margin:0 0 12px">Good morning Aaron,</p>
+    <p style="margin:0 0 16px;font-size:21px;font-style:italic;line-height:1.35;color:#3A2E20">${esc(pm ? pm.headline : "The Producer's review failed today, so here are the raw numbers only.")}</p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #D9CCB0;border-bottom:1px solid #D9CCB0;margin:6px 0 4px"><tr>
+      ${nums.map(([v, l]) => `<td align="center" style="padding:12px 4px"><div style="font-size:24px">${esc(v)}</div><div style="font-family:Arial,sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#7C705E">${esc(l)}</div></td>`).join("")}
+    </tr></table>
+    ${pm ? `<div style="${S.h4}">How today's findings connect</div>${list((pm.links || []).map(esc))}
+    <div style="${S.h4}">What needs doing</div>${list((pm.next_actions || []).map(a => `<b>${esc(a.due)}</b> · ${esc(a.action)} <i style="color:#7C705E">(${esc(a.owner)})</i>`))}
+    <div style="${S.h4}">Risks I'm watching</div>${list((pm.risks || []).map(esc))}` : ""}
+    ${flagged.length ? `<div style="${S.h4}">Held back for your review</div>${list(flagged.map(f => `${esc(f.agent)}: ${esc(noteFor(f))}`))}` : ""}
+    <p style="margin:24px 0 0;font-family:Arial,sans-serif;font-size:13px">
+      ${sheetUrl ? `<a href="${esc(sheetUrl)}" style="color:#8A6A2E">Open the ledger</a>` : ""}${sheetUrl && dashboardUrl ? " &nbsp;·&nbsp; " : ""}${dashboardUrl ? `<a href="${esc(dashboardUrl)}" style="color:#8A6A2E">Open the dashboard</a>` : ""}
+    </p>
+    <p style="margin:22px 0 0;font-style:italic">With care,<br>Your Event Producer</p>
+  </div></div>
+  <p style="text-align:center;font-family:Arial,sans-serif;font-size:11px;color:#6F6656;margin:14px 0 0">Sent automatically by the AARON agency · ${esc(E.name)} is a fictional example event</p></div>`;
+  return { subject, html, text };
+}
+
+module.exports = { compose };
+
+});
+})();
+const AG = MODS.agents, BR = MODS.brief;
+
+let DATA0 = {"event":{"name":"Northern Lights Night","fictional":true,"date":"2026-12-19","doors":"21:00","curfew":"03:00","venue":"Hall Saule, Riga","capacity":600,"link":"northernlights.example.com/tickets","producer":"Aaron","tiers":{"Early bird":{"price":22,"limit":150},"Regular":{"price":32,"limit":null},"VIP":{"price":65,"limit":60}},"promo_budget":600,"must_not_say":["free drinks","guaranteed","last tickets"]},"brief":"# Event brief: Northern Lights Night (fictional example)\n\n> A made-up event so the agency has something to work on. Replace it with your own event.\n\n**What it is:** a one-night electronic and live music event in Riga, Latvia, on Saturday 19 December 2026. Doors 21:00, music must stop at 02:45, venue closes at 03:00.\n\n**Venue:** Hall Saule, a restored 1930s concert hall with a balcony. Capacity 600 people including the balcony.\n\n**Line-up:** DJ Kalns (headliner, from Berlin), Mira Vale (live set), Ostra Duo, and Lina K (opening).\n\n**Audience:** students and young professionals aged 20 to 35 in Riga, plus visitors in town for the holidays.\n\n**Tickets:** Early bird 22 EUR (150 tickets, sold out), Regular 32 EUR, VIP 65 EUR (60 tickets, balcony access and fast entry). Sold online only.\n\n**Goal:** sell out the 600 places, break even at least a week before the event, and run a safe night with no entry queue longer than 30 minutes.\n\n**Promo budget:** 600 EUR of paid promotion in total.\n\n**Tone:** elegant and exciting, a little mysterious. Never cheap or pushy.\n\n**Facts the team can use:** the venue is fully seated on the balcony and standing downstairs; there is a cloakroom; no re-entry after 01:00; ID is checked at the door (18+).\n\n**Things we must never say:** \"free drinks\", \"guaranteed\", \"last tickets\" (until fewer than 30 remain), or any attendance or sales number that has not been measured.","tickets_csv":"date,channel,tier,qty\n2026-10-20,Website,Early bird,5\n2026-10-20,Instagram link,Early bird,3\n2026-10-20,Student union,Early bird,2\n2026-10-21,Website,Early bird,4\n2026-10-21,Instagram link,Early bird,2\n2026-10-21,Student union,Early bird,3\n2026-10-22,Website,Early bird,3\n2026-10-22,Instagram link,Early bird,2\n2026-10-22,Student union,Early bird,2\n2026-10-23,Website,Early bird,3\n2026-10-23,Instagram link,Early bird,2\n2026-10-23,Student union,Early bird,2\n2026-10-24,Website,Early bird,3\n2026-10-24,Instagram link,Early bird,2\n2026-10-24,Student union,Early bird,2\n2026-10-25,Website,Early bird,5\n2026-10-25,Instagram link,Early bird,2\n2026-10-25,Student union,Early bird,1\n2026-10-26,Website,Early bird,3\n2026-10-26,Instagram link,Early bird,3\n2026-10-26,Student union,Early bird,2\n2026-10-27,Website,Early bird,5\n2026-10-27,Instagram link,Early bird,3\n2026-10-27,Student union,Early bird,2\n2026-10-28,Website,Early bird,3\n2026-10-28,Instagram link,Early bird,3\n2026-10-28,Student union,Early bird,3\n2026-10-29,Website,Early bird,4\n2026-10-29,Instagram link,Early bird,3\n2026-10-29,Student union,Early bird,2\n2026-10-30,Website,Early bird,6\n2026-10-30,Instagram link,Early bird,3\n2026-10-30,Student union,Early bird,3\n2026-10-31,Website,Early bird,6\n2026-10-31,Instagram link,Early bird,2\n2026-10-31,Student union,Early bird,2\n2026-11-01,Website,Early bird,6\n2026-11-01,Instagram link,Early bird,3\n2026-11-01,Student union,Early bird,2\n2026-11-02,Website,Early bird,3\n2026-11-02,Instagram link,Early bird,3\n2026-11-02,Student union,Early bird,1\n2026-11-03,Website,Early bird,6\n2026-11-03,Instagram link,Early bird,2\n2026-11-03,Student union,Early bird,2\n2026-11-04,Website,Early bird,5\n2026-11-04,Instagram link,Early bird,2\n2026-11-04,Student union,Early bird,2\n2026-11-05,Website,Early bird,5\n2026-11-05,Instagram link,Early bird,2\n2026-11-05,Instagram link,Regular,1\n2026-11-05,Student union,Regular,3\n2026-11-06,Website,Regular,6\n2026-11-06,Instagram link,Regular,2\n2026-11-06,Student union,Regular,1\n2026-11-07,Website,VIP,1\n2026-11-07,Website,Regular,3\n2026-11-07,Instagram link,Regular,3\n2026-11-07,Student union,Regular,2\n2026-11-08,Website,VIP,1\n2026-11-08,Website,Regular,2\n2026-11-08,Instagram link,Regular,3\n2026-11-08,Student union,Regular,3\n2026-11-09,Website,VIP,1\n2026-11-09,Website,Regular,4\n2026-11-09,Instagram link,Regular,3\n2026-11-09,Student union,Regular,1\n2026-11-10,Website,Regular,4\n2026-11-10,Instagram link,Regular,4\n2026-11-10,Student union,Regular,2\n2026-11-11,Website,VIP,1\n2026-11-11,Website,Regular,2\n2026-11-11,Instagram link,Regular,3\n2026-11-11,Student union,Regular,1\n2026-11-12,Website,VIP,1\n2026-11-12,Website,Regular,4\n2026-11-12,Instagram link,Regular,2\n2026-11-12,Student union,Regular,2\n2026-11-13,Website,VIP,1\n2026-11-13,Website,Regular,3\n2026-11-13,Instagram link,Regular,2\n2026-11-13,Student union,Regular,3\n2026-11-14,Website,Regular,7\n2026-11-14,Instagram link,Regular,2\n2026-11-14,Student union,Regular,3\n2026-11-15,Website,VIP,1\n2026-11-15,Website,Regular,12\n2026-11-15,Instagram link,Regular,6\n2026-11-15,Student union,Regular,7\n2026-11-16,Website,Regular,16\n2026-11-16,Instagram link,Regular,7\n2026-11-16,Student union,Regular,6\n2026-11-17,Website,VIP,1\n2026-11-17,Website,Regular,16\n2026-11-17,Instagram link,Regular,7\n2026-11-17,Student union,Regular,4\n2026-11-18,Website,Regular,15\n2026-11-18,Instagram link,Regular,5\n2026-11-18,Student union,Regular,4\n2026-11-19,Website,Regular,6\n2026-11-19,Instagram link,Regular,2\n2026-11-19,Student union,Regular,2\n2026-11-20,Website,VIP,1\n2026-11-20,Website,Regular,5\n2026-11-20,Instagram link,Regular,4\n2026-11-20,Student union,Regular,3\n2026-11-21,Website,Regular,8\n2026-11-21,Instagram link,Regular,4\n2026-11-21,Student union,Regular,2\n2026-11-22,Website,VIP,1\n2026-11-22,Website,Regular,5\n2026-11-22,Instagram link,Regular,3\n2026-11-22,Student union,Regular,2\n2026-11-23,Website,VIP,1\n2026-11-23,Website,Regular,6\n2026-11-23,Instagram link,Regular,3\n2026-11-23,Student union,Regular,4\n2026-11-24,Website,Regular,6\n2026-11-24,Instagram link,Regular,3\n2026-11-24,Student union,Regular,3\n2026-11-25,Website,VIP,1\n2026-11-25,Website,Regular,4\n2026-11-25,Instagram link,Regular,3\n2026-11-25,Student union,Regular,3\n2026-11-26,Website,Regular,8\n2026-11-26,Instagram link,Regular,2\n2026-11-26,Student union,Regular,3\n2026-11-27,Website,VIP,1\n2026-11-27,Website,Regular,5\n2026-11-27,Instagram link,Regular,2\n2026-11-27,Student union,Regular,3\n","bookings":[{"act":"DJ Kalns","role":"Headliner","fee_eur":2500,"contract_signed":true,"rider_received":true,"travel":"Flight from Berlin not booked yet","deposit_paid_eur":1250,"set":["01:30","03:00"]},{"act":"Mira Vale","role":"Live set","fee_eur":1200,"contract_signed":false,"contract_sent":"2026-11-10","rider_received":false,"travel":"Local","deposit_paid_eur":0,"set":["00:30","01:45"]},{"act":"Ostra Duo","role":"Support","fee_eur":600,"contract_signed":true,"rider_received":true,"travel":"Local","deposit_paid_eur":300,"set":["23:00","00:30"]},{"act":"Lina K","role":"Opener","fee_eur":250,"contract_signed":true,"rider_received":false,"travel":"Local","deposit_paid_eur":0,"set":["22:00","23:00"]}],"venue":{"capacity":600,"entrances":2,"guests_per_lane_per_min":2,"peak_arrival_share":0.7,"peak_window":"22:00-23:00","guard_ratio":100,"extra_guards_entrances":2,"guards_booked":6,"guard_hours":8,"guard_rate_eur":25,"music_end":"02:45","load_in":"14:00","doors":"21:00","lane_staff_cost_eur":150},"budget":{"costs":[["Venue hire",3000],["Production and stage design",2200],["Sound and light",1800],["Bar, door and cloakroom staff",900],["Promotion",600],["Insurance",350],["Other",300]],"sponsors_confirmed":[["Vilnis Craft Soda",500]]},"sponsors_csv":"company,contact,email,category,audience,past_events,note\nVilnis Craft Soda,Elina Ozola,elina@vilnis.example.com,Drinks,students and young professionals,3 club nights in 2026,Already confirmed for 500 EUR\nBaltic Board Co,Daniel Kim,daniel@balticboard.example.com,Skate and streetwear shop,18 to 30 urban,Sponsored a skate contest,Asked for logo on screens\nNordlight Energy,  marta liepa ,MARTA@NORDLIGHT.EXAMPLE.COM,Energy drink,students,Festivals in Lithuania,Interested in sampling at the door\nNordlight Energy,Marta Liepa,marta@nordlight.example.com,Energy drink,students,Festivals in Lithuania,(sent twice)\nRitums Coffee,Arjun Menon,arjun@ritums.example.com,Coffee roaster,professionals 25 to 40,Pop-up at a design week,Could run an after-midnight coffee bar\nEastside Barbers,Laura Berzina,laura@eastside.example.com,Barber shop,men 20 to 35,None,Small budget\nTest,Test,not-an-email,,,,\nSaule Cinema Club,Matiss Kalnins,matiss@saulecinema.example.com,Independent cinema,students and film fans,Partnered with a music festival,Could cross-promote to 4000 members\n"};
+let EXAMPLE = {"ticket":"**453 of 600 places are sold (75.5%)** and we have taken **€13,425** so far.\n\nSales have picked up a lot. Over the last 14 days we sold 228 tickets, about 16 a day, against 129 in the two weeks before. At this pace the last 147 places go by **7 December**, twelve days before the night.\n\nThe jump came straight after the line-up announcement: 107 tickets between 15 and 18 November, roughly 2.3 times a normal four days. Worth remembering for the next event.\n\nWhere people buy: the website brings half of all sales (52%), the Instagram link 26% and the student union 22%.\n\n**VIP is the weak spot.** Only 13 of the 60 VIP tickets are gone, about one every two days. If nothing changes we finish near 24 and leave 36 balcony places empty.\n\nWhat I'd do:\n- One VIP push this week. The balcony and fast entry are the selling points, not the price.\n- Decide by 5 December whether unsold VIP places go back on sale as Regular.","booking":"Three of the four acts are signed. The one that worries me is **Mira Vale**: we sent her contract on 10 November, 18 days ago, and it still isn't signed. We also don't have her technical rider.\n\nOther open items:\n- **Lina K** has signed but hasn't sent her rider yet.\n- **DJ Kalns'** flight from Berlin isn't booked. Prices only go up from here.\n\nThe set times as booked don't work:\n- Mira Vale (00:30–01:45) and DJ Kalns (01:30–03:00) **overlap by 15 minutes**.\n- Kalns finishes at 03:00, **15 minutes after the 02:45 music cut-off**. The venue closes at 03:00, so this isn't optional.\n\nMoney: fees are €4,550 in total, €1,550 is paid as deposits and **€3,000 is still to pay**.\n\nNext steps: call Mira's manager today and agree a signing date, book Kalns' flight this week, and ask the Venue planner for a running order that ends at 02:45.","promo":{"drafts":[{"channel":"Instagram post","text":"One night. Four artists. A 1930s concert hall lit like the northern sky.\n\nNorthern Lights Night, Saturday 19 December at Hall Saule, Riga. DJ Kalns, Mira Vale, Ostra Duo and Lina K. Doors at 21:00.\n\nRegular tickets are still available. Watch the night from the balcony with VIP: balcony access and fast entry.\n\nTickets: northernlights.example.com/tickets"},{"channel":"Instagram story","text":"19.12 · Hall Saule · Riga\nDJ Kalns, Mira Vale, Ostra Duo, Lina K\nVIP = the balcony + no queue\nnorthernlights.example.com/tickets"},{"channel":"Facebook event update","text":"Three weeks to go. Thank you to everyone who has already got a ticket. The hall is filling up faster than we expected.\n\nA few practical things: doors open at 21:00, there is a cloakroom, and ID is checked at the door (18+). There is no re-entry after 01:00.\n\nIf you'd like the balcony view, VIP includes balcony access and fast entry. northernlights.example.com/tickets"},{"channel":"Email newsletter","text":"Subject: The balcony is waiting\n\nHi,\n\nNorthern Lights Night is three weeks away: Saturday 19 December at Hall Saule in Riga. DJ Kalns closes the night after live sets from Mira Vale, Ostra Duo and Lina K.\n\nThe balcony at Hall Saule has the best view of the stage and the light design, and it is only open to VIP guests. VIP also gets its own fast entry lane, so you skip the main queue.\n\nRegular and VIP tickets are on sale now at northernlights.example.com/tickets\n\nSee you under the lights."},{"channel":"Student union post","text":"Northern Lights Night is on Saturday 19 December at Hall Saule. Four acts, one restored concert hall, doors at 21:00. Student union members have already bought over a fifth of all tickets, so bring your group. Tickets at northernlights.example.com/tickets (ID checked, 18+)."},{"channel":"SMS reminder","text":"Northern Lights Night, 19 Dec, Hall Saule. Last tickets for the balcony! VIP with fast entry: northernlights.example.com/tickets"}]},"sponsor":{"scores":[{"company":"Saule Cinema Club","score":9,"why":"Same students and film fans we sell to, 4,000 members, and they have partnered with a music festival before. Cross-promotion costs them little."},{"company":"Ritums Coffee","score":8,"why":"An after-midnight coffee bar is a real service for guests and fits the elegant tone. Their audience skews slightly older, which helps VIP."},{"company":"Nordlight Energy","score":7,"why":"Wants sampling at the door and knows festivals. Check it doesn't clash with Vilnis Craft Soda, who are already confirmed as the drinks partner."},{"company":"Baltic Board Co","score":6,"why":"Good fit with the 18 to 30 crowd, but they only asked for a logo on screens. Low effort, likely a small amount."},{"company":"Eastside Barbers","score":4,"why":"Narrow audience and a small budget. Better as a ticket giveaway partner than a paying sponsor."}],"pitch":{"to":"matiss@saulecinema.example.com","subject":"Northern Lights Night x Saule Cinema Club","body":"Hi Matiss,\n\nI'm producing Northern Lights Night, an evening of electronic and live music at Hall Saule in Riga on 19 December. Most of our guests are students and young professionals, which I think overlaps a lot with your members.\n\nI'd like to suggest a simple swap: we feature Saule Cinema Club on the screens between sets and in our newsletter, and you share the event with your members, perhaps with a small members' discount code. If you'd like to go a step further, we could show a short film loop of your choosing during the opening hour.\n\nWould a 15-minute call next week work for you?\n\nBest regards,\nAaron\nNorthern Lights Night"}},"venue":{"run_of_show":[{"start":"14:00","end":"16:00","item":"Load-in: stage, sound and light","owner":"Production","music":false},{"start":"16:00","end":"18:30","item":"Sound checks (Kalns, Mira Vale, Ostra Duo, Lina K)","owner":"Sound and light","music":false},{"start":"19:30","end":"20:00","item":"Staff and bar briefing","owner":"Producer","music":false},{"start":"20:15","end":"20:45","item":"Security briefing and door walk-through","owner":"Security lead","music":false},{"start":"21:00","end":"22:00","item":"Doors open, ambient music","owner":"Door team","music":false},{"start":"22:00","end":"23:00","item":"Lina K","owner":"Stage manager","music":true},{"start":"23:00","end":"00:15","item":"Ostra Duo","owner":"Stage manager","music":true},{"start":"00:15","end":"01:15","item":"Mira Vale (live)","owner":"Stage manager","music":true},{"start":"01:00","end":"01:00","item":"Last entry, no re-entry from now","owner":"Door team","music":false},{"start":"01:15","end":"02:45","item":"DJ Kalns","owner":"Stage manager","music":true},{"start":"02:45","end":"03:00","item":"House lights up, guests leave","owner":"Security lead","music":false},{"start":"03:00","end":"04:30","item":"Load-out","owner":"Production","music":false}],"notes":"To finish at 02:45 I took 15 minutes off Ostra Duo and 15 off Mira Vale, and moved Kalns to 01:15 so he still plays a full 90 minutes. The changeovers happen with the next act starting on the same booth, so there's no gap. Mira's shorter set should go into her contract before she signs. Doors ambient music is house playlist, not a live act."},"safety":"We are heading for a full house, so I planned for **600 people**.\n\n**Security.** The rule we use is one guard per 100 guests plus two for the entrances, so we need **8 guards**. Only 6 are booked. Two more for 8 hours at €25 an hour adds **€400**.\n\n**Entry queue.** About 70% of guests arrive between 22:00 and 23:00, which is roughly 420 people in one hour. With 2 lanes checking ID and bags at 2 people per minute each, we let in 240 an hour. By 23:00 about 180 people would still be outside and the last ones would wait around **45 minutes**, in December, in Riga. That breaks our 30-minute goal.\n\nWith a **third lane** the wait drops to about **10 minutes** and the queue is gone by 23:10. It needs one more door staff member, about €150. VIP can use the third lane as their fast entry, which is what we promised them anyway.\n\nOther points:\n- The door count must stop at 600, guest list included.\n- Put \"no re-entry after 01:00\" on the tickets and at the door so nobody is surprised.\n- Keep the cloakroom away from the entry lanes or both queues block each other.","budget":"**Costs.** The current plan costs **€14,900**. With the two safety fixes (2 more guards and a third entry lane) it becomes **€15,450**, so €550 more.\n\n**Income so far.** €13,425 from tickets plus €500 from Vilnis Craft Soda makes €13,925.\n\n**Break-even.** We need another **€1,525**, which is 48 Regular tickets. At the current pace of about 16 a day we get there around **30 November**, well before our target of 12 December. So yes, we can afford the safety fixes without worrying.\n\n**Forecast.** If VIP keeps selling slowly and the rest of the hall fills with Regular tickets, ticket income ends near €18,490 and we make about **€3,540**. If all 60 VIP places sell, it's about €4,730.\n\nTwo things to watch:\n- Every VIP place that goes to a Regular buyer is €33 less. Worth one proper VIP push.\n- €3,000 of artist fees is still to be paid. Keep that cash aside before spending anything new.","pm":{"headline":"We'll sell out around 7 December, but the night itself isn't ready yet: the set times break the curfew, we're two guards short and the entry queue would be 45 minutes.","agent_reviews":[{"agent":"ticket","verdict":"Approved","note":"Clear and the numbers match the code. Good catch on VIP."},{"agent":"booking","verdict":"Approved","note":"Found the overlap and the curfew problem. Mira Vale's contract is today's most important call."},{"agent":"promo","verdict":"Needs review","note":"The SMS says \"last tickets\" while 147 are left. That's on our never-say list. Rewrite it before anything goes out; the other five are fine."},{"agent":"sponsor","verdict":"Approved","note":"Sensible ranking. Check Nordlight doesn't clash with Vilnis before we reply to them."},{"agent":"venue","verdict":"Approved","note":"New running order passes the check and ends at 02:45. Needs Mira and Ostra to agree to shorter sets."},{"agent":"safety","verdict":"Approved","note":"Both fixes are clearly explained and costed. Using the third lane as VIP fast entry is a nice touch."},{"agent":"budget","verdict":"Approved","note":"Confirms we can afford the safety fixes and still break even by 30 November."}],"links":["Tickets say we sell out by 7 December, so Safety planned for a full house of 600. That's why we need 8 guards and a third lane.","Those two fixes cost €550. Budget shows we still break even around 30 November, so there's no reason to wait.","Booking found Kalns playing past the 02:45 cut-off and overlapping Mira Vale. Venue's new running order fixes both, but it shortens Mira's set, so it has to go into her contract before she signs.","VIP is selling slowly (13 of 60). Promo already leads with the balcony and fast entry, and the third entry lane is what makes \"fast entry\" true."],"risks":["Mira Vale still unsigned after 18 days. If she drops out we need a replacement by 5 December.","DJ Kalns' flight is not booked yet.","If extra guards aren't booked this week, the security company may not have people free in mid-December."],"next_actions":[{"owner":"Producer","action":"Call Mira Vale's manager, agree the 00:15–01:15 set and a signing date","due":"Today"},{"owner":"Crowd Safety Planner","action":"Book 2 more guards and 1 extra door staff for a third lane","due":"2 Dec"},{"owner":"Artist Liaison","action":"Book DJ Kalns' flight from Berlin and chase both missing riders","due":"2 Dec"},{"owner":"Promo Writer","action":"Rewrite the SMS without \"last tickets\", then schedule the VIP push","due":"30 Nov"},{"owner":"Sponsorship Lead","action":"Send the pitch to Saule Cinema Club","due":"1 Dec"},{"owner":"Producer","action":"Decide whether unsold VIP places go on sale as Regular","due":"5 Dec"}]}};
+let REPORT_DATE = "2026-11-28";
+const HOST = "pages";
+let LATEST = null;
+let EVENT_START = Date.parse("2026-12-19T21:00:00+02:00");
+const QS = new URLSearchParams(location.search);
+const EVENT_ID = QS.get("event") || "northern-lights";
+const EMBED = QS.has("embed");
+if (EMBED) document.documentElement.classList.add("embed");
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const todayISO = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
+const AGENTS = [
+  { id:"ticket",  n:"I",   name:"Box Office Analyst",       role:"Ticket sales & forecast" },
+  { id:"booking", n:"II",  name:"Artist Liaison",           role:"Contracts, riders, set times" },
+  { id:"promo",   n:"III", name:"Promo Writer",             role:"Posts, stories, newsletter" },
+  { id:"sponsor", n:"IV",  name:"Sponsorship Lead",         role:"Leads, scoring, pitches" },
+  { id:"venue",   n:"V",   name:"Venue & Logistics Planner",role:"Run-of-show" },
+  { id:"safety",  n:"VI",  name:"Crowd Safety Planner",     role:"Guards, entry, capacity" },
+  { id:"budget",  n:"VII", name:"Budget Controller",        role:"P&L and break-even" },
+  { id:"pm",      n:"VIII",name:"Event Producer",           role:"Project manager · audits every output, writes the ledger, sends the brief" },
+];
+const NAME = Object.fromEntries(AGENTS.map(a => [a.id, a.name]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const eur = CORE.eur;
+const nice = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day:"numeric", month:"short", timeZone:"UTC" }) : "—";
+const niceLong = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC" });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o));
+
+const S = { D: clone(DATA0), R:null, out:{}, status:{}, checks:{}, ledger:[], mode:"example", edited:false, sample:null, downloads:null, tier:"quick", ctl:null, running:false, sheetTab:"Ledger", runAt:null };
+
+function md(src) {
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>").replace(/`(.+?)`/g, "<code>$1</code>");
+  const out = []; let list = null;
+  for (const raw of String(src || "").split(/\n/)) {
+    const l = raw.trimEnd();
+    if (/^\s*[-*•]\s+/.test(l)) { if (!list) { list = []; } list.push("<li>" + inl(l.replace(/^\s*[-*•]\s+/, "")) + "</li>"); continue; }
+    if (/^\s*\d+[.)]\s+/.test(l)) { if (!list) list = []; list.push("<li>" + inl(l.replace(/^\s*\d+[.)]\s+/, "")) + "</li>"); continue; }
+    if (list) { out.push("<ul>" + list.join("") + "</ul>"); list = null; }
+    if (!l.trim()) continue;
+    const h = l.match(/^#{1,6}\s+(.*)/); if (h) { out.push("<h4>" + inl(h[1]) + "</h4>"); continue; }
+    out.push("<p>" + inl(l) + "</p>");
+  }
+  if (list) out.push("<ul>" + list.join("") + "</ul>");
+  return out.join("");
+}
+
+/* ---------- aurora background ---------- */
+(function aurora(){
+  const c = $("#aurora"), x = c.getContext("2d"); let w, h, t = 0;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){ const r = c.getBoundingClientRect(); w = c.width = Math.max(1, r.width * devicePixelRatio); h = c.height = Math.max(1, r.height * devicePixelRatio); }
+  function draw(){
+    x.clearRect(0,0,w,h);
+    const g = x.createRadialGradient(w*.5,h*1.1,0,w*.5,h*1.1,h*1.3); g.addColorStop(0,"rgba(201,164,92,.10)"); g.addColorStop(1,"rgba(13,11,9,0)");
+    x.fillStyle = g; x.fillRect(0,0,w,h);
+    const bands = [[.28,"rgba(120,170,140,"],[.36,"rgba(201,164,92,"],[.44,"rgba(110,140,170,"]];
+    bands.forEach(([y0,col],k)=>{
+      for (let j=0;j<26;j++){
+        x.beginPath();
+        for (let i=0;i<=60;i++){
+          const px = i/60*w, ph = t*.0006 + k*1.7 + j*.045;
+          const py = h*y0 + Math.sin(i*.18+ph)*h*.06 + Math.sin(i*.05-ph*1.3)*h*.08 + j*h*.004;
+          i ? x.lineTo(px,py) : x.moveTo(px,py);
+        }
+        x.strokeStyle = col + (0.05 - j*0.0017).toFixed(3) + ")"; x.lineWidth = 1.2*devicePixelRatio; x.stroke();
+      }
+    });
+    // stars
+    for (let i=0;i<70;i++){ const sx=(i*137.5%100)/100*w, sy=(i*61.8%100)/100*h*.75; const a=.15+.25*Math.abs(Math.sin(t*.001+i)); x.fillStyle=`rgba(243,235,221,${a})`; x.fillRect(sx,sy,1.2*devicePixelRatio,1.2*devicePixelRatio); }
+  }
+  function loop(ts){ t = ts; draw(); if (!still) requestAnimationFrame(loop); }
+  size(); addEventListener("resize", ()=>{ size(); draw(); }); requestAnimationFrame(loop);
+})();
+
+/* ---------- countdown & clock ---------- */
+function tick(){
+  let d = Math.max(0, EVENT_START - Date.now()); const days = Math.floor(d/864e5); d -= days*864e5;
+  const hrs = Math.floor(d/36e5); d -= hrs*36e5; const min = Math.floor(d/6e4); const sec = Math.floor((d - min*6e4)/1e3);
+  const cell = (v,l) => `<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`;
+  $("#count").innerHTML = EVENT_START > Date.now()
+    ? cell(days,"Days")+'<div class="sep">·</div>'+cell(hrs,"Hours")+'<div class="sep">·</div>'+cell(min,"Minutes")+'<div class="sep">·</div>'+cell(sec,"Seconds")
+    : `<div><b style="font-size:40px">Tonight</b><span>Doors are open</span></div>`;
+  $("#clock").textContent = new Date().toLocaleTimeString("en-GB");
+}
+setInterval(tick, 1000); tick();
+
+/* ---------- compute + dashboard ---------- */
+function recompute(){ S.R = CORE.computeAll(S.D, REPORT_DATE); renderHeader(); renderKPIs(); renderDash(); }
+
+function renderHeader(){
+  const E = S.D.event;
+  EVENT_START = Date.parse(E.date + "T" + (E.doors || "21:00") + ":00+02:00");
+  if (EVENT_ID !== "northern-lights") {
+    const w = E.name.trim().split(/\s+/), k = w.length > 2 ? 1 : w.length - 1;
+    $("#evName").innerHTML = w.map((x, i) => i === k ? `<em>${esc(x)}</em>` : esc(x)).join(" ");
+    $("#evSub").textContent = E.tagline || `An evening at ${E.venue}, produced by eight AI agents and one producer.`;
+  }
+  document.title = E.name + " · AARON";
+  $("#evMeta").innerHTML = [E.venue, niceLong(E.date).replace(/ \d{4}$/, ""), "Doors " + E.doors, E.capacity + " guests"].map(s=>`<span>${esc(s)}</span>`).join("");
+}
+
+function ring(p){
+  const r = 34, c = 2*Math.PI*r, off = c*(1-Math.min(1,p));
+  return `<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="${r}" fill="none" stroke="rgba(243,235,221,.08)" stroke-width="5"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="url(#gg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 44 44)"/><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#8C7240"/><stop offset="1" stop-color="#E6CC92"/></linearGradient></defs><text x="44" y="49" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="20" fill="#F3EBDD">${Math.round(p*100)}%</text></svg>`;
+}
+function renderKPIs(){
+  const { T, Bu, S:Sf, B } = S.R;
+  const open = B.issues.length + (Sf.gap>0) + (Sf.entry.wait>30);
+  $("#kpis").innerHTML = `
+   <div class="kpi ring">${ring(T.pct)}<div><div class="sc">Tickets sold</div><div class="v">${T.sold} <span style="font-size:22px;color:var(--muted)">/ ${T.cap}</span></div><div class="n">${T.left} places left · ${Math.round(T.pace)} a day lately</div></div></div>
+   <div class="kpi"><div class="sc">Ticket revenue</div><div class="v">${eur(T.revenue)}</div><div class="n">+ ${eur(Bu.sponsor)} sponsorship</div></div>
+   <div class="kpi"><div class="sc">Sell-out forecast</div><div class="v ${T.sellsOut?"good":"warnc"}">${T.selloutDate ? nice(T.selloutDate) : "—"}</div><div class="n">${T.sellsOut ? (CORE.daysBetween(T.selloutDate,S.D.event.date))+" days before the night" : "Not before the night at this pace"}</div></div>
+   <div class="kpi"><div class="sc">Break-even</div><div class="v ${Bu.beOnTarget?"good":"warnc"}">${Bu.gapToBreakEven<=0?"Reached":nice(Bu.beDate)}</div><div class="n">${Bu.ticketsToBreakEven>0? Bu.ticketsToBreakEven+" more tickets needed":"Already covered"}</div></div>
+   <div class="kpi"><div class="sc">Open issues</div><div class="v ${open?"badc":"good"}">${open}</div><div class="n">before the night is ready</div></div>`;
+}
+
+function salesChart(){
+  const { T } = S.R, E = S.D.event, W = 760, H = 330, L = 44, Rr = 16, Tp = 18, Bm = 34;
+  const d0 = T.first, dN = E.date, span = CORE.daysBetween(d0, dN);
+  const X = dt => L + CORE.daysBetween(d0, dt) / span * (W - L - Rr);
+  const ymax = Math.ceil(E.capacity * 1.08 / 100) * 100, Y = v => Tp + (1 - v / ymax) * (H - Tp - Bm);
+  const pts = T.series.map(s => [X(s.date), Y(s.cum)]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  const area = line + `L${pts.at(-1)[0]} ${Y(0)}L${pts[0][0]} ${Y(0)}Z`;
+  const endD = T.selloutDate && T.selloutDate < dN ? T.selloutDate : dN;
+  const endV = T.selloutDate && T.selloutDate < dN ? E.capacity : Math.min(E.capacity, T.sold + T.pace * CORE.daysBetween(T.last, dN));
+  let grid = ""; for (let v = 0; v <= ymax; v += 100) grid += `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(243,235,221,.06)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="#6F6656" font-family="IBM Plex Mono">${v}</text>`;
+  let months = ""; ["2026-11-01", "2026-12-01"].forEach(m => { if (m > d0 && m < dN) months += `<line x1="${X(m)}" x2="${X(m)}" y1="${Tp}" y2="${Y(0)}" stroke="rgba(243,235,221,.05)"/>`; });
+  const lab = (dt, txt, anchor = "middle") => `<text x="${X(dt)}" y="${H - 12}" text-anchor="${anchor}" font-size="10.5" fill="#A39883" font-family="Jost" letter-spacing="1.2">${txt}</text>`;
+  const sp = T.spike;
+  const ann = `<g><line x1="${X(sp.start)}" x2="${X(sp.start)}" y1="${Y(T.series.find(s => s.date === sp.start).cum) - 6}" y2="${Tp + 40}" stroke="#8C7240" stroke-dasharray="2 3"/><text x="${X(sp.start) - 6}" y="${Tp + 34}" text-anchor="end" font-size="13" fill="#E6CC92" font-family="Cormorant Garamond" font-style="italic">Line-up announced · ${sp.qty} in four days</text></g>`;
+  const pr = `<line x1="${pts.at(-1)[0]}" y1="${pts.at(-1)[1]}" x2="${X(endD)}" y2="${Y(endV)}" stroke="#E6CC92" stroke-width="1.6" stroke-dasharray="5 5"/>`
+    + (T.sellsOut ? `<circle cx="${X(endD)}" cy="${Y(endV)}" r="4" fill="#0D0B09" stroke="#E6CC92" stroke-width="1.5"/><text x="${X(endD)}" y="${Y(endV) - 12}" text-anchor="middle" font-size="12" fill="#E6CC92" font-family="Jost" letter-spacing="1">SELL-OUT ${nice(endD).toUpperCase()}</text>` : "");
+  const cap = `<line x1="${L}" x2="${W - Rr}" y1="${Y(E.capacity)}" y2="${Y(E.capacity)}" stroke="#A39883" stroke-dasharray="1 4"/><text x="${L + 6}" y="${Y(E.capacity) - 6}" font-size="10.5" fill="#A39883" font-family="Jost" letter-spacing="1">CAPACITY ${E.capacity}</text>`;
+  const today = `<line x1="${pts.at(-1)[0]}" x2="${pts.at(-1)[0]}" y1="${Y(0)}" y2="${pts.at(-1)[1]}" stroke="rgba(201,164,92,.35)"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="5" fill="#C9A45C"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="10" fill="none" stroke="rgba(201,164,92,.35)"/>`;
+  const night = `<line x1="${X(dN)}" x2="${X(dN)}" y1="${Tp}" y2="${Y(0)}" stroke="#7A2433" stroke-width="1.5"/>`;
+  $("#salesChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative ticket sales with projection">
+    <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(201,164,92,.32)"/><stop offset="1" stop-color="rgba(201,164,92,0)"/></linearGradient></defs>
+    ${grid}${months}${cap}<path d="${area}" fill="url(#ar)"/><path d="${line}" fill="none" stroke="#C9A45C" stroke-width="2"/>${pr}${today}${night}${ann}
+    ${lab(d0, nice(d0).toUpperCase(), "start")}${lab(T.last, "TODAY")}${lab(dN, "THE NIGHT", "end")}</svg>`;
+  $("#chartCap").textContent = `${T.sold} sold · ${T.left} left`;
+}
+
+function rosChart(){
+  const B = S.R.B, V = S.D.venue, ex = S.out.venue?.run_of_show, W = 760, L = 120, Rr = 14;
+  const t0 = CORE.toMin("21:00"), t1 = CORE.toMin("03:00"), X = m => L + (m - t0) / (t1 - t0) * (W - L - Rr);
+  const end = CORE.toMin(V.music_end);
+  const rows = [["As booked", B.sets.map(s => ({ act: s.act, s: CORE.toMin(s.start), e: CORE.toMin(s.end) }))]];
+  if (ex) rows.push(["Fixed plan", ex.filter(i => i.music).map(i => ({ act: i.item.replace(/\s*\(.*\)/, ""), s: CORE.toMin(i.start), e: CORE.toMin(i.end) }))]);
+  const H = 40 + rows.length * 58;
+  let g = "";
+  for (let m = t0; m <= t1; m += 60) g += `<line x1="${X(m)}" x2="${X(m)}" y1="22" y2="${H - 8}" stroke="rgba(243,235,221,.06)"/><text x="${X(m)}" y="14" text-anchor="middle" font-size="10" fill="#6F6656" font-family="IBM Plex Mono">${CORE.fmtMin(m)}</text>`;
+  g += `<rect x="${X(end)}" y="22" width="${X(t1) - X(end)}" height="${H - 30}" fill="rgba(122,36,51,.22)"/><line x1="${X(end)}" x2="${X(end)}" y1="22" y2="${H - 8}" stroke="#D9737E" stroke-dasharray="3 3"/><text x="${X(end) - 4}" y="${H - 12}" text-anchor="end" font-size="10" fill="#D9737E" font-family="Jost" letter-spacing="1">MUSIC OFF ${V.music_end}</text>`;
+  rows.forEach(([label, sets], r) => {
+    const y = 34 + r * 58;
+    g += `<text x="0" y="${y + 21}" font-size="15" fill="#E9E0D0" font-family="Cormorant Garamond" font-style="italic">${label}</text>`;
+    sets.sort((a, b) => a.s - b.s).forEach((s, i) => {
+      const prev = sets[i - 1], clash = (prev && s.s < prev.e) || s.e > end, h = 30, yy = y + (i % 2 ? 4 : 0);
+      g += `<rect x="${X(s.s) + 1}" y="${yy}" width="${Math.max(2, X(s.e) - X(s.s) - 2)}" height="${h - 6}" fill="${clash ? "rgba(217,115,126,.22)" : "rgba(201,164,92,.16)"}" stroke="${clash ? "#D9737E" : "#C9A45C"}" stroke-width="1"/>`
+        + `<text x="${X(s.s) + 7}" y="${yy + 16}" font-size="11" fill="${clash ? "#E59AA4" : "#E6CC92"}" font-family="Jost">${esc(s.act)}</text>`;
+    });
+  });
+  $("#ros").innerHTML = `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running order">${g}</svg></div>`
+    + `<div class="legend" style="margin-top:4px">${B.issues.filter(i => /overlap|cut-off/.test(i.what)).map(i => `<span class="badc">✕ ${esc(i.act)}: ${esc(i.what)}</span>`).join("")}${ex ? `<span class="good">✓ Fixed plan ends ${esc(CORE.validateRunOfShow(ex, V).lastMusic)}</span>` : ""}</div>`;
+}
+
+function renderDash(){
+  const { T, B, S: Sf, Bu } = S.R, V = S.D.venue;
+  salesChart(); rosChart();
+  const items = [
+    [B.signed === B.total ? "y" : "n", `Contracts signed: ${B.signed} of ${B.total}`, B.signed < B.total ? B.issues.find(i => /Contract/.test(i.what))?.act + " still unsigned" : "All signed"],
+    [B.issues.some(i => /rider/.test(i.what)) ? "p" : "y", "Technical riders", B.issues.filter(i => /rider/.test(i.what)).map(i => i.act).join(", ") + (B.issues.some(i => /rider/.test(i.what)) ? " missing" : "All received")],
+    [B.issues.some(i => /not booked/.test(i.what)) ? "p" : "y", "Artist travel", B.issues.filter(i => /not booked/.test(i.what)).map(i => i.act + ": " + i.what).join("; ") || "All booked"],
+    [B.issues.some(i => /cut-off|overlap/.test(i.what)) ? (S.out.venue ? "p" : "n") : "y", "Running order fits the curfew", B.issues.some(i => /cut-off|overlap/.test(i.what)) ? (S.out.venue ? "Fixed plan ready, needs artists to agree" : "Overlap and curfew breach as booked") : "Yes"],
+    [Sf.gap ? "n" : "y", `Security: ${Sf.booked} of ${Sf.need} guards booked`, Sf.gap ? `${Sf.gap} more needed, ${eur(Sf.extraCost)}` : "Fully staffed"],
+    [Sf.entry.wait > 30 ? "n" : "y", `Entry wait at peak: ${Sf.entry.wait} min`, Sf.entry.wait > 30 ? `${Sf.fix.lanes} lanes bring it to ${Sf.fix.wait} min` : "Within the 30-minute goal"],
+    [T.sellsOut ? "y" : "p", "Sell-out before the night", T.sellsOut ? "Forecast " + nice(T.selloutDate) : "Projected " + T.projected + " of " + T.cap],
+    [Bu.beOnTarget ? "y" : "p", "Break-even a week early", Bu.gapToBreakEven <= 0 ? "Already covered" : "Forecast " + nice(Bu.beDate) + " (target " + nice(Bu.weekBefore) + ")"],
+  ];
+  $("#ready").innerHTML = items.map(([k, a, b]) => `<li><span class="mk ${k}">${k === "y" ? "✓" : k === "n" ? "✕" : "!"}</span><div>${esc(a)}<small>${esc(b)}</small></div></li>`).join("");
+  $("#readyCap").textContent = items.filter(i => i[0] === "y").length + " of " + items.length + " ready";
+  const qmax = Math.max(60, Sf.entry.wait + 10);
+  const qrow = (e, label) => `<div class="mrow"><span>${label}</span><b>${e.wait} min</b></div><div class="bar"><b class="${e.wait > 30 ? "bad" : "ok"}" style="width:${Math.min(100, e.wait / qmax * 100)}%"></b><span class="tgt" style="left:${30 / qmax * 100}%"></span></div>`;
+  $("#queue").innerHTML = qrow(Sf.entry, `${Sf.entry.lanes} lanes (as planned)`) + (Sf.extraLanes ? qrow(Sf.fix, `${Sf.fix.lanes} lanes (+${eur(Sf.laneCost)})`) : "")
+    + `<p class="note" style="margin:10px 0 0">${Sf.entry.arrivals} guests expected between 22:00 and 23:00; each lane checks ${V.guests_per_lane_per_min} a minute.</p>`;
+  let dots = ""; for (let i = 0; i < Math.max(Sf.need, Sf.booked); i++) dots += `<span style="display:inline-block;width:26px;height:26px;border-radius:50%;margin:0 6px 6px 0;border:1px solid ${i < Sf.booked ? "#C9A45C" : "#D9737E"};background:${i < Sf.booked ? "rgba(201,164,92,.25)" : "repeating-linear-gradient(45deg,rgba(217,115,126,.25) 0 3px,transparent 3px 6px)"}"></span>`;
+  $("#guards").innerHTML = `<div style="margin:4px 0 10px">${dots}</div><div class="mrow"><span>Needed for ${Sf.attendance} guests</span><b>${Sf.need}</b></div><div class="mrow"><span>Booked</span><b>${Sf.booked}</b></div><div class="mrow"><span>Extra cost</span><b>${eur(Sf.extraCost)}</b></div>`;
+  const income = Bu.ticketRevenue + Bu.sponsor, p = Math.min(1, income / Bu.totalFix);
+  $("#beCap").textContent = Bu.gapToBreakEven <= 0 ? "Covered" : nice(Bu.beDate);
+  $("#be").innerHTML = `<div class="mrow"><span>Income so far</span><b>${eur(income)}</b></div><div class="bar"><b style="width:${p * 100}%"></b><span class="tgt" style="left:100%"></span></div><div class="mrow"><span>Costs incl. safety fixes</span><b>${eur(Bu.totalFix)}</b></div>`
+    + `<div class="mrow" style="margin-top:8px"><span>Still needed</span><b>${eur(Bu.gapToBreakEven)}</b></div><div class="mrow"><span>Forecast profit</span><b class="${Bu.profitProj >= 0 ? "good" : "badc"}">${eur(Bu.profitProj)}</b></div>`;
+}
+
+/* ---------- roster, log ---------- */
+const PILL = { idle:["","Idle"], working:["working","Working"], done:["done","Completed"], review:["review","Needs review"], failed:["failed","Failed"] };
+function renderRoster(){
+  $("#roster").innerHTML = AGENTS.map(a => { const st = S.status[a.id] || "idle", [c, l] = PILL[st];
+    return `<div class="agent ${a.id === "pm" ? "pm" : ""} ${st === "working" ? "working" : ""}" id="ag-${a.id}"><div class="num">${a.n}</div><div class="nm">${esc(a.name)}</div><div class="rl">${esc(a.role)}</div><div class="st"><span class="pill ${c}"><i></i>${l}</span></div></div>`; }).join("");
+}
+function setStatus(id, st){ S.status[id] = st; renderRoster(); }
+function log(html, cls = ""){ const el = $("#log"), d = document.createElement("div"); const t = new Date().toLocaleTimeString("en-GB");
+  d.innerHTML = `<span class="t">${t}</span>  <span class="${cls}">${html}</span>`; el.appendChild(d); el.scrollTop = el.scrollHeight; }
+function writing(who, text, live = true){ $("#wrWho").textContent = who ? "Now writing · " + who : "Now writing"; $("#wrTxt").innerHTML = esc(text) + (live ? '<span class="caret"></span>' : ""); const t = $("#wrTxt"); t.scrollTop = t.scrollHeight; }
+
+/* ---------- AI calls ---------- */
+async function fakeStream(text, onText, fast){
+  if (fast) return; const step = 24; for (let i = step; i < text.length + step; i += step) { onText(text.slice(0, i)); await sleep(14); if (S.ctl?.signal.aborted) throw { code:"cancelled" }; }
+}
+async function ask(id, prompt, { json = false, onText = () => {}, instant = false } = {}){
+  if (S.mode === "example") {
+    const v = EXAMPLE[id]; await fakeStream(typeof v === "string" ? v : JSON.stringify(v, null, 1), onText, instant);
+    return typeof AG !== "undefined" && v && typeof v === "object" ? AG.normalise(id, clone(v)) : clone(v);
+  }
+  if (HOST === "pages") return await geminiAsk(prompt, { json, onText });
+  const o = { modelTier: S.tier, signal: S.ctl.signal };
+  if (json) return await S.sample.json(prompt, o);
+  o.onText = u => onText(u.text);
+  return (await S.sample(prompt, o)).text;
+}
+
+/* ---------- browser live mode (GitHub Pages): Gemini + Apps Script bridge ---------- */
+const CFG = { key: "", url: "", token: "", sheet: "" };
+try { Object.assign(CFG, JSON.parse(localStorage.getItem("aaron-agency-connect") || "{}")); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem("aaron-agency-connect", JSON.stringify(CFG)); } catch (e) {} };
+const GM = { model: null };
+function parseJSON(text){
+  const t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  try { return JSON.parse(t); } catch (e) { const a = t.indexOf("{"), b = t.lastIndexOf("}"), c = t.indexOf("["), d = t.lastIndexOf("]");
+    if (a >= 0 && b > a) try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {}
+    if (c >= 0 && d > c) return JSON.parse(t.slice(c, d + 1));
+    throw new Error("The AI did not return valid JSON"); }
+}
+async function geminiAsk(prompt, { json = false, onText = () => {} } = {}){
+  if (!CFG.key) throw { code: "no_key", message: "Add your Gemini key in Connect" };
+  const models = GM.model ? [GM.model] : ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-lite-latest"];
+  let last;
+  for (const model of models) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (S.ctl.signal.aborted) throw { code: "cancelled" };
+      let res;
+      try {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+          method: "POST", signal: S.ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": CFG.key },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 4096, ...(json ? { responseMimeType: "application/json" } : {}) } }) });
+      } catch (e) { if (S.ctl.signal.aborted) throw { code: "cancelled" }; last = new Error("network problem reaching Gemini"); await sleep(1500); continue; }
+      if (!res.ok) {
+        const body = await res.text(); last = new Error(`Gemini ${model} ${res.status}: ${body.replace(/\s+/g, " ").slice(0, 140)}`);
+        if (res.status === 401 || res.status === 403) throw { code: "bad_key", message: "Gemini rejected the key. Check it in Connect." };
+        if (res.status === 404 || res.status === 400) break;
+        if (res.status === 429 && /limit: ?0\b|PerDay|per day/i.test(body)) break;
+        if (res.status === 429 || res.status >= 500) {
+          const hint = Number((body.match(/retry in ([\d.]+)s/i) || body.match(/"retryDelay":\s*"(\d+)s"/) || [])[1]);
+          const wait = Math.min(isFinite(hint) && hint > 0 ? hint * 1000 + 500 : attempt * 6000, 30000);
+          log(`   ↳ Gemini is busy, waiting ${Math.round(wait / 1000)} s`, "w"); await sleep(wait); continue;
+        }
+        throw last;
+      }
+      const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", text = "";
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true }); let i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if (!line.startsWith("data:")) continue;
+          try { const j = JSON.parse(line.slice(5)); const piece = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join(""); if (piece) { text += piece; onText(text); } } catch (e) {}
+        }
+      }
+      if (!text.trim()) { last = new Error("empty answer from Gemini"); continue; }
+      if (GM.model !== model) log(`   ↳ model: ${esc(model)}`, "t");
+      GM.model = model;
+      if (!json) return text.trim();
+      try { return parseJSON(text); } catch (e) { last = e; log("   ↳ the answer wasn't valid JSON, asking again", "w"); continue; }
+    }
+  }
+  throw last || new Error("Gemini did not answer");
+}
+async function bridge(body){
+  const res = await fetch(CFG.url, { method: "POST", body: JSON.stringify({ token: CFG.token, ...body }) });
+  const txt = await res.text(); try { return JSON.parse(txt); } catch (e) { return { ok: false, error: "the web app did not answer with JSON" }; }
+}
+const ctxAG = () => ({ D: S.D, R: S.R, out: S.out, checks: S.checks, today: REPORT_DATE });
+async function deliver(){
+  const live = HOST === "pages" && S.mode === "live" && CFG.url && CFG.token;
+  let b = null;
+  try { b = BR.compose({ D: S.D, R: S.R, out: S.out, ledger: S.ledger, today: REPORT_DATE, mode: "gemini", dashboardUrl: location.origin + location.pathname + "?event=" + EVENT_ID, sheetUrl: CFG.sheet || "" }); S.briefSubject = b.subject; S.briefText = b.text; } catch (e) {}
+  if (!live) { S.ledger.push({ ts: stamp(), agent: "Event Producer", task: "Producer's brief emailed (preview)", status: "Sent (prototype preview)", id: "pm" }); return; }
+  progress(8, "Emailing the brief and writing the Google Sheet");
+  log(`<span class="a">Event Producer</span> · emailing the brief and writing the Google Sheet`);
+  let st = "Failed", to = "";
+  try {
+    const r = await bridge({ action: "brief", subject: b.subject, html: b.html, text: b.text, date: REPORT_DATE });
+    st = r.ok ? "Sent" : "Failed: " + r.error; to = r.to || "";
+  } catch (e) { st = "Failed: " + (e.message || e); }
+  S.ledger.push({ ts: stamp(), agent: "Event Producer", task: `Producer's brief emailed${to ? " to " + to : ""}`, status: st, id: "pm" });
+  log(`   ↳ brief: ${esc(st)}${to ? " (" + esc(to) + ")" : ""}`, /^Sent/.test(st) ? "ok" : "e");
+  try { const r = await bridge({ action: "log", rows: S.ledger.map(r => [r.ts, r.agent, r.task, r.status]) });
+    log(r.ok ? `   ↳ ${r.added} rows written to the Google Sheet` : "   ↳ sheet: " + esc(r.error), r.ok ? "ok" : "e");
+  } catch (e) { log("   ↳ sheet: " + esc(e.message || e), "e"); }
+}
+function saveRun(){
+  const rec = { agency: "AARON AI Event Production Agency", event: EVENT_ID, event_name: S.D.event.name, ran_at: S.runAt, report_date: REPORT_DATE, mode: "live", model: GM.model || "gemini", source: "website",
+    data: S.D, outputs: S.out, checks: S.checks, ledger: S.ledger, brief: S.briefText ? { subject: S.briefSubject, text: S.briefText } : null };
+  store.set("aaron-run-" + EVENT_ID, rec);
+  const h = store.get("aaron-history", []);
+  h.unshift({ event: EVENT_ID, event_name: rec.event_name, ran_at: rec.ran_at, model: rec.model, source: "website", headline: S.out.pm?.headline || "", ledger: S.ledger, brief: rec.brief });
+  store.set("aaron-history", h.slice(0, 40));
+  LATEST = rec; EXAMPLE = clone(S.out); DATA0 = clone(S.D); $("#btnReplay").textContent = "Replay last run";
+}
+let progT0 = 0;
+function progress(step, label){
+  const on = step != null; $("#prog").classList.toggle("on", on); $("#progTxt").classList.toggle("on", on);
+  if (!on) return; if (step === 0) progT0 = Date.now();
+  $("#progBar").style.width = Math.min(100, step / 8 * 100) + "%";
+  const s = Math.round((Date.now() - progT0) / 1000);
+  $("#progTxt").textContent = `${Math.min(step + 1, 8)} / 8 · ${label} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+const HOUSE = `You work in AARON, a small AI event production agency. The event is fictional and the facts below are the only truth: never invent numbers, names or dates. Write in plain, warm, natural English like a capable colleague, short sentences, no hype words, no emoji, no headings. Use **bold** only for the key figures. Today is ${REPORT_DATE}.`;
+const factsT = () => { const { series, ...t } = S.R.T; return { ...t, recent_days: series.slice(-14).map(s => [s.date, s.qty]) }; };
+const BRIEF = () => S.D.brief;
+
+const STEPS = {
+  ticket: { task: () => `Ticket sales report: ${S.R.T.sold}/${S.R.T.cap} sold, sell-out forecast ${nice(S.R.T.selloutDate)}`,
+    prompt: () => `${HOUSE}\nYou are the Box Office Analyst. Write a 150-200 word ticket sales update for the producer from these computed facts. Cover: sold and revenue, the recent pace and the forecast sell-out date, the spike and what caused it (the line-up was announced on 15 Nov), channel split, and VIP. End with 2 short bullet recommendations.\nEVENT BRIEF:\n${BRIEF()}\nCOMPUTED FACTS (JSON):\n${JSON.stringify(factsT())}`,
+    log: () => `reading ${CORE.parseCSV(S.D.tickets_csv).length} ticket rows from 3 channels` },
+  booking: { task: () => `Booking check: ${S.R.B.total} acts, ${S.R.B.issues.length} issues found`,
+    prompt: () => `${HOUSE}\nYou are the Artist Liaison. Write a 140-190 word booking status for the producer: what is fine, what is missing, the set-time problems, money still owed, and 2-3 next steps as bullets. Facts:\nBOOKINGS: ${JSON.stringify(S.D.bookings)}\nCODE FOUND: ${JSON.stringify(S.R.B)}\nMusic must end ${S.D.venue.music_end}.`,
+    log: () => `checking ${S.D.bookings.length} contracts, riders, travel and set times` },
+  promo: { json: true, task: () => { const c = S.checks.promo || []; return `Wrote ${c.length} promo drafts; code check: ${c.filter(x => !x.ok).length} flagged`; },
+    prompt: () => `${HOUSE}\nYou are the Promo Writer. Write 6 short promo drafts, one for each channel: Instagram post, Instagram story, Facebook event update, Email newsletter (start with "Subject: ..."), Student union post, SMS reminder. Every draft must include the link ${S.D.event.link}. Never use these phrases: ${S.D.event.must_not_say.join(", ")}. Tone: elegant, exciting, a little mysterious, never pushy. VIP is selling slowly, so give VIP (balcony access and fast entry) a gentle push in at least two drafts. Tickets left: ${S.R.T.left}.\nEVENT BRIEF:\n${BRIEF()}\nReturn JSON only: {"drafts":[{"channel":"...","text":"..."}]}`,
+    log: () => `writing 6 drafts for the VIP push (banned phrases: ${S.D.event.must_not_say.length})` },
+  sponsor: { json: true, task: () => `Cleaned ${CORE.parseCSV(S.D.sponsors_csv).length} sponsor leads (${S.R.Sp.dropped.length} dropped), scored ${S.R.Sp.prospects.length}, drafted 1 pitch`,
+    prompt: () => `${HOUSE}\nYou are the Sponsorship Lead. Score each prospect 1-10 for fit with this event and its audience, with a one-sentence reason. Then write a short, friendly pitch email (under 170 words, signed "Aaron, Northern Lights Night") to the best prospect, proposing something concrete and low-risk for them.\nAUDIENCE: students and young professionals aged 20-35 in Riga.\nALREADY CONFIRMED: ${JSON.stringify(S.D.budget.sponsors_confirmed)}\nPROSPECTS (cleaned by code): ${JSON.stringify(S.R.Sp.prospects.map(({ company, contact, email, category, audience, past_events, note }) => ({ company, contact, email, category, audience, past_events, note })))}\nReturn JSON only: {"scores":[{"company":"...","score":0,"why":"..."}],"pitch":{"to":"email","subject":"...","body":"..."}}`,
+    log: () => `cleaning sponsor CSV: ${S.R.Sp.dropped.map(d => d.why).join(", ") || "no bad rows"}` },
+  venue: { json: true, task: () => { const v = S.checks.venue; return `Built run-of-show, music ends ${v?.lastMusic || "?"}; code check ${v?.ok ? "passed" : "failed"}`; },
+    prompt: () => `${HOUSE}\nYou are the Venue & Logistics Planner. Build the full run-of-show for the day, from load-in (${S.D.venue.load_in}) to load-out. Doors at ${S.D.venue.doors}. All music must end by ${S.D.venue.music_end}; venue closes ${S.D.event.curfew}. Fix the set-time problems the Artist Liaison found, without dropping any act; keep the headliner as long as reasonable. Include staff briefing, security briefing, last entry at 01:00, and house lights up. Mark live music items with "music": true. Times in HH:MM, in order.\nSETS AS BOOKED: ${JSON.stringify(S.R.B.sets)}\nPROBLEMS: ${JSON.stringify(S.R.B.issues.filter(i => /overlap|cut-off/.test(i.what)))}\nReturn JSON only: {"run_of_show":[{"start":"HH:MM","end":"HH:MM","item":"...","owner":"...","music":true}],"notes":"2-4 sentences on what you changed and why"}`,
+    log: () => `building the run-of-show around the ${S.D.venue.music_end} cut-off` },
+  safety: { task: () => `Safety plan: ${S.R.S.need} guards needed (${S.R.S.booked} booked), entry wait ${S.R.S.entry.wait}→${S.R.S.fix.wait} min with ${S.R.S.fix.lanes} lanes`,
+    prompt: () => `${HOUSE}\nYou are the Crowd Safety Planner. Write a 160-210 word safety plan for the producer from these computed facts: security staffing, the entry queue at peak and the fix, and 2-3 other practical points as bullets (capacity count, no re-entry after 01:00, cloakroom). The venue is in Riga in December, so a long outdoor queue matters.\nVENUE RULES: ${JSON.stringify(S.D.venue)}\nCOMPUTED: ${JSON.stringify(S.R.S)}\nTicket forecast: ${S.R.T.sellsOut ? "sell-out by " + S.R.T.selloutDate : "projected " + S.R.T.projected}.`,
+    log: () => `planning for ${S.R.S.attendance} guests: guards, lanes, queue` },
+  budget: { task: () => `Budget: costs ${eur(S.R.Bu.totalFix)}, break-even ${S.R.Bu.gapToBreakEven <= 0 ? "reached" : "forecast " + nice(S.R.Bu.beDate)}`,
+    prompt: () => `${HOUSE}\nYou are the Budget Controller. Write a 150-200 word budget update for the producer from these computed figures: costs now vs with the safety fixes, income so far, what is still needed to break even and when, the profit forecast, and 2 things to watch as bullets.\nCOMPUTED: ${JSON.stringify(S.R.Bu)}\nArtist fees still unpaid: ${eur(S.R.B.outstanding)}. Regular ticket ${eur(S.D.event.tiers.Regular.price)}, VIP ${eur(S.D.event.tiers.VIP.price)}.`,
+    log: () => `adding ${S.R.Bu.costsFix.length} cost lines and the safety extras` },
+};
+
+function finalStatus(id){
+  const base = S.status[id] === "failed" ? "Failed" : S.checks[id] && S.checks[id].flag ? "Completed - needs review" : "Completed";
+  const r = (S.out.pm?.agent_reviews || []).find(x => x.agent === id || x.agent === NAME[id]);
+  if (base === "Completed" && r && /review/i.test(r.verdict)) return "Completed - needs review";
+  if (r && /redo/i.test(r.verdict)) return "Redo requested";
+  return base;
+}
+
+function codeCheck(id){
+  if (typeof AG !== "undefined" && AG.normalise) S.out[id] = AG.normalise(id, S.out[id]);
+  const D = S.D, o = S.out[id];
+  if (id === "promo") { const c = CORE.checkCopy(o?.drafts || [], D.event); S.checks.promo = c; c.flag = c.some(x => !x.ok) || c.length < 6; return c.flag ? `code check: ${c.filter(x => !x.ok).length} draft(s) flagged (${[...new Set(c.flatMap(x => x.banned))].join(", ") || "missing link"})` : "code check: all drafts pass"; }
+  if (id === "venue") { const v = CORE.validateRunOfShow(o?.run_of_show || [], D.venue); S.checks.venue = v; v.flag = !v.ok; return v.ok ? `code check: passes, music ends ${v.lastMusic}` : "code check failed: " + v.errs.join("; "); }
+  if (id === "sponsor") { const ok = Array.isArray(o?.scores) && o?.pitch?.body; S.checks.sponsor = { flag: !ok }; return ok ? `scored ${o.scores.length}, pitch to ${o.pitch.to}` : "missing scores or pitch"; }
+  return null;
+}
+
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+
+async function runCycle(mode, instant = false){
+  if (S.running) return;
+  S.mode = mode; S.running = true; S.ctl = new AbortController(); S.out = {}; S.checks = {}; S.status = {}; S.ledger = []; S.runAt = stamp();
+  $("#modeTxt").textContent = mode === "live" ? "Live AI · running" : (LATEST ? "Last run · " + LATEST.ran_at.slice(5, 16).replace("-", "/") : "Example replay"); $("#modeBadge").classList.toggle("live", mode === "live");
+  $("#btnStop").style.display = instant ? "none" : ""; $("#btnLive").disabled = true; $("#btnReplay").disabled = true;
+  $("#log").innerHTML = ""; renderRoster(); renderAll();
+  log(`<span class="a">Event Producer</span> · morning run for ${esc(S.D.event.name)}${mode === "example" ? " (prepared example)" : " (live AI, " + (S.tier === "quick" ? "fast" : "thorough") + " model)"}`);
+  let stopped = false;
+  try {
+    for (const a of AGENTS.slice(0, 7)) {
+      const st = STEPS[a.id]; setStatus(a.id, "working");
+      log(`<span class="a">${esc(a.name)}</span> · ${esc(st.log())}`);
+      writing(a.name, "");
+      if (!instant) await sleep(mode === "example" ? 260 : 0);
+      try {
+        if (mode === "live" && HOST === "pages") progress(AGENTS.indexOf(a), a.name);
+        const res = await ask(a.id, HOST === "pages" ? AG.STEPS[a.id].prompt(ctxAG()) : st.prompt(), { json: !!st.json, instant, onText: t => writing(a.name, t) });
+        S.out[a.id] = res;
+        const c = codeCheck(a.id);
+        if (c) log(`   ↳ ${esc(c)}`, S.checks[a.id]?.flag ? "w" : "ok");
+        setStatus(a.id, S.checks[a.id]?.flag ? "review" : "done");
+        log(`   ↳ done`, "ok");
+      } catch (e) {
+        if (e?.code === "cancelled" || e?.name === "AbortError" || S.ctl.signal.aborted) throw { code: "cancelled" };
+        if (["not_granted", "sampling_disabled", "session_expired", "bad_key", "no_key"].includes(e?.code)) throw e;
+        setStatus(a.id, "failed"); log(`   ↳ failed: ${esc(e?.message || e?.code || e)}`, "e");
+      }
+      S.ledger.push({ ts: stamp(), agent: a.name, task: st.task(), status: S.status[a.id] === "failed" ? "Failed" : S.checks[a.id]?.flag ? "Completed - needs review" : "Completed", id: a.id });
+      renderAll();
+    }
+    // producer
+    setStatus("pm", "working"); log(`<span class="a">Event Producer</span> · auditing ${Object.keys(S.out).length} outputs and linking findings`);
+    writing("Event Producer", "");
+    if (mode === "live" && HOST === "pages") progress(7, "Event Producer");
+    const pmPrompt = HOST === "pages" ? AG.pmPrompt(ctxAG()) : `${HOUSE}\nYou are the Event Producer, the project manager. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: S.checks.promo, venue: S.checks.venue })}\nOUTPUTS: ${JSON.stringify(S.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}`;
+    try { S.out.pm = await ask("pm", pmPrompt, { json: true, instant, onText: t => writing("Event Producer", t) }); if (typeof AG !== "undefined") S.out.pm = AG.normalise("pm", S.out.pm); }
+    catch (e) { if (S.ctl.signal.aborted || e?.code === "cancelled") throw { code: "cancelled" }; if (["not_granted", "sampling_disabled", "session_expired", "bad_key", "no_key"].includes(e?.code)) throw e; log(`   ↳ review failed: ${esc(e?.message || e)}`, "e"); S.out.pm = null; }
+    // apply verdicts
+    S.ledger.forEach(r => { r.status = finalStatus(r.id); });
+    AGENTS.slice(0, 7).forEach(a => { const f = finalStatus(a.id); if (S.status[a.id] !== "failed") setStatus(a.id, /review|redo/i.test(f) ? "review" : "done"); });
+    const flagged = S.ledger.filter(r => r.status !== "Completed");
+    flagged.forEach(r => log(`   ↳ flagged for review: ${esc(r.agent)}`, "w"));
+    S.ledger.push({ ts: stamp(), agent: "Event Producer", task: `Reviewed 7 outputs, ${flagged.length} flagged for review`, status: S.out.pm ? "Completed" : "Failed", id: "pm" });
+    if (HOST === "pages") await deliver();
+    else S.ledger.push({ ts: stamp(), agent: "Event Producer", task: `Producer's brief emailed to aaron@aaron-agency.example`, status: "Sent (prototype preview)", id: "pm" });
+    setStatus("pm", S.out.pm ? "done" : "failed");
+    log(`<span class="a">Event Producer</span> · finished: ${S.ledger.length} tasks in the ledger`, "ok"); if (mode === "live" && HOST === "pages") progress(8, "Done");
+    writing("", S.out.pm?.headline || "Run finished.", false);
+    if (mode === "live" && HOST === "pages") saveRun();
+  } catch (e) {
+    stopped = true;
+    AGENTS.forEach(a => { if (S.status[a.id] === "working") setStatus(a.id, "idle"); });
+    if (e?.code === "cancelled") log("Stopped. Nothing else will be sent.", "w");
+    else if (e?.code === "bad_key" || e?.code === "no_key") { log(esc(e.message), "e"); openConnect(); }
+    else { log(`Live AI isn't available here (${esc(e?.code || e?.message || e)}). Use Replay example.`, "e"); }
+    writing("", "", false);
+  } finally {
+    S.running = false; $("#btnStop").style.display = "none"; if (S.mode === "live") $("#modeTxt").textContent = stopped ? "Live AI · stopped" : "Live run · " + S.runAt.slice(11, 16); if (LATEST && S.mode === "example" && !S.edited) { S.ledger = LATEST.ledger; S.runAt = LATEST.ran_at; }
+    $("#btnReplay").disabled = HOST === "pages" && EVENT_ID !== "northern-lights" && !LATEST; $("#btnLive").disabled = HOST === "pages" ? false : !S.sample; if (HOST === "pages" && S.mode === "live") setTimeout(() => progress(null), stopped ? 0 : 6000);
+    renderAll(); if (!stopped && !instant) flashLedger();
+  }
+}
+function flashLedger(){ document.querySelectorAll("#sheetBody tr.data").forEach(tr => tr.classList.add("new-row")); }
+
+/* ---------- dossiers ---------- */
+function kv(rows){ return `<table class="kv">${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table>`; }
+function codeSide(id){
+  const { T, B, Sp, S: Sf, Bu } = S.R;
+  if (id === "ticket") return kv([["Sold", `${T.sold} / ${T.cap}`], ["Revenue", eur(T.revenue)], ...Object.entries(T.byTier).map(([k, v]) => [k, `${v.sold} · ${eur(v.revenue)}`]), ["Last 14 days", `${T.last14} (${T.pace.toFixed(1)}/day)`], ["Previous 14 days", T.prev14], ["Sell-out forecast", nice(T.selloutDate)], ["Best 4 days", `${nice(T.spike.start)}–${nice(T.spike.end)} · ${T.spike.qty}`], ["VIP", `${T.vip.sold}/${T.vip.limit}, heading for ${T.vip.projected}`], ...T.channels.map(c => [c.channel, `${c.qty} (${Math.round(c.share * 100)}%)`])]);
+  if (id === "booking") return `<div class="tbl"><table><tr><th>Act</th><th>Issue</th></tr>${B.issues.map(i => `<tr><td>${esc(i.act)}</td><td class="${i.sev === "high" ? "badc" : "warnc"}">${esc(i.what)}</td></tr>`).join("")}</table></div>` + kv([["Signed", `${B.signed} of ${B.total}`], ["Fees", eur(B.fees)], ["Deposits paid", eur(B.deposits)], ["Still to pay", eur(B.outstanding)]]);
+  if (id === "promo") { const c = S.checks.promo || []; return kv([["Drafts", c.length], ["Contain ticket link", `${c.filter(x => x.hasLink).length} of ${c.length}`], ["Banned phrases found", c.flatMap(x => x.banned).join(", ") || "none"], ["Never say", S.D.event.must_not_say.join(" · ")]]); }
+  if (id === "sponsor") return kv([["Rows in CSV", CORE.parseCSV(S.D.sponsors_csv).length], ...Sp.dropped.map(d => ["Dropped: " + d.company, d.why]), ["Clean leads", Sp.clean.length], ["Already confirmed", S.D.budget.sponsors_confirmed.map(s => s[0] + " " + eur(s[1])).join(", ")], ["Prospects to score", Sp.prospects.length]]);
+  if (id === "venue") { const v = S.checks.venue; return kv([["Doors", S.D.venue.doors], ["Music must end", S.D.venue.music_end], ["Venue closes", S.D.event.curfew], ["Problems handed over", B.issues.filter(i => /overlap|cut-off/.test(i.what)).length]]) + (v ? `<div class="chk ${v.ok ? "ok" : "bad"}">${v.ok ? "✓ Order, overlaps and cut-off all pass. Music ends " + esc(v.lastMusic) + "." : "✕ " + esc(v.errs.join("; "))}</div>` : ""); }
+  if (id === "safety") return kv([["Planned attendance", Sf.attendance], ["Guards needed", `${Sf.need} (1 per 100 + 2)`], ["Guards booked", Sf.booked], ["Extra guard cost", eur(Sf.extraCost)], ["Peak arrivals 22–23h", Sf.entry.arrivals], [`${Sf.entry.lanes} lanes`, `${Sf.entry.rate}/min · wait ${Sf.entry.wait} min`], [`${Sf.fix.lanes} lanes`, `${Sf.fix.rate}/min · wait ${Sf.fix.wait} min`], ["Extra lane cost", eur(Sf.laneCost)]]);
+  if (id === "budget") return `<div class="tbl"><table><tr><th>Cost</th><th style="text-align:right">€</th></tr>${Bu.costsFix.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="m" style="text-align:right">${eur(v)}</td></tr>`).join("")}<tr><td><b style="font-weight:500;color:var(--ivory)">Total with fixes</b></td><td class="m" style="text-align:right;color:var(--gold2)">${eur(Bu.totalFix)}</td></tr></table></div>` + kv([["Plan before fixes", eur(Bu.totalNow)], ["Income so far", eur(Bu.ticketRevenue + Bu.sponsor)], ["To break even", `${eur(Bu.gapToBreakEven)} · ${Bu.ticketsToBreakEven} tickets`], ["Break-even forecast", Bu.gapToBreakEven <= 0 ? "reached" : nice(Bu.beDate)], ["Profit if sold out", eur(Bu.profitFull)], ["Profit at forecast", eur(Bu.profitProj)]]);
+  if (id === "pm") return kv([["Outputs reviewed", 7], ["Flagged", (S.ledger.filter(r => r.id !== "pm" && r.status !== "Completed")).length], ["Ledger rows", S.ledger.length], ["Brief", "emailed (preview)"]]);
+  return "";
+}
+function aiSide(id){
+  const o = S.out[id]; if (o == null) return `<p class="note">${S.status[id] === "failed" ? "This agent failed on this run." : "Waiting for the run…"}</p>`;
+  if (id === "promo") { const c = S.checks.promo || []; return `<div class="drafts">${(o.drafts || []).map((d, i) => { const ck = c[i] || {}; let t = esc(d.text); (ck.banned || []).forEach(p => { t = t.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), m => `<mark>${m}</mark>`); });
+      return `<div class="draft ${ck.ok ? "" : "flag"}"><div class="h"><span class="sc">${esc(d.channel)}</span><span class="pill ${ck.ok ? "done" : "failed"}"><i></i>${ck.ok ? "Passes" : (ck.banned?.length ? "Banned phrase" : "No link")}</span></div><p>${t}</p></div>`; }).join("")}</div>`; }
+  if (id === "sponsor") return `<div class="tbl"><table><tr><th>Prospect</th><th>Fit</th><th>Why</th></tr>${(o.scores || []).sort((a, b) => b.score - a.score).map(s => `<tr><td>${esc(s.company)}</td><td class="m" style="color:var(--gold2)">${esc(s.score)}/10</td><td>${esc(s.why)}</td></tr>`).join("")}</table></div>`
+      + (o.pitch ? `<div class="sc" style="margin-top:16px">Pitch · to ${esc(o.pitch.to)}</div><div class="letter-mini"><b style="font-weight:500">${esc(o.pitch.subject)}</b>\n\n${esc(o.pitch.body)}</div>` : "");
+  if (id === "venue") return `<div class="tbl"><table><tr><th>Time</th><th>What</th><th>Owner</th></tr>${(o.run_of_show || []).map(r => `<tr><td class="m">${esc(r.start)}${r.end && r.end !== r.start ? "–" + esc(r.end) : ""}</td><td style="${r.music ? "color:var(--gold2)" : ""}">${r.music ? "♪ " : ""}${esc(r.item)}</td><td style="color:var(--muted)">${esc(r.owner || "")}</td></tr>`).join("")}</table></div>${o.notes ? `<p class="note" style="margin-top:12px">${esc(o.notes)}</p>` : ""}`;
+  if (id === "pm") return `<p class="serif" style="font-size:21px;font-style:italic;line-height:1.35;color:var(--ivory);margin:0 0 14px">${esc(o.headline)}</p>`
+      + `<div class="tbl"><table><tr><th>Agent</th><th>Verdict</th><th>Note</th></tr>${(o.agent_reviews || []).map(r => `<tr><td>${esc(NAME[r.agent] || r.agent)}</td><td class="${/approved/i.test(r.verdict) ? "good" : /redo/i.test(r.verdict) ? "badc" : "warnc"}" style="white-space:nowrap">${esc(r.verdict)}</td><td>${esc(r.note)}</td></tr>`).join("")}</table></div>`
+      + `<div class="md" style="margin-top:14px"><h4>How the findings connect</h4><ul>${(o.links || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`;
+  return `<div class="md">${md(o)}</div>`;
+}
+function renderDoss(){
+  $("#doss").innerHTML = AGENTS.map(a => { const st = S.status[a.id] || "idle", [c, l] = PILL[st];
+    return `<article class="dos" id="d-${a.id}"><div class="hd"><div class="num">${a.n}</div><div class="t"><h3>${esc(a.name)}</h3><small>${esc(a.role)}</small></div><span class="pill ${c}"><i></i>${l}</span></div>
+      <div class="bd"><div class="code"><span class="tag cd">Computed by code</span>${codeSide(a.id)}</div><div class="ai"><span class="tag ai">${S.mode === "live" ? "Written live by AI" : LATEST ? "Written by AI · run of " + esc(LATEST.ran_at.slice(0, 16)) : "Written by AI · prepared example"}</span>${aiSide(a.id)}</div></div></article>`; }).join("");
+}
+
+/* ---------- ledger ---------- */
+function stCls(s){ return /Sent/.test(s) ? "st-sent" : /review|Redo/i.test(s) ? "st-rv" : /Fail/.test(s) ? "st-bad" : "st-ok"; }
+function renderSheet(){
+  const tab = S.sheetTab; let rows, head;
+  if (tab === "Ledger") { head = ["Timestamp", "Agent Name", "Task Performed", "Output Status"]; rows = S.ledger.map(r => [r.ts, r.agent, r.task, r.status]); }
+  else if (tab === "Briefs") { head = ["Date", "Headline", "Flagged", "Status"]; rows = S.out.pm ? [[S.runAt?.slice(0, 10), S.out.pm.headline, S.ledger.filter(r => r.id !== "pm" && r.status !== "Completed").length, "Sent (prototype preview)"]] : []; }
+  else { head = ["Metric", "Value", "", ""]; const { T, Bu, S: Sf } = S.R; rows = [["Tickets sold", `${T.sold} / ${T.cap}`, "", ""], ["Ticket revenue", eur(T.revenue), "", ""], ["Sell-out forecast", nice(T.selloutDate), "", ""], ["Break-even forecast", Bu.gapToBreakEven <= 0 ? "reached" : nice(Bu.beDate), "", ""], ["Guards needed / booked", `${Sf.need} / ${Sf.booked}`, "", ""], ["Peak entry wait", Sf.entry.wait + " min", "", ""], ["Tasks completed", S.ledger.filter(r => /^Completed$|Sent/.test(r.status)).length + " of " + S.ledger.length, "", ""]]; }
+  const L = ["A", "B", "C", "D"];
+  $("#sheetBody").innerHTML = `<table class="gs"><tr><th></th>${L.map(l => `<th>${l}</th>`).join("")}</tr><tr class="head"><td class="rn">1</td>${head.map(h => `<td>${esc(h)}</td>`).join("")}</tr>`
+    + rows.map((r, i) => `<tr class="data"><td class="rn">${i + 2}</td><td class="ts">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="${tab === "Ledger" || tab === "Briefs" ? stCls(String(r[3])) : ""}">${esc(r[3])}</td></tr>`).join("")
+    + Array.from({ length: Math.max(0, 4 - rows.length) }, (_, i) => `<tr><td class="rn">${rows.length + i + 2}</td><td></td><td></td><td></td><td></td></tr>`).join("") + `</table>`;
+  document.querySelectorAll("#sheetTabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.s === tab));
+  $("#fxv").textContent = head[0];
+}
+
+/* ---------- brief (email) ---------- */
+function briefModel(){
+  const pm = S.out.pm, { T, Bu, S: Sf, B } = S.R, E = S.D.event;
+  return { subject: `${E.name} · Producer's brief · ${new Date(S.runAt?.replace(" ", "T") || Date.now()).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}`,
+    to: "aaron@aaron-agency.example", from: "Event Producer · AARON agency", pm, T, Bu, Sf, B, E,
+    flagged: S.ledger.filter(r => r.id !== "pm" && r.status !== "Completed") };
+}
+function renderBrief(){
+  const m = briefModel(), pm = m.pm, daysTo = CORE.daysBetween(REPORT_DATE, m.E.date);
+  $("#letter").innerHTML = `<div class="lh"><div class="mm">A</div><b>AARON</b><span>AI Event Production Agency</span></div>
+   <div class="env"><span>From</span><div>${esc(m.from)}</div><span>To</span><div>${esc(m.to)}</div><span>Subject</span><div>${esc(m.subject)}</div><span>Sent</span><div class="mono" style="font-size:12px">${esc(S.runAt || "")}</div></div>
+   <div class="lb">${!pm ? `<p>${S.runAt ? "The Producer's review didn't finish on this run, so there is no brief yet. Run it again." : "No brief yet. Run the agency on this event and the Producer's letter appears here."}</p>` : `
+    <p>Good morning Aaron,</p>
+    <p class="hl">${esc(pm.headline)}</p>
+    <div class="nums"><div><b>${m.T.sold}</b><span>of ${m.T.cap} sold</span></div><div><b>${eur(m.T.revenue)}</b><span>tickets</span></div><div><b>${nice(m.T.selloutDate)}</b><span>sell-out</span></div><div><b>${daysTo}</b><span>days to go</span></div></div>
+    <h4>How today's findings connect</h4><ul>${(pm.links || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+    <h4>What needs doing</h4><ul>${(pm.next_actions || []).map(a => `<li><b style="font-weight:600">${esc(a.due)}</b> · ${esc(a.action)} <i style="color:#7C705E">(${esc(a.owner)})</i></li>`).join("")}</ul>
+    <h4>Risks I'm watching</h4><ul>${(pm.risks || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+    ${m.flagged.length ? `<h4>Held back for your review</h4><ul>${m.flagged.map(f => `<li>${esc(f.agent)}: ${esc((pm.agent_reviews || []).find(r => NAME[r.agent] === f.agent || r.agent === f.agent)?.note || f.task)}</li>`).join("")}</ul>` : ""}
+    <p style="margin-top:20px">Every task is logged in the ledger, and the full work of each agent is in today's dossiers.</p>
+    <p class="sig">With care,<br>Your Event Producer</p>`}</div>`;
+}
+function briefText(){
+  const m = briefModel(), pm = m.pm; if (!pm) return "No brief on this run.";
+  return [`Subject: ${m.subject}`, `To: ${m.to}`, `From: ${m.from}`, "", "Good morning Aaron,", "", pm.headline, "",
+    `Sold: ${m.T.sold} of ${m.T.cap} · Tickets: ${eur(m.T.revenue)} · Sell-out forecast: ${nice(m.T.selloutDate)} · Break-even: ${m.Bu.gapToBreakEven <= 0 ? "reached" : nice(m.Bu.beDate)}`, "",
+    "HOW TODAY'S FINDINGS CONNECT", ...(pm.links || []).map(l => "- " + l), "", "WHAT NEEDS DOING", ...(pm.next_actions || []).map(a => `- ${a.due}: ${a.action} (${a.owner})`), "",
+    "RISKS", ...(pm.risks || []).map(r => "- " + r), "", ...(m.flagged.length ? ["HELD BACK FOR REVIEW", ...m.flagged.map(f => "- " + f.agent + ": " + f.task), ""] : []), "Your Event Producer"].join("\n");
+}
+
+/* ---------- event form ---------- */
+const FIELDS = [
+  ["Capacity", "event.capacity", "guests"], ["Regular price", "event.tiers.Regular.price", "EUR"], ["VIP price", "event.tiers.VIP.price", "EUR"], ["VIP places", "event.tiers.VIP.limit", "balcony"],
+  ["Guards booked", "venue.guards_booked", "people"], ["Entry lanes", "venue.entrances", "planned"], ["Guests per lane", "venue.guests_per_lane_per_min", "per minute"], ["Arriving 22:00–23:00", "venue.peak_arrival_share", "share, 0–1"],
+  ["Guard rate", "venue.guard_rate_eur", "EUR per hour"], ["Music ends", "venue.music_end", "HH:MM"], ["Sponsorship confirmed", "budget.sponsors_confirmed.0.1", "EUR"], ["Venue hire", "budget.costs.0.1", "EUR"],
+];
+const getP = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
+const setP = (o, p, v) => { const ks = p.split("."), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
+function renderForm(){
+  $("#evForm").innerHTML = FIELDS.map(([l, p, h], i) => `<div class="fld"><label for="f${i}">${esc(l)}</label><input id="f${i}" data-p="${p}" value="${esc(getP(S.D, p))}" inputmode="${/music/.test(p) ? "text" : "decimal"}"><small>${esc(h)}</small></div>`).join("");
+  $("#rawBrief").textContent = S.D.brief; $("#rawBook").textContent = JSON.stringify(S.D.bookings, null, 2); $("#rawTix").textContent = S.D.tickets_csv;
+  $("#rawSp").textContent = S.D.sponsors_csv; $("#rawBud").textContent = S.D.budget.costs.map(c => c[0] + ": " + eur(c[1])).join("\n");
+}
+$("#evForm").addEventListener("submit", e => {
+  e.preventDefault(); const D = clone(S.D); let bad = [];
+  document.querySelectorAll("#evForm input").forEach(inp => { const p = inp.dataset.p, raw = inp.value.trim();
+    if (/music_end/.test(p)) { if (/^\d{1,2}:\d{2}$/.test(raw)) setP(D, p, raw.padStart(5, "0")); else bad.push("Music ends"); return; }
+    const v = Number(raw.replace(",", ".")); if (!isFinite(v) || v < 0 || (/share/.test(p) && v > 1)) { bad.push(inp.previousElementSibling.textContent); return; }
+    setP(D, p, /share/.test(p) ? v : Math.round(v)); });
+  D.venue.capacity = D.event.capacity;
+  if (D.venue.entrances < 1 || D.venue.guests_per_lane_per_min <= 0 || D.event.capacity < 1) bad.push("lanes and capacity must be above zero");
+  if (bad.length) { $("#evMsg").textContent = "Please check: " + bad.join(", "); return; }
+  S.D = D; S.edited = true; recompute(); renderAll();
+  $("#evMsg").textContent = S.sample ? "Updated. The dashboard is recalculated. Press Run live with AI so every agent rewrites its work for these numbers." : "Updated. The dashboard and every code table are recalculated. The written parts stay from the example, because live AI isn't available in this view.";
+});
+$("#btnReset").addEventListener("click", () => { S.D = clone(DATA0); S.edited = false; renderForm(); recompute(); $("#evMsg").textContent = "Example restored."; runCycle("example", true); });
+
+/* ---------- wiring ---------- */
+function renderAll(){ renderRoster(); renderDoss(); renderSheet(); renderBrief(); rosChart(); renderDash(); }
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t)); document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + t.dataset.p));
+}));
+document.querySelectorAll("#sheetTabs button").forEach(b => b.addEventListener("click", () => { S.sheetTab = b.dataset.s; renderSheet(); }));
+$("#btnReplay").addEventListener("click", () => { if (S.edited) { S.D = clone(DATA0); S.edited = false; renderForm(); recompute(); } runCycle("example"); });
+$("#btnLive").addEventListener("click", () => {
+  if (HOST === "pages") { if (!CFG.key) return openConnect(); document.querySelector('.tab[data-p=room]').click(); return runCycle("live"); }
+  runCycle("live"); });
+function actionsUrl(){ const m = location.hostname.match(/^([^.]+)\.github\.io$/); const repo = location.pathname.split("/").filter(Boolean)[0]; return m && repo ? `https://github.com/${m[1]}/${repo}/actions/workflows/daily-agency.yml` : null; }
+$("#btnStop").addEventListener("click", () => S.ctl?.abort());
+$("#tier").addEventListener("change", e => S.tier = e.target.value);
+async function save(filename, data){
+  if (!S.downloads) { log("Downloads aren't available in this view.", "w"); return; }
+  try { await S.downloads.save({ filename, data }); } catch (e) { log("Download cancelled.", "w"); }
+}
+$("#dlCsv").addEventListener("click", () => save("aaron-event-ledger.csv", ["Timestamp,Agent Name,Task Performed,Output Status", ...S.ledger.map(r => [r.ts, r.agent, r.task, r.status].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n")));
+$("#dlBrief").addEventListener("click", () => save("producers-brief.txt", briefText()));
+
+function setLiveLabel(){ if (HOST !== "pages") return; $("#btnLive").textContent = CFG.key ? "Run live with AI" : "Connect & run live"; connStatus(); }
+function connStatus(extra = {}){
+  const s = (on, txt) => `<span class="${on === true ? "y" : on === false ? "n" : ""}">${txt}</span>`;
+  $("#cStatus").innerHTML = s(extra.ai ?? (CFG.key ? null : false), "Gemini " + (extra.ai === true ? "answers" : CFG.key ? "key saved" : "no key")) + s(extra.sheet ?? (CFG.url && CFG.token ? null : undefined), "Google Sheet " + (extra.sheet === true ? "connected" + (extra.to ? " · email to " + esc(extra.to) : "") : extra.sheet === false ? "not reachable" : CFG.url ? "saved" : "optional"));
+}
+function openConnect(){ $("#cKey").value = CFG.key; $("#cUrl").value = CFG.url; $("#cTok").value = CFG.token; $("#cSheet").value = CFG.sheet; $("#cMsg").textContent = ""; connStatus(); $("#veil").classList.add("on"); setTimeout(() => $("#cKey").focus(), 50); }
+function closeConnect(){ $("#veil").classList.remove("on"); }
+$("#btnConnect").addEventListener("click", openConnect);
+$("#cClose").addEventListener("click", closeConnect);
+$("#veil").addEventListener("click", e => { if (e.target.id === "veil") closeConnect(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeConnect(); });
+$("#cForget").addEventListener("click", () => { Object.assign(CFG, { key: "", url: "", token: "", sheet: "" }); try { localStorage.removeItem("aaron-agency-connect"); } catch (e) {} openConnect(); setLiveLabel(); $("#cMsg").textContent = "Forgotten on this device."; });
+$("#cSave").addEventListener("click", async () => {
+  CFG.key = $("#cKey").value.trim(); CFG.url = $("#cUrl").value.trim(); CFG.token = $("#cTok").value.trim(); CFG.sheet = $("#cSheet").value.trim();
+  if (CFG.url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(CFG.url)) { $("#cMsg").textContent = "The web app URL should start with https://script.google.com/macros/s/ and end with /exec"; return; }
+  saveCfg(); setLiveLabel(); $("#cMsg").textContent = "Saved. Testing…";
+  const st = {};
+  if (CFG.key) { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": CFG.key } }); st.ai = r.ok; } catch (e) { st.ai = false; } }
+  if (CFG.url && CFG.token) { try { const r = await bridge({ action: "ping" }); st.sheet = !!r.ok; st.to = r.to; if (!r.ok) $("#cMsg").textContent = "Sheet: " + r.error; } catch (e) { st.sheet = false; } }
+  connStatus(st);
+  if (st.ai !== false && st.sheet !== false) { $("#cMsg").textContent = "All set. Close this and press Run live with AI."; $("#ctlNote").textContent = "Connected. Press Run live with AI to run the whole agency again, right here."; }
+  else if (st.ai === false) $("#cMsg").textContent = "Gemini did not accept that key.";
+});
+
+renderForm(); recompute(); if (HOST !== "pages" || EVENT_ID === "northern-lights") runCycle("example", true);
+async function loadLatest(){
+  while (S.running) await sleep(20);
+  const custom = EVENT_ID !== "northern-lights";
+  if (!custom) { try { const r = await fetch("data/latest.json", { cache: "no-store" }); if (r.ok) LATEST = await r.json(); } catch (e) {} }
+  else {
+    const ev = store.get("aaron-events", []).find(e => e.id === EVENT_ID);
+    if (!ev) { $("#ctlNote").textContent = "This event isn't saved in this browser. Open it from the portal on the device where it was created."; return; }
+    DATA0 = clone(ev.data); REPORT_DATE = todayISO();
+  }
+  const localRun = store.get("aaron-run-" + EVENT_ID, null);
+  if (localRun && (!LATEST || String(localRun.ran_at) > String(LATEST.ran_at))) LATEST = localRun;
+  $("#tier").style.display = "none"; $("#dlCsv").style.display = "none"; $("#dlBrief").style.display = "none";
+  const u = actionsUrl(); $("#btnLive").disabled = false; $("#btnConnect").style.display = "";
+  if (u && !custom) { $("#btnGh").href = u; $("#btnGh").style.display = ""; }
+  setLiveLabel();
+  if (LATEST?.outputs && LATEST?.data) {
+    $("#btnReplay").textContent = LATEST.source === "website" ? "Replay last run" : "Replay morning run";
+    DATA0 = LATEST.data; EXAMPLE = LATEST.outputs; REPORT_DATE = LATEST.report_date || REPORT_DATE; S.D = clone(DATA0); S.edited = false;
+    renderForm(); recompute(); await runCycle("example", true);
+    S.ledger = LATEST.ledger; S.runAt = LATEST.ran_at; renderAll();
+    const who = LATEST.mode === "dry-run" ? "a dry run (no AI key yet)" : "live AI (" + LATEST.model + ")";
+    const what = LATEST.source === "website" ? "the last live run from this website" : "this morning's automatic run";
+    $("#ctlNote").textContent = `Showing ${what} (${LATEST.ran_at}, ${who}). ` + (CFG.key ? "Press Run live with AI to run the whole agency again, right here." : "Press Connect once to run the agency live on this page.");
+  } else if (custom) {
+    S.D = clone(DATA0); S.edited = false; renderForm(); recompute();
+    S.out = {}; S.status = {}; S.checks = {}; S.ledger = []; S.runAt = null; renderAll();
+    $("#log").innerHTML = ""; log(`<span class="a">Event Producer</span> · ${esc(S.D.event.name)} is set up. Nobody has run the agency on it yet.`);
+    writing("", "Press Run live with AI and the eight agents will start on this event.", false);
+    $("#btnReplay").disabled = true; $("#modeTxt").textContent = "Not run yet";
+    $("#ctlNote").textContent = CFG.key ? "Press Run live with AI to let the eight agents work on this event." : "Press Connect once, then run the agency live on this event.";
+  } else {
+    $("#ctlNote").textContent = "No run saved yet, so this is the prepared example. After the first run on GitHub, this page shows the real results.";
+  }
+}
+if (HOST === "pages") loadLatest(); else (async () => {
+  try { S.downloads = await window.claude?.use?.("downloads"); } catch (e) {}
+  if (!S.downloads) { $("#dlCsv").style.display = "none"; $("#dlBrief").style.display = "none"; }
+  let s = null; try { s = await window.claude?.use?.("sample"); } catch (e) {}
+  S.sample = s || null;
+  $("#btnLive").disabled = !S.sample || S.running;
+  $("#ctlNote").textContent = S.sample ? "Live AI is ready. Each agent really writes its part; the code checks still run. A full run takes about a minute." : "Showing a prepared example run. Live AI isn't available in this view, but every number and check is computed for real.";
+  if (!S.sample) $("#tier").style.display = "none";
+})();
+</script>
+
+</body>
+</html>

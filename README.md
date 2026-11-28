@@ -6,7 +6,15 @@ It runs by itself on GitHub every day at 08:00 and costs nothing: GitHub Actions
 
 The example event, **Northern Lights Night** at Hall Saule in Riga on 19 December 2026, is made up so the agency has something realistic to work on. Every company and person in the data is fictional.
 
-**[Open the dashboard](https://aaronsebast.github.io/aaron-event-agency/)** · [Setup guide](SETUP.md)
+**[Website](https://aaronsebast.github.io/aaron-event-agency/)** · **[Live event dashboard](https://aaronsebast.github.io/aaron-event-agency/dashboard.html)** · [Setup guide](SETUP.md)
+
+## The website
+
+- **Company website**: what the agency does, the eight agents, how it works, pricing and contact.
+- **Client portal** (sign in as `client` / `client123`): your events, a form to plan a new event, a live workspace where the agents run on your event, and every morning brief.
+- **Admin portal** (sign in as `admin` / `admin123`): all clients and events, agent health, every run and the full ledger with filters and CSV export, integrations, and an architecture diagram.
+
+The sign-in is a prototype that runs in the browser, so it's for demos, not real security. Live runs from the website use a Gemini key and the Google Sheet link that you enter once under **Connections**. They're saved only in that browser.
 
 ## The team
 

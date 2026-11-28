@@ -15,6 +15,15 @@ const head = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\
 const cut = t.indexOf("</style>") + "</style>".length;
 const html = head + t.slice(0, cut) + "\n</head>\n<body>\n" + t.slice(cut) + "\n</body>\n</html>\n";
 fs.mkdirSync(path.join(ROOT, "docs"), { recursive: true });
-fs.writeFileSync(path.join(ROOT, "docs", "index.html"), html);
+fs.writeFileSync(path.join(ROOT, "docs", "dashboard.html"), html);
 fs.writeFileSync(path.join(ROOT, "docs", ".nojekyll"), "");
-console.log("docs/index.html written,", html.length, "bytes");
+console.log("docs/dashboard.html written,", html.length, "bytes");
+
+// the company website + login + client and admin portals
+let s = fs.readFileSync(path.join(__dirname, "site_template.html"), "utf8");
+const agency = JSON.parse(fs.readFileSync(path.join(ROOT, "agency.json"), "utf8"));
+s = s.replace("/*CORE*/", () => core).replace("/*AGENCY*/", () => j(agency)).replace("/*SEED*/", () => j(loadData(ROOT)));
+const cut2 = s.indexOf("</style>") + "</style>".length;
+const site = head + s.slice(0, cut2) + "\n</head>\n<body>\n" + s.slice(cut2) + "\n</body>\n</html>\n";
+fs.writeFileSync(path.join(ROOT, "docs", "index.html"), site);
+console.log("docs/index.html written,", site.length, "bytes");

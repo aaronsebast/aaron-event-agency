@@ -7,7 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 const CORE = require("./core");
-const { AGENTS, STEPS, pmPrompt, codeCheck, finalStatus } = require("./agents");
+const { AGENTS, STEPS, pmPrompt, codeCheck, finalStatus, normalise } = require("./agents");
 const { ask, provider } = require("./llm");
 const { compose } = require("./brief");
 const { loadData, simulateSales } = require("./data");
@@ -61,7 +61,7 @@ async function main() {
   }
 
   say("Event Producer", `auditing ${Object.keys(c.out).length} outputs…`);
-  try { c.out.pm = (await ask("pm", pmPrompt(c), { json: true, examples })).value; }
+  try { c.out.pm = normalise("pm", (await ask("pm", pmPrompt(c), { json: true, examples })).value); }
   catch (e) { c.out.pm = null; say("Event Producer", "review FAILED · " + e.message); }
   ledger.forEach(r => { r.status = finalStatus(r.id, c, failed[r.id]); });
   const flagged = ledger.filter(r => r.status !== "Completed");

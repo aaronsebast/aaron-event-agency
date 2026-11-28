@@ -62,12 +62,21 @@ const STEPS = {
 };
 
 function pmPrompt(c) {
-  return `${house(c.today)}\nYou are the Event Producer, the project manager.\n${keyFacts(c)}\nJudge every output against these key facts: flag an agent only when it states something that contradicts them, breaks the rules in the brief, or misses something important. A sell-out forecast before the event date is normal, not a contradiction. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: c.checks.promo, venue: c.checks.venue })}\nOUTPUTS: ${JSON.stringify(c.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}`;
+  return `${house(c.today)}\nYou are the Event Producer, the project manager.\n${keyFacts(c)}\nJudge every output against these key facts: flag an agent only when it states something that contradicts them, breaks the rules in the brief, or misses something important. A sell-out forecast before the event date is normal, not a contradiction. Please audit the work of your seven agents below. For each, give a verdict "Approved", "Needs review" or "Redo" and a one-sentence note (flag anything that breaks the event's rules or contradicts the computed numbers; code-check results are included). Then link findings across agents (how one agent's result changes another's), list risks, and give next actions with owner (agent role or "Producer") and a due date.\nCODE CHECKS: ${JSON.stringify({ promo: c.checks.promo, venue: c.checks.venue })}\nOUTPUTS: ${JSON.stringify(c.out).slice(0, 14000)}\nReturn JSON only: {"headline":"one sentence for the producer","agent_reviews":[{"agent":"ticket|booking|promo|sponsor|venue|safety|budget","verdict":"...","note":"..."}],"links":["..."],"risks":["..."],"next_actions":[{"owner":"...","action":"...","due":"..."}]}\nWrite every JSON text value as plain text: no markdown, no asterisks.`;
 }
 
 // Code checks on the AI's output. Returns a log line and sets c.checks[id].flag when something is wrong.
 // Gemini sometimes returns a bare list instead of {"drafts": [...]}; accept both shapes.
+// Gemini sometimes puts **bold** inside JSON text; strip it so emails and tables stay clean.
+function stripStars(v) {
+  if (typeof v === "string") return v.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*\*/g, "");
+  if (Array.isArray(v)) return v.map(stripStars);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, stripStars(x)]));
+  return v;
+}
+
 function normalise(id, o) {
+  if (o && typeof o === "object") o = stripStars(o);
   if (id === "promo" && Array.isArray(o)) return { drafts: o };
   if (id === "venue" && Array.isArray(o)) return { run_of_show: o, notes: "" };
   if (id === "promo" && o && !o.drafts) { const k = Object.keys(o).find(k => Array.isArray(o[k])); if (k) return { drafts: o[k] }; }

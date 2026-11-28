@@ -36,7 +36,7 @@ jobs:
           SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
           SHEET_TOKEN: ${{ secrets.SHEET_TOKEN }}
           SHEET_URL: ${{ secrets.SHEET_URL }}
-          DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/dashboard.html
           SIMULATE_SALES: "1"   # adds made-up sales each day so the numbers move; set to "0" when you use real data
         run: node agency/run.js
       - name: Save the results to the repo (updates the dashboard)

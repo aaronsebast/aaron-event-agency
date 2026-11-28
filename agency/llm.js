@@ -79,8 +79,12 @@ async function claude(prompt, json) {
 async function ask(id, prompt, { json = false, examples = {} } = {}) {
   const p = provider();
   if (p === "dry-run") { const v = examples[id]; if (v == null) throw new Error("no example for " + id); return { value: JSON.parse(JSON.stringify(v)), model: "dry-run" }; }
-  const { text, model } = p === "gemini" ? await gemini(prompt, json) : await claude(prompt, json);
-  return { value: json ? parseJSON(text) : text.trim(), model };
+  for (let attempt = 1; ; attempt++) {
+    const { text, model } = p === "gemini" ? await gemini(prompt, json) : await claude(prompt, json);
+    if (!json) return { value: text.trim(), model };
+    try { return { value: parseJSON(text), model }; }
+    catch (e) { if (attempt >= 3) throw e; console.log("   the AI's answer was not valid JSON, asking again"); }
+  }
 }
 
 module.exports = { ask, provider, parseJSON };
