@@ -16,7 +16,7 @@
 const TOKEN = 'CHANGE-ME-to-a-long-random-secret';   // same value as the SHEET_TOKEN secret
 const EMAIL_TO = '';                                  // empty = the Google account that owns this sheet; or 'a@x.com,b@y.com'
 const AGENCY = 'AARON AI Event Production Agency';
-const SEND_HTML = false;                              // true = designed HTML email (Gmail may hold it back for a new sender)
+const SEND_HTML = true;                               // false = plain-text email (use it if your mail provider is strict)
 // --------------------------------------------------------------------------------------------
 
 const LEDGER = 'Ledger';

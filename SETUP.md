@@ -103,6 +103,7 @@ That's it. From now on it runs **every day at 08:00** by itself.
 | Run is red: *Gemini rejected the API key* | Check the `GEMINI_API_KEY` secret: no spaces, the full key. |
 | *wrong token* | `SHEET_TOKEN` on GitHub must match `TOKEN` in Code.gs exactly. If you changed Code.gs, deploy a **new version**. |
 | *not JSON (is the web app deployed with access "Anyone"?)* | Redeploy the web app with **Who has access: Anyone**, and use the `/exec` URL, not `/dev`. |
+| Brief not in the inbox | Look in **Spam**. Gmail often files a new automatic sender there. Open it, click **Report as not spam**, and add a filter for `subject:"Producer's brief"` with **Never send it to Spam**. |
 | Ledger fills but no email | Run **sendTestEmail** in Apps Script and look for errors. Check your spam folder. |
 | *HTTP 429* | The free Gemini limit was hit. The agency already waits and retries; just run it again later. |
 | Dashboard still shows old data | Pages takes a minute to update after each run. Refresh with Ctrl+F5. |
