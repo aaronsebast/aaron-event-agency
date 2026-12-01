@@ -3,927 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AARON Event Agency</title>
-<meta name="description" content="AARON: an AI event production agency. Eight AI agents plan your event every morning and tell the producer what to do today.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>AARON · AI event production agency in Riga</title>
+<meta name="description" content="AARON is an AI event production agency based in Riga, Latvia. Eight AI agents sell your tickets, chase contracts, write your promo, find sponsors, plan the night and report to you every day.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235261EB'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-style='italic' font-size='40' text-anchor='middle' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/aaron.css">
 <style>
-:root{
-  color-scheme:dark;
-  --ink:#0D0B09; --ink2:#141110; --panel:#1A1613; --panel2:#211C17;
-  --line:rgba(201,164,92,.24); --line2:rgba(201,164,92,.5);
-  --gold:#C9A45C; --gold2:#E6CC92; --goldDim:#8C7240;
-  --ivory:#F3EBDD; --text:#E9E0D0; --muted:#A39883; --faint:#6F6656;
-  --ok:#8DB59A; --warn:#E0B25E; --bad:#D9737E;
-  --paper:#F6F0E3; --paperInk:#2A231B;
-  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
-  --sans:"Jost","Helvetica Neue",Arial,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-}
-*{box-sizing:border-box}
-html{background:var(--ink);scroll-behavior:smooth}
-body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);font-weight:300;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:var(--gold2)}
-button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.sc{font-weight:400;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-.serif{font-family:var(--serif)} .mono{font-family:var(--mono)}
-.muted{color:var(--muted)} .good{color:var(--ok)} .warnc{color:var(--warn)} .badc{color:var(--bad)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:12px 22px;border-radius:2px;letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:400;cursor:pointer;text-decoration:none;transition:background .2s;white-space:nowrap}
-.btn:hover{background:rgba(201,164,92,.1)}
-.btn.primary{background:linear-gradient(180deg,#D9B873,#B8924B);color:#1A140C;border-color:#D9B873;font-weight:500}
-.btn.primary:hover{background:linear-gradient(180deg,#E6C98A,#C49C55)}
-.btn.small{padding:8px 14px;font-size:11px}
-.btn.ghost{border-color:var(--line);color:var(--muted)}
-.mono-mark{width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:var(--gold2);flex:none;position:relative}
-.mono-mark:after{content:"";position:absolute;inset:3px;border:1px solid var(--line);border-radius:50%}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-.brand b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;letter-spacing:.08em;color:var(--ivory);line-height:1.1}
-.brand span{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
-h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ivory);margin:0}
-h2{font-size:clamp(32px,4.4vw,48px);line-height:1.05}
-h2 em,h1 em{color:var(--gold2)}
-h3{font-size:23px}
-.card{background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--line);padding:22px;min-width:0}
-.pill{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);white-space:nowrap}
-.pill i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
-.pill.ok{color:var(--ok);border-color:rgba(141,181,154,.45)} .pill.ok i{background:var(--ok)}
-.pill.rv{color:var(--warn);border-color:rgba(224,178,94,.5)} .pill.rv i{background:var(--warn)}
-.pill.bad{color:var(--bad);border-color:rgba(217,115,126,.5)} .pill.bad i{background:var(--bad)}
-.pill.gold{color:var(--gold2);border-color:var(--gold)} .pill.gold i{background:var(--gold)}
-.fld label{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
-.fld input,.fld select,.fld textarea{width:100%;background:var(--ink2);border:1px solid var(--line);padding:11px 12px;border-radius:2px;color:var(--ivory);font-size:14px}
-.fld textarea{min-height:90px;resize:vertical;font-family:var(--sans)}
-.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--gold)}
-.fld small{display:block;font-size:12px;color:var(--faint);margin-top:4px}
-.tbl{overflow-x:auto}
-.tbl table{width:100%;border-collapse:collapse;font-size:13.5px}
-.tbl th{text-align:left;font-weight:400;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding:10px 12px 10px 0;border-bottom:1px solid var(--line2);white-space:nowrap}
-.tbl td{padding:10px 12px 10px 0;border-bottom:1px solid rgba(201,164,92,.1);vertical-align:top}
-.tbl td.m{font-family:var(--mono);font-size:12px;white-space:nowrap}
-.msg{min-height:22px;color:var(--gold2);font-size:14px;margin-top:10px}
-
-/* ---------- public site ---------- */
-.nav{position:sticky;top:0;z-index:20;background:rgba(13,11,9,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:18px;height:66px}
-.nav .links{display:flex;gap:22px;margin-left:24px}
-.nav .links a{color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-.nav .links a:hover{color:var(--gold2)}
-.nav .sp{flex:1}
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%}
-.hero .wrap{position:relative;padding-top:96px;padding-bottom:84px;text-align:center}
-.hero h1{font-size:clamp(46px,8.4vw,100px);line-height:.98;letter-spacing:.005em}
-.hero p.sub{max-width:700px;margin:26px auto 0;font-family:var(--serif);font-size:clamp(19px,2.4vw,23px);font-style:italic;color:var(--muted)}
-.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-.orn{display:flex;align-items:center;gap:14px;color:var(--gold);justify-content:center}
-.orn:before,.orn:after{content:"";width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--line2))}
-.orn:after{background:linear-gradient(90deg,var(--line2),transparent)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
-.stats div{padding:24px 20px;border-right:1px solid var(--line);text-align:center}
-.stats div:last-child{border-right:0}
-.stats b{display:block;font-family:var(--serif);font-weight:400;font-size:34px;color:var(--ivory);line-height:1.1}
-.stats span{font-size:12px;color:var(--muted)}
-section.s{padding:90px 0;border-bottom:1px solid var(--line)}
-.s-head{max-width:720px;margin-bottom:38px}
-.s-head p{color:var(--muted);margin:12px 0 0}
-.agents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.agent{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--ink2));padding:20px;min-width:0}
-.agent .n{font-family:var(--serif);font-size:26px;color:var(--gold);line-height:1}
-.agent h4{font-family:var(--serif);font-weight:500;font-size:20px;color:var(--ivory);margin:10px 0 6px;line-height:1.2}
-.agent p{margin:0;font-size:13.5px;color:var(--muted)}
-.agent.pm{grid-column:span 4;display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:center;background:linear-gradient(120deg,#231C13,#15110D);border-color:var(--line2)}
-.agent.pm .n{grid-row:span 2}
-.agent.pm h4{margin:0}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.step b{font-family:var(--serif);font-size:38px;color:var(--gold);font-weight:400;line-height:1}
-.step h4{font-family:var(--serif);font-weight:500;font-size:21px;margin:10px 0 6px;color:var(--ivory)}
-.step p{margin:0;font-size:14px;color:var(--muted)}
-.showcase{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
-.letter{background:var(--paper);color:var(--paperInk);padding:34px 34px 30px;position:relative;box-shadow:0 30px 60px -30px rgba(0,0,0,.9);font-family:var(--serif);font-size:17px;line-height:1.5}
-.letter:before{content:"";position:absolute;inset:8px;border:1px solid #D9CCB0;pointer-events:none}
-.letter .hl{font-size:21px;font-style:italic;color:#3A2E20;margin:10px 0 14px}
-.letter .h{font-family:var(--sans);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#8A6A2E;margin:14px 0 6px}
-.letter ul{margin:0;padding-left:20px}.letter li{margin:3px 0}
-.price{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.price .card{display:flex;flex-direction:column;gap:10px}
-.price .card.feat{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,164,92,.2),0 30px 60px -40px rgba(201,164,92,.4)}
-.price .amt{font-family:var(--serif);font-size:44px;color:var(--ivory);line-height:1}
-.price .amt small{font-family:var(--sans);font-size:13px;color:var(--muted)}
-.price ul{list-style:none;margin:6px 0 10px;padding:0;font-size:14px}
-.price li{padding:6px 0;border-bottom:1px solid rgba(201,164,92,.1)}
-.price li:before{content:"◆ ";color:var(--gold);font-size:8px;vertical-align:2px;margin-right:6px}
-.price .card .btn{margin-top:auto}
-.contact{display:grid;grid-template-columns:1fr 1.2fr;gap:40px}
-.contact form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.contact form .full{grid-column:1/-1}
-footer.site{padding:36px 0 46px;color:var(--faint);font-size:12.5px}
-footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-
-/* ---------- login ---------- */
-.login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
-.login .poster{position:relative;overflow:hidden;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;padding:36px 44px}
-.login .poster canvas{position:absolute;inset:0;width:100%;height:100%}
-.login .poster>*{position:relative}
-.login .poster blockquote{margin:0;font-family:var(--serif);font-size:clamp(30px,3.6vw,46px);line-height:1.15;color:var(--ivory);max-width:520px}
-.login .poster blockquote em{color:var(--gold2)}
-.login .side{display:flex;align-items:center;justify-content:center;padding:40px 16px}
-.login .box{width:100%;max-width:420px}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin:22px 0 22px}
-.seg button{background:none;border:0;padding:12px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);cursor:pointer}
-.seg button[aria-selected=true]{background:rgba(201,164,92,.14);color:var(--gold2);box-shadow:inset 0 -1px 0 var(--gold)}
-.demo{border:1px dashed var(--line2);padding:12px 14px;font-size:13px;color:var(--muted);margin-top:20px}
-.demo b{color:var(--gold2);font-family:var(--mono);font-weight:400}
-.err{color:var(--bad);min-height:22px;font-size:14px;margin-top:8px}
-
-/* ---------- app (portals) ---------- */
-.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
-.side{border-right:1px solid var(--line);background:linear-gradient(180deg,#15110E,#0D0B09);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
-.side .top{padding:20px 20px 18px;border-bottom:1px solid var(--line)}
-.side .brand span{display:none}
-.side .role{margin-top:14px}
-.side nav{padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
-.side nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;color:var(--muted);text-decoration:none;font-size:13.5px;letter-spacing:.04em;border-left:2px solid transparent}
-.side nav a:hover{color:var(--ivory);background:rgba(201,164,92,.05)}
-.side nav a.on{color:var(--gold2);background:rgba(201,164,92,.09);border-left-color:var(--gold)}
-.side nav a .ic{width:18px;text-align:center;color:var(--goldDim);font-family:var(--serif);font-size:15px}
-.side nav .grp{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);padding:14px 12px 6px}
-.side .me{margin-top:auto;padding:16px 20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
-.side .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#D9B873,#8C7240);color:#1A140C;display:grid;place-items:center;font-family:var(--serif);font-size:17px;flex:none}
-.side .me div{flex:1;min-width:0;line-height:1.25}
-.side .me b{display:block;font-weight:400;color:var(--ivory);font-size:13.5px}
-.side .me small{color:var(--faint);font-size:11.5px}
-.side .me button{background:none;border:1px solid var(--line);color:var(--muted);font-size:11px;padding:6px 9px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase}
-.mainc{min-width:0;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:14px;padding:18px 32px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(13,11,9,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
-.bar h1{font-size:30px;line-height:1.1}
-.bar .crumb{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
-.bar .sp{flex:1}
-.content{padding:28px 32px 60px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.tile{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--ink2));padding:18px 18px 16px;min-width:0}
-.tile .v{font-family:var(--serif);font-size:34px;line-height:1.1;color:var(--ivory);margin-top:6px}
-.tile .n{font-size:12.5px;color:var(--muted)}
-.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:18px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
-.evcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:18px}
-.ev{border:1px solid var(--line);background:linear-gradient(160deg,#211A12,#110E0B);padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;min-width:0}
-.ev:before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,164,92,.12);pointer-events:none}
-.ev h3{font-size:27px;line-height:1.1}
-.ev .meta{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.ev .row{display:flex;align-items:center;gap:16px}
-.ev .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:13px}
-.ev .kv b{display:block;font-family:var(--serif);font-weight:400;font-size:21px;color:var(--ivory)}
-.ev .act{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
-.feed{list-style:none;margin:0;padding:0}
-.feed li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid rgba(201,164,92,.1);font-size:13.5px;align-items:start}
-.feed li:last-child{border-bottom:0}
-.feed .t{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap;padding-top:2px}
-.feed small{display:block;color:var(--muted);font-size:12.5px}
-.frame{border:1px solid var(--line);background:#090807;height:calc(100vh - 170px);min-height:560px}
-.frame iframe{width:100%;height:100%;border:0;display:block}
-.form-sec{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--ink2));padding:22px;margin-bottom:16px}
-.form-sec h3{font-size:22px;margin-bottom:4px}
-.form-sec>p{color:var(--muted);font-size:13.5px;margin:0 0 16px}
-.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.fgrid .w2{grid-column:span 2}.fgrid .w4{grid-column:1/-1}
-.lineup{display:grid;grid-template-columns:1.6fr .8fr .7fr .7fr auto auto;gap:10px;align-items:end;margin-bottom:10px}
-.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding-bottom:12px;white-space:nowrap}
-.chk input{accent-color:#C9A45C;width:16px;height:16px}
-.brief{border:1px solid var(--line);margin-bottom:14px}
-.brief summary{cursor:pointer;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;list-style:none}
-.brief summary::-webkit-details-marker{display:none}
-.brief summary b{font-family:var(--serif);font-weight:500;font-size:19px;color:var(--ivory);flex:1;min-width:200px}
-.brief pre{margin:0;padding:24px 26px;background:var(--paper);color:var(--paperInk);font-family:var(--serif);font-size:16.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.agentcard{display:grid;grid-template-columns:auto 1fr;gap:4px 18px}
-.agentcard .n{font-family:var(--serif);font-size:34px;color:var(--gold);line-height:1;grid-row:span 3}
-.diagram svg{width:100%;height:auto;display:block}
-.statusrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(201,164,92,.1)}
-.statusrow:last-child{border-bottom:0}
-.statusrow div{flex:1;min-width:0}
-.statusrow small{display:block;color:var(--muted);font-size:12.5px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.filters select{background:var(--ink2);border:1px solid var(--line);padding:9px 12px;color:var(--text);font-size:13px}
-.empty{padding:40px 10px;text-align:center;color:var(--muted)}
-.mtoggle{display:none}
-
-@media (max-width:1000px){
-  .nav .links{display:none}
-  .agents{grid-template-columns:1fr 1fr}.agent.pm{grid-column:span 2}
-  .steps,.price{grid-template-columns:1fr 1fr}
-  .showcase,.contact{grid-template-columns:1fr}
-  .tiles{grid-template-columns:1fr 1fr}
-  .g2,.g3{grid-template-columns:1fr}
-  .fgrid{grid-template-columns:1fr 1fr}
-  .login{grid-template-columns:1fr}.login .poster{min-height:260px;border-right:0;border-bottom:1px solid var(--line)}
-}
-@media (max-width:820px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  .side{min-width:0;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
-  .side .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}
-  .side .role{margin-top:0}
-  .side nav{flex-direction:row;overflow-x:auto;padding:6px 8px;gap:4px;scrollbar-width:none}
-  .side nav::-webkit-scrollbar{display:none}
-  .side nav a{white-space:nowrap;border-left:0;border-bottom:2px solid transparent;padding:9px 10px}
-  .side nav a.on{border-bottom-color:var(--gold)}
-  .side nav .grp{display:none}
-  .side .me{display:none}
-  .mtoggle{display:inline-flex}
-  .bar{padding:14px 16px}.bar h1{font-size:25px}
-  .content{padding:20px 16px 50px}
-  .frame{height:calc(100vh - 140px)}
-}
-@media (max-width:560px){
-  .stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
-  .agents,.steps,.price{grid-template-columns:1fr}.agent.pm{grid-column:auto;grid-template-columns:1fr}.agent.pm .n{grid-row:auto}
-  .tiles{grid-template-columns:1fr 1fr}.tile .v{font-size:27px}
-  .bar .pill{display:none}
-  .fgrid{grid-template-columns:1fr}.fgrid .w2{grid-column:auto}
-  .lineup{grid-template-columns:1fr 1fr}.lineup .fld:first-child{grid-column:1/-1}
-  .contact form{grid-template-columns:1fr}
-  .evcards{grid-template-columns:1fr}
-  .nav .btn.ghost{display:none}
-  .login .poster{padding:26px 18px}
-  .brand span{display:none}
-}
+  .mock-shop .tier{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .mock-shop .tier+.tier{margin-top:8px}
+  .mock-shop .tier b{flex:1;font-weight:600}
+  .mock-shop .qty{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+  .mock-shop .qty span{width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--muted)}
+  .pay-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .pay-row span{height:38px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:600;border:1px solid var(--line)}
+  .pay-row span.dk{background:#111;color:#fff;border-color:#111}
+  .mock-tl .ti b{font-size:14.5px}.mock-tl .ti p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .post{font-size:14.5px;line-height:1.55}
+  .post .ph{height:150px;border-radius:12px;background:radial-gradient(60% 80% at 30% 30%,#FFD3E6,transparent 70%),radial-gradient(60% 80% at 75% 60%,#C9D0FF,transparent 70%),#EEF0FE;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:30px;color:#3A3A70;margin-bottom:12px;text-align:center;padding:0 16px}
+  details.faq{border-bottom:1px solid var(--line);padding:18px 0}
+  details.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-weight:600;font-size:17px}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary:after{content:"+";font-weight:400;font-size:22px;line-height:1;color:var(--muted);transition:transform .2s}
+  details.faq[open] summary:after{transform:rotate(45deg)}
+  details.faq p{margin:10px 0 0;color:var(--ink2);max-width:760px}
+  .steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+  .steps4 .card{position:relative}
+  .steps4 .card:before{counter-increment:s;content:counter(s);font-family:var(--serif);font-style:italic;font-size:34px;color:var(--primary);display:block;line-height:1;margin-bottom:14px}
+  .riga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media (max-width:960px){.steps4,.riga{grid-template-columns:1fr 1fr}}
+  @media (max-width:600px){.steps4,.riga{grid-template-columns:1fr}.pay-row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
+<header class="nav" id="nav"><div class="wrap">
+  <a class="brand" href="./"><span class="mark">A</span><span>AARON<small>AI event production · Riga</small></span></a>
+  <nav class="links" aria-label="Main"><a href="#services">Services</a><a href="#modes">Automation</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+  <div class="spacer"></div>
+  <a class="btn btn-ghost hide-sm" href="app.html#/login">Log in</a>
+  <a class="btn btn-primary" href="app.html#/buy">Plan your event <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
+</div></header>
 
+<main>
+<section class="hero"><div class="wrap hero-inner">
+  <a class="pill-link" href="#riga">Made in Riga, for events across the Baltics →</a>
+  <h1>The AI production team <span class="it">behind your event</span></h1>
+  <p class="lead">Eight AI agents sell your tickets, chase contracts, write your promo, find sponsors, plan the night, keep guests safe and watch every euro. Then they tell you exactly what needs you today.</p>
+  <div class="cta">
+    <a class="btn btn-primary btn-lg" href="app.html#/buy">Plan your event <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="btn btn-secondary btn-lg" href="tickets.html?e=northern-lights">See a live ticket shop</a>
+  </div>
+  <div class="trust" aria-label="What's included">
+    <span>Card · Apple Pay · Google Pay</span><span>Bank link: Swedbank · SEB · Citadele · Luminor</span><span>English · Latviešu · Русский</span><span>Gmail + Google Sheets</span>
+  </div>
+</div></section>
 
-<div id="view"></div>
+<section class="s" style="padding-top:40px"><div class="wrap"><div class="shell reveal">
+  <div class="feature">
+    <div><span class="eyebrow">Problem</span><h2 style="margin-top:14px">Stop running your event from <span class="it">twenty tabs</span></h2>
+      <p class="lead" style="margin-top:16px">Ticket platforms, spreadsheets, unsigned contracts, half-written posts, a sponsor who never replied. AARON keeps all of it in one place and keeps it moving, even while you sleep.</p>
+      <div class="row" style="margin-top:26px"><a class="btn btn-primary" href="app.html#/buy">Start with a plan</a><a class="btn btn-ghost" href="dashboard.html">Watch the agents work</a></div></div>
+    <div class="mock mock-shop" aria-hidden="true">
+      <div class="win"><div class="row" style="margin-bottom:12px"><b style="font-size:17px">Northern Lights Night</b><span class="spacer"></span><span class="badge ok"><i></i>On sale</span></div>
+        <div class="tier"><b>Regular</b><span class="muted">€32</span><span class="qty"><span>−</span>2<span>+</span></span></div>
+        <div class="tier"><b>VIP · balcony</b><span class="muted">€65</span><span class="qty"><span>−</span>0<span>+</span></span></div>
+        <div class="pay-row"><span class="dk">Apple Pay</span><span class="dk">Google Pay</span><span>Card</span></div></div>
+      <div class="win" style="margin-left:18%"><span class="ai-tag">✦ Box Office Analyst</span><p style="margin:6px 0 0;font-size:14px">147 places left. At this pace you sell out on <b>7 December</b>, 12 days early. VIP is slow, so I've drafted a balcony push.</p></div>
+    </div>
+  </div>
+</div></div></section>
+
+<section class="s" style="padding-top:0"><div class="wrap">
+  <div class="feature flip reveal">
+    <div><span class="eyebrow">Contracts &amp; riders</span><h2 style="margin-top:14px">Nobody forgets to sign. <span class="it">Ever.</span></h2>
+      <p class="lead" style="margin-top:16px">Add the artist's contact and the agency sends the contract and a polite reminder every five days. After two tries with no reply, it stops and tells you, at the top of your dashboard and by email. Prefer to send things yourself? Switch automatic sending off and the AI just drafts.</p></div>
+    <div class="mock mock-tl"><div class="win"><div class="timeline">
+      <div class="ti ok"><b>Contract sent to Mira Vale</b><p>10 Nov · by email</p></div>
+      <div class="ti"><b>Reminder 1 sent automatically</b><p>15 Nov · "Hi Mira, a quick reminder…"</p></div>
+      <div class="ti"><b>Reminder 2 sent automatically</b><p>20 Nov · rider requested too</p></div>
+      <div class="ti bad"><b style="color:var(--bad)">Urgent: escalated to you</b><p>25 Nov · "Call her personally. 24 days to go."</p></div>
+    </div></div></div>
+  </div>
+</div></section>
+
+<section class="s" style="padding-top:0"><div class="wrap">
+  <div class="feature reveal">
+    <div><span class="eyebrow">Promo studio</span><h2 style="margin-top:14px">Posts, stories, video scripts and SMS, <span class="it">in your tone</span></h2>
+      <p class="lead" style="margin-top:16px">Connect your event's Instagram, Facebook and TikTok so the AI knows your voice. It writes in English, Latvian or Russian, makes a poster with your ticket link and QR code, and plans your content calendar. You copy and post. We never post on your behalf.</p></div>
+    <div class="mock"><div class="win post"><span class="ai-tag">✦ Instagram post · EN</span><div class="ph" style="margin-top:10px">Northern Lights Night</div>
+      One night. Four artists. A 1930s concert hall lit like the northern sky. Saturday 19 December, Hall Saule, Riga.<br><span class="muted">Tickets → link in bio</span></div></div>
+  </div>
+</div></section>
+
+<section class="s" id="services" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <div class="s-head center reveal"><span class="eyebrow">Eight agents</span><h2 style="margin-top:14px">One production team, <span class="it">eight specialists</span></h2><p class="lead">Every plan includes all eight. Each one owns a part of your event and has its own page in your dashboard.</p></div>
+  <div class="services" style="margin-top:44px">
+    <div class="service reveal"><div class="num">i</div><h4>Ticket sales &amp; box office</h4><p>Your own ticket shop, live sales and a sell-out forecast.</p><ul><li>Cards, Apple Pay, Google Pay, PayPal, bank link</li><li>Promo codes and tier limits</li><li>Door check-in with order codes</li></ul></div>
+    <div class="service reveal"><div class="num">ii</div><h4>Contracts &amp; riders</h4><p>Contracts sent, chased and tracked for every act.</p><ul><li>Reminders every 5 days</li><li>Urgent alert after 2 tries</li><li>Automatic or draft-only</li></ul></div>
+    <div class="service reveal"><div class="num">iii</div><h4>Promo studio</h4><p>Content for every channel, written for your audience.</p><ul><li>Posts, stories, reels, SMS, newsletter</li><li>Posters with your QR code</li><li>EN · LV · RU</li></ul></div>
+    <div class="service reveal"><div class="num">iv</div><h4>Sponsors</h4><p>A pipeline from first pitch to signed deal.</p><ul><li>AI scores each brand's fit</li><li>Pitches and follow-ups</li><li>Deliverables you promised</li></ul></div>
+    <div class="service reveal"><div class="num">v</div><h4>Venue &amp; run-of-show</h4><p>The night, minute by minute, within the venue's rules.</p><ul><li>Running order that fits the curfew</li><li>Suppliers and confirmations</li><li>Deadline checklist</li></ul></div>
+    <div class="service reveal"><div class="num">vi</div><h4>Crowd safety</h4><p>Enough guards, short queues, never over capacity.</p><ul><li>Guard and entry-lane planning</li><li>Live capacity counter</li><li>Incident log on the night</li></ul></div>
+    <div class="service reveal"><div class="num">vii</div><h4>Budget &amp; finance</h4><p>Every cost and every euro of income, in one place.</p><ul><li>Profit, loss and break-even date</li><li>VAT shown at 21%</li><li>Synced to your Google Sheet</li></ul></div>
+    <div class="service reveal"><div class="num">viii</div><h4>Producer &amp; reports</h4><p>Checks the others and tells you what matters.</p><ul><li>Approvals in one inbox</li><li>Daily report by email</li><li>Full final report on event day</li></ul></div>
+  </div>
+</div></section>
+
+<section class="s" id="modes"><div class="wrap">
+  <div class="s-head reveal"><span class="eyebrow">Automation</span><h2 style="margin-top:14px">You choose how much <span class="it">the AI decides</span></h2><p class="lead">All three modes are included in every plan, and you can switch whenever you like from your dashboard.</p></div>
+  <div class="modes" style="margin-top:36px">
+    <div class="mode reveal"><div class="mi">M</div><h4>Manual</h4><p>The agents prepare every message, post and plan. Nothing goes out or changes until you press approve.</p></div>
+    <div class="mode sel reveal"><div class="mi">S</div><h4>Semi-automated <span class="badge primary" style="margin-left:6px">Most popular</span></h4><p>Routine work runs on its own: reminders, follow-ups, order confirmations. First contact with sponsors, escalations and anything about money wait for you.</p></div>
+    <div class="mode reveal"><div class="mi">F</div><h4>Fully automated</h4><p>The agents send, chase, collect and decide. Every evening you get an email report of everything they did, so nothing happens behind your back.</p></div>
+  </div>
+</div></section>
+
+<section class="s" id="how" style="padding-top:0"><div class="wrap">
+  <div class="s-head reveal"><span class="eyebrow">How it works</span><h2 style="margin-top:14px">From plan to <span class="it">opening night</span></h2></div>
+  <div class="steps4" style="margin-top:36px">
+    <div class="card reveal"><h4>Choose a plan</h4><p class="muted small">Pick the size of your event and pay securely. VAT is added at checkout.</p></div>
+    <div class="card reveal"><h4>Tell us about the night</h4><p class="muted small">Venue, audience, ticket prices, line-up and contacts. It takes about ten minutes.</p></div>
+    <div class="card reveal"><h4>The agents start the same day</h4><p class="muted small">Your ticket shop goes live, contracts go out, promo gets drafted and the budget fills in.</p></div>
+    <div class="card reveal"><h4>Reports until the night</h4><p class="muted small">A daily brief while you prepare, and a full final report with every euro on the day.</p></div>
+  </div>
+</div></section>
+
+<section class="s" id="pricing" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <div class="s-head center reveal"><span class="eyebrow">Pricing</span><h2 style="margin-top:14px">One price <span class="it">per event</span></h2><p class="lead">All eight agents and all three automation modes in every plan. Prices exclude 21% VAT.</p></div>
+  <div class="plans" style="margin-top:44px" id="plans"></div>
+</div></section>
+
+<section class="s" id="riga"><div class="wrap">
+  <div class="s-head reveal"><span class="eyebrow">Based in Riga</span><h2 style="margin-top:14px">Built for events <span class="it">in the Baltics</span></h2><p class="lead">We started in Riga because that's where we produce events. So the details that matter here come built in.</p></div>
+  <div class="riga" style="margin-top:36px">
+    <div class="card soft reveal"><h4>Local payments</h4><p class="muted small">Guests pay the way they're used to: cards, Apple Pay and Google Pay, or bank link from Swedbank, SEB, Citadele and Luminor.</p></div>
+    <div class="card soft reveal"><h4>Three languages</h4><p class="muted small">Promo, reminders and ticket emails in English, Latvian or Russian, so you reach the whole city.</p></div>
+    <div class="card soft reveal"><h4>Euro and VAT ready</h4><p class="muted small">Prices in euro, VAT at the Latvian standard rate of 21% in your budget, and a clean report for your accountant.</p></div>
+  </div>
+</div></section>
+
+<section class="s" style="padding-top:0"><div class="wrap"><div class="quote reveal">
+  <p>"You stay the producer. <span class="it">AARON does the busywork</span>, and tells you the moment something needs a human."</p>
+  <div class="muted small" style="margin-top:16px">Our promise to every customer</div>
+</div></div></section>
+
+<section class="s" id="faq" style="padding-top:0"><div class="wrap narrow">
+  <div class="s-head reveal"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Good to know</h2></div>
+  <div style="margin-top:24px">
+    <details class="faq"><summary>Does the AI post on my social media?</summary><p>No. You connect your accounts so the agents know your style and links, but they only prepare content: posts, stories, scripts and posters. You copy and post them yourself, so your accounts stay fully in your hands.</p></details>
+    <details class="faq"><summary>Who sends the contract reminders?</summary><p>In semi or fully automated mode, the agency emails a reminder every five days. After two reminders with no signature, it stops and alerts you. You can switch automatic sending off at any time; then the AI writes the message and you send it.</p></details>
+    <details class="faq"><summary>Can I change the automation mode later?</summary><p>Yes, any time, from the switch at the top of your dashboard. The change applies straight away.</p></details>
+    <details class="faq"><summary>What do I get on the day of the event?</summary><p>A final report by email: tickets sold per tier and channel, all income and costs, profit or loss, and the key numbers for the night, also logged in your Google Sheet.</p></details>
+    <details class="faq"><summary>Is this a real service?</summary><p>This is a working prototype. The agents, dashboards, reminders and reports work, and emails really send when Google is connected. Payments are front-end only for now: nothing is charged.</p></details>
+  </div>
+</div></section>
+
+<section class="s" style="padding-top:0"><div class="wrap"><div class="cta-band reveal">
+  <h2>Ready for a calmer <span class="it">show week?</span></h2>
+  <p class="lead" style="max-width:560px;margin:16px auto 0">Set up your event in about ten minutes. The agents start working the same day.</p>
+  <div class="row" style="justify-content:center;margin-top:28px"><a class="btn btn-primary btn-lg" href="app.html#/buy">Plan your event</a><a class="btn btn-secondary btn-lg" href="app.html#/login">Log in</a></div>
+</div></div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div><a class="brand" href="./" style="padding:0"><span class="mark">A</span><span>AARON</span></a><p class="muted small" style="margin:12px 0 0;max-width:300px">AI event production agency. Riga, Latvia.</p><p class="faint tiny" style="margin:14px 0 0">Prototype. Northern Lights Night and every company in the examples are fictional.</p></div>
+    <div><h5>Product</h5><a href="#services">Services</a><a href="#modes">Automation modes</a><a href="#pricing">Pricing</a><a href="tickets.html?e=northern-lights">Example ticket shop</a></div>
+    <div><h5>Account</h5><a href="app.html#/buy">Buy a plan</a><a href="app.html#/login">Customer login</a><a href="app.html#/login">Admin</a><a href="dashboard.html">Live agency run</a></div>
+    <div><h5>Open source</h5><a href="https://github.com/aaronsebast/aaron-event-agency" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/aaronsebast/aaron-event-agency/blob/main/SETUP.md" target="_blank" rel="noopener">Setup guide</a></div>
+  </div>
+  <div class="row" style="margin-top:36px;border-top:1px solid var(--line);padding-top:20px"><span class="tiny faint">© <span id="yr"></span> AARON · Riga, Latvia</span></div>
+</div></footer>
 
 <script>
-// Exact maths for the agency. Pure functions: same code runs in node tests and in the page.
-const CORE = (() => {
-  const toMin = t => { let [h, m] = t.split(":").map(Number); if (h < 12) h += 24; return h * 60 + m; };
-  const fmtMin = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
-  const dayMs = 864e5;
-  const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") + n * dayMs).toISOString().slice(0, 10);
-  const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / dayMs);
-  const eur = n => "€" + Math.round(n).toLocaleString("en-US");
-
-  function parseCSV(text) {
-    const lines = text.trim().split(/\r?\n/); const head = lines.shift().split(",").map(s => s.trim());
-    return lines.filter(l => l.trim()).map(l => { const c = l.split(","); const o = {}; head.forEach((h, i) => o[h] = (c[i] ?? "").trim()); return o; });
-  }
-
-  function tickets(D) {
-    const E = D.event, rows = parseCSV(D.tickets_csv).map(r => ({ ...r, qty: +r.qty }));
-    const byTier = {}, byChannel = {}, byDay = {};
-    let sold = 0, revenue = 0;
-    for (const r of rows) {
-      const p = E.tiers[r.tier]?.price ?? 0;
-      byTier[r.tier] = byTier[r.tier] || { sold: 0, revenue: 0 }; byTier[r.tier].sold += r.qty; byTier[r.tier].revenue += r.qty * p;
-      byChannel[r.channel] = (byChannel[r.channel] || 0) + r.qty;
-      byDay[r.date] = (byDay[r.date] || 0) + r.qty; sold += r.qty; revenue += r.qty * p;
-    }
-    const days = Object.keys(byDay).sort(); const first = days[0], last = days[days.length - 1];
-    const series = []; let cum = 0;
-    for (let i = 0; i <= daysBetween(first, last); i++) { const dt = addDays(first, i); cum += byDay[dt] || 0; series.push({ date: dt, qty: byDay[dt] || 0, cum }); }
-    const last14 = series.slice(-14).reduce((a, s) => a + s.qty, 0), pace = last14 / 14;
-    const prev14 = series.slice(-28, -14).reduce((a, s) => a + s.qty, 0);
-    const cap = E.capacity, left = Math.max(0, cap - sold);
-    const daysToSell = pace > 0 ? Math.ceil(left / pace) : Infinity;
-    const selloutDate = isFinite(daysToSell) ? addDays(last, daysToSell) : null;
-    const daysLeft = daysBetween(last, E.date);
-    const projected = Math.min(cap, Math.round(sold + pace * daysLeft));
-    // biggest 4-day window vs average
-    let best = { start: first, qty: 0 };
-    for (let i = 0; i + 4 <= series.length; i++) { const q = series.slice(i, i + 4).reduce((a, s) => a + s.qty, 0); if (q > best.qty) best = { start: series[i].date, qty: q }; }
-    const avg4 = sold / series.length * 4;
-    const vip = byTier["VIP"]?.sold || 0, vipLimit = E.tiers.VIP.limit;
-    const vipPace14 = rows.filter(r => r.tier === "VIP" && daysBetween(r.date, last) < 14).reduce((a, r) => a + r.qty, 0) / 14;
-    const vipProjected = Math.min(vipLimit, Math.round(vip + vipPace14 * daysLeft));
-    const channels = Object.entries(byChannel).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ channel: k, qty: v, share: v / sold }));
-    return { sold, revenue, left, cap, pct: sold / cap, byTier, channels, series, first, last, pace, last14, prev14, daysLeft, daysToSell, selloutDate,
-      projected, sellsOut: selloutDate && selloutDate <= E.date, spike: { start: best.start, end: addDays(best.start, 3), qty: best.qty, x: best.qty / avg4 },
-      vip: { sold: vip, limit: vipLimit, pace14: vipPace14, projected: vipProjected, unsold: vipLimit - vipProjected } };
-  }
-
-  function bookings(D, today) {
-    const V = D.venue, list = D.bookings, issues = [];
-    const end = toMin(V.music_end);
-    list.forEach(b => {
-      if (!b.contract_signed) issues.push({ act: b.act, sev: "high", what: `Contract not signed (sent ${b.contract_sent}, ${daysBetween(b.contract_sent, today)} days ago)` });
-      if (!b.rider_received) issues.push({ act: b.act, sev: "medium", what: "Technical rider missing" });
-      if (/not booked/i.test(b.travel)) issues.push({ act: b.act, sev: "medium", what: b.travel });
-    });
-    const sets = list.map(b => ({ act: b.act, s: toMin(b.set[0]), e: toMin(b.set[1]) })).sort((a, b) => a.s - b.s);
-    for (let i = 1; i < sets.length; i++) if (sets[i].s < sets[i - 1].e) issues.push({ act: `${sets[i - 1].act} / ${sets[i].act}`, sev: "high", what: `Sets overlap by ${sets[i - 1].e - sets[i].s} min (${fmtMin(sets[i].s)}–${fmtMin(sets[i - 1].e)})` });
-    sets.forEach(s => { if (s.e > end) issues.push({ act: s.act, sev: "high", what: `Set ends ${fmtMin(s.e)}, ${s.e - end} min after the ${V.music_end} music cut-off` }); });
-    const fees = list.reduce((a, b) => a + b.fee_eur, 0), deposits = list.reduce((a, b) => a + b.deposit_paid_eur, 0);
-    return { issues, sets: sets.map(s => ({ act: s.act, start: fmtMin(s.s), end: fmtMin(s.e) })), fees, deposits, outstanding: fees - deposits,
-      signed: list.filter(b => b.contract_signed).length, total: list.length };
-  }
-
-  function checkCopy(drafts, E) {
-    return drafts.map(t => {
-      const low = (t.text || "").toLowerCase();
-      const banned = E.must_not_say.filter(p => low.includes(p));
-      return { channel: t.channel, chars: (t.text || "").length, hasLink: low.includes(E.link.toLowerCase()), banned, ok: !banned.length && low.includes(E.link.toLowerCase()) };
-    });
-  }
-
-  function sponsors(D) {
-    const rows = parseCSV(D.sponsors_csv), seen = new Set(), clean = [], dropped = [];
-    for (const r of rows) {
-      const email = (r.email || "").trim().toLowerCase(), name = (r.contact || "").trim().replace(/\s+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) { dropped.push({ company: r.company, why: "invalid email" }); continue; }
-      if (seen.has(email)) { dropped.push({ company: r.company, why: "duplicate" }); continue; }
-      seen.add(email); clean.push({ ...r, email, contact: name, confirmed: /confirmed/i.test(r.note) });
-    }
-    return { clean, dropped, prospects: clean.filter(c => !c.confirmed) };
-  }
-
-  function validateRunOfShow(items, V) {
-    const errs = []; const sorted = [...items].map(i => ({ ...i, s: toMin(i.start), e: toMin(i.end) }));
-    for (let i = 1; i < sorted.length; i++) {
-      if (sorted[i].s < sorted[i - 1].s) errs.push(`"${sorted[i].item}" is out of order`);
-      if (sorted[i].music && sorted[i - 1].music && sorted[i].s < sorted[i - 1].e) errs.push(`"${sorted[i - 1].item}" overlaps "${sorted[i].item}"`);
-    }
-    const end = toMin(V.music_end), lastMusic = sorted.filter(x => x.music).reduce((a, x) => Math.max(a, x.e), 0);
-    if (lastMusic > end) errs.push(`Music runs to ${fmtMin(lastMusic)}, after the ${V.music_end} cut-off`);
-    const doors = sorted.find(x => /doors/i.test(x.item));
-    if (doors && doors.start !== V.doors) errs.push(`Doors at ${doors.start}, brief says ${V.doors}`);
-    return { ok: !errs.length, errs, lastMusic: fmtMin(lastMusic) };
-  }
-
-  function safety(D, T) {
-    const V = D.venue, att = Math.max(T.projected, T.sold);
-    const need = Math.ceil(V.capacity / V.guard_ratio) + V.extra_guards_entrances, gap = Math.max(0, need - V.guards_booked);
-    const entry = lanes => {
-      const rate = lanes * V.guests_per_lane_per_min, arrivals = Math.round(att * V.peak_arrival_share), per = arrivals / 60;
-      const backlog = Math.max(0, Math.round((per - rate) * 60)), wait = Math.round(backlog / rate);
-      return { lanes, rate, arrivals, backlog, wait, clearBy: fmtMin(toMin("23:00") + wait) };
-    };
-    const now = entry(V.entrances); let fix = now;
-    for (let l = V.entrances; l <= V.entrances + 3; l++) { fix = entry(l); if (fix.wait <= 30) break; }
-    return { attendance: att, need, booked: V.guards_booked, gap, extraCost: gap * V.guard_hours * V.guard_rate_eur, entry: now, fix,
-      extraLanes: fix.lanes - now.lanes, laneCost: (fix.lanes - now.lanes) * (V.lane_staff_cost_eur || 0), overCapacity: T.projected > V.capacity };
-  }
-
-  function budget(D, T, B, S) {
-    const V = D.venue, E = D.event;
-    const secPlan = V.guards_booked * V.guard_hours * V.guard_rate_eur, secFix = S.need * V.guard_hours * V.guard_rate_eur;
-    const base = D.budget.costs.map(([k, v]) => [k, v]);
-    const costsNow = [...base, ["Artist fees", B.fees], ["Security (" + V.guards_booked + " guards)", secPlan]];
-    const costsFix = [...base, ["Artist fees", B.fees], ["Security (" + S.need + " guards)", secFix], ...(S.laneCost ? [["Extra entry lane staff", S.laneCost]] : [])];
-    const sum = a => a.reduce((x, [, v]) => x + v, 0);
-    const sponsor = D.budget.sponsors_confirmed.reduce((a, [, v]) => a + v, 0);
-    const reg = E.tiers.Regular.price, vipP = E.tiers.VIP.price;
-    // forecast: remaining places sold at the recent tier mix
-    const vipLeft = T.vip.limit - T.vip.sold, left = T.left;
-    const fullRevenue = T.revenue + vipLeft * vipP + (left - vipLeft) * reg;
-    const projRevenue = T.revenue + (T.vip.projected - T.vip.sold) * vipP + Math.max(0, T.projected - T.sold - (T.vip.projected - T.vip.sold)) * reg;
-    const totalNow = sum(costsNow), totalFix = sum(costsFix);
-    const gapToBreakEven = Math.max(0, totalFix - sponsor - T.revenue);
-    const ticketsToBreakEven = Math.ceil(gapToBreakEven / reg);
-    const beDays = T.pace > 0 ? Math.ceil(ticketsToBreakEven / T.pace) : Infinity;
-    const beDate = isFinite(beDays) ? addDays(T.last, beDays) : null;
-    const weekBefore = addDays(E.date, -7);
-    return { costsNow, costsFix, totalNow, totalFix, sponsor, ticketRevenue: T.revenue, fullRevenue, projRevenue,
-      profitFull: fullRevenue + sponsor - totalFix, profitProj: projRevenue + sponsor - totalFix, gapToBreakEven, ticketsToBreakEven, beDate,
-      beOnTarget: beDate && beDate <= weekBefore, weekBefore, extraFromFixes: totalFix - totalNow };
-  }
-
-  function computeAll(D, today) {
-    const T = tickets(D), B = bookings(D, today), Sp = sponsors(D), S = safety(D, T), Bu = budget(D, T, B, S);
-    return { T, B, Sp, S, Bu };
-  }
-  return { computeAll, tickets, bookings, sponsors, safety, budget, checkCopy, validateRunOfShow, toMin, fmtMin, eur, addDays, daysBetween, parseCSV };
-})();
-if (typeof module !== "undefined") module.exports = CORE;
-
-const AGENCY = {"agency":"AARON AI Event Production Agency","licence":"MIT","example_event":"Northern Lights Night (fictional), Hall Saule, Riga, 19 December 2026","schedule":"Every day at 08:00 Riga time (GitHub Actions, 06:00 UTC)","ledger":["Timestamp","Agent Name","Task Performed","Output Status"],"team":[{"id":"ticket","name":"Box Office Analyst","kit":"ad-manager-employee","folder":"employees/box-office-analyst","reports_to":"Event Producer","charter":"Reads ticket sales, works out revenue, pace and the sell-out date, spots spikes and slow tiers, and recommends what to push.","hands_off_to":["Promo Writer","Crowd Safety Planner","Budget Controller"]},{"id":"booking","name":"Artist Liaison","kit":"sales-employee","folder":"employees/artist-liaison","reports_to":"Event Producer","charter":"Chases contracts, riders and travel for every act, checks set times for overlaps and the music cut-off, tracks money still owed.","hands_off_to":["Venue & Logistics Planner"]},{"id":"promo","name":"Promo Writer","kit":"social-media-employee","folder":"employees/promo-writer","reports_to":"Event Producer","charter":"Writes posts, stories, the newsletter and SMS in the event's tone, always with the ticket link and never with a banned phrase.","hands_off_to":[]},{"id":"sponsor","name":"Sponsorship Lead","kit":"sales-employee","folder":"employees/sponsorship-lead","reports_to":"Event Producer","charter":"Cleans the sponsor lead list, scores each brand for fit with the audience and drafts a pitch to the best one.","hands_off_to":["Budget Controller"]},{"id":"venue","name":"Venue & Logistics Planner","kit":"gtm-engineer","folder":"employees/venue-planner","reports_to":"Event Producer","charter":"Builds the run-of-show from load-in to load-out and fixes set-time problems so the night fits the venue's rules.","hands_off_to":["Crowd Safety Planner"]},{"id":"safety","name":"Crowd Safety Planner","kit":"customer-satisfaction-employee","folder":"employees/crowd-safety-planner","reports_to":"Event Producer","charter":"Plans guards, entry lanes and capacity for the expected crowd so nobody queues more than 30 minutes and the hall never goes over capacity.","hands_off_to":["Budget Controller"]},{"id":"budget","name":"Budget Controller","kit":"ad-manager-employee","folder":"employees/budget-controller","reports_to":"Event Producer","charter":"Keeps the profit and loss up to date, including the other agents' extra costs, and forecasts the break-even date.","hands_off_to":[]},{"id":"pm","name":"Event Producer","kit":"chief-of-staff","folder":"employees/event-producer","reports_to":"Aaron (human producer)","charter":"Project manager. Audits every agent's output, approves or flags it, links the findings, writes every task to the Google Sheet ledger and emails the morning brief.","hands_off_to":["Aaron (human producer)"]}]};
-const SEED = {"event":{"name":"Northern Lights Night","fictional":true,"date":"2026-12-19","doors":"21:00","curfew":"03:00","venue":"Hall Saule, Riga","capacity":600,"link":"northernlights.example.com/tickets","producer":"Aaron","tiers":{"Early bird":{"price":22,"limit":150},"Regular":{"price":32,"limit":null},"VIP":{"price":65,"limit":60}},"promo_budget":600,"must_not_say":["free drinks","guaranteed","last tickets"]},"brief":"# Event brief: Northern Lights Night (fictional example)\n\n> A made-up event so the agency has something to work on. Replace it with your own event.\n\n**What it is:** a one-night electronic and live music event in Riga, Latvia, on Saturday 19 December 2026. Doors 21:00, music must stop at 02:45, venue closes at 03:00.\n\n**Venue:** Hall Saule, a restored 1930s concert hall with a balcony. Capacity 600 people including the balcony.\n\n**Line-up:** DJ Kalns (headliner, from Berlin), Mira Vale (live set), Ostra Duo, and Lina K (opening).\n\n**Audience:** students and young professionals aged 20 to 35 in Riga, plus visitors in town for the holidays.\n\n**Tickets:** Early bird 22 EUR (150 tickets, sold out), Regular 32 EUR, VIP 65 EUR (60 tickets, balcony access and fast entry). Sold online only.\n\n**Goal:** sell out the 600 places, break even at least a week before the event, and run a safe night with no entry queue longer than 30 minutes.\n\n**Promo budget:** 600 EUR of paid promotion in total.\n\n**Tone:** elegant and exciting, a little mysterious. Never cheap or pushy.\n\n**Facts the team can use:** the venue is fully seated on the balcony and standing downstairs; there is a cloakroom; no re-entry after 01:00; ID is checked at the door (18+).\n\n**Things we must never say:** \"free drinks\", \"guaranteed\", \"last tickets\" (until fewer than 30 remain), or any attendance or sales number that has not been measured.","tickets_csv":"date,channel,tier,qty\n2026-10-20,Website,Early bird,5\n2026-10-20,Instagram link,Early bird,3\n2026-10-20,Student union,Early bird,2\n2026-10-21,Website,Early bird,4\n2026-10-21,Instagram link,Early bird,2\n2026-10-21,Student union,Early bird,3\n2026-10-22,Website,Early bird,3\n2026-10-22,Instagram link,Early bird,2\n2026-10-22,Student union,Early bird,2\n2026-10-23,Website,Early bird,3\n2026-10-23,Instagram link,Early bird,2\n2026-10-23,Student union,Early bird,2\n2026-10-24,Website,Early bird,3\n2026-10-24,Instagram link,Early bird,2\n2026-10-24,Student union,Early bird,2\n2026-10-25,Website,Early bird,5\n2026-10-25,Instagram link,Early bird,2\n2026-10-25,Student union,Early bird,1\n2026-10-26,Website,Early bird,3\n2026-10-26,Instagram link,Early bird,3\n2026-10-26,Student union,Early bird,2\n2026-10-27,Website,Early bird,5\n2026-10-27,Instagram link,Early bird,3\n2026-10-27,Student union,Early bird,2\n2026-10-28,Website,Early bird,3\n2026-10-28,Instagram link,Early bird,3\n2026-10-28,Student union,Early bird,3\n2026-10-29,Website,Early bird,4\n2026-10-29,Instagram link,Early bird,3\n2026-10-29,Student union,Early bird,2\n2026-10-30,Website,Early bird,6\n2026-10-30,Instagram link,Early bird,3\n2026-10-30,Student union,Early bird,3\n2026-10-31,Website,Early bird,6\n2026-10-31,Instagram link,Early bird,2\n2026-10-31,Student union,Early bird,2\n2026-11-01,Website,Early bird,6\n2026-11-01,Instagram link,Early bird,3\n2026-11-01,Student union,Early bird,2\n2026-11-02,Website,Early bird,3\n2026-11-02,Instagram link,Early bird,3\n2026-11-02,Student union,Early bird,1\n2026-11-03,Website,Early bird,6\n2026-11-03,Instagram link,Early bird,2\n2026-11-03,Student union,Early bird,2\n2026-11-04,Website,Early bird,5\n2026-11-04,Instagram link,Early bird,2\n2026-11-04,Student union,Early bird,2\n2026-11-05,Website,Early bird,5\n2026-11-05,Instagram link,Early bird,2\n2026-11-05,Instagram link,Regular,1\n2026-11-05,Student union,Regular,3\n2026-11-06,Website,Regular,6\n2026-11-06,Instagram link,Regular,2\n2026-11-06,Student union,Regular,1\n2026-11-07,Website,VIP,1\n2026-11-07,Website,Regular,3\n2026-11-07,Instagram link,Regular,3\n2026-11-07,Student union,Regular,2\n2026-11-08,Website,VIP,1\n2026-11-08,Website,Regular,2\n2026-11-08,Instagram link,Regular,3\n2026-11-08,Student union,Regular,3\n2026-11-09,Website,VIP,1\n2026-11-09,Website,Regular,4\n2026-11-09,Instagram link,Regular,3\n2026-11-09,Student union,Regular,1\n2026-11-10,Website,Regular,4\n2026-11-10,Instagram link,Regular,4\n2026-11-10,Student union,Regular,2\n2026-11-11,Website,VIP,1\n2026-11-11,Website,Regular,2\n2026-11-11,Instagram link,Regular,3\n2026-11-11,Student union,Regular,1\n2026-11-12,Website,VIP,1\n2026-11-12,Website,Regular,4\n2026-11-12,Instagram link,Regular,2\n2026-11-12,Student union,Regular,2\n2026-11-13,Website,VIP,1\n2026-11-13,Website,Regular,3\n2026-11-13,Instagram link,Regular,2\n2026-11-13,Student union,Regular,3\n2026-11-14,Website,Regular,7\n2026-11-14,Instagram link,Regular,2\n2026-11-14,Student union,Regular,3\n2026-11-15,Website,VIP,1\n2026-11-15,Website,Regular,12\n2026-11-15,Instagram link,Regular,6\n2026-11-15,Student union,Regular,7\n2026-11-16,Website,Regular,16\n2026-11-16,Instagram link,Regular,7\n2026-11-16,Student union,Regular,6\n2026-11-17,Website,VIP,1\n2026-11-17,Website,Regular,16\n2026-11-17,Instagram link,Regular,7\n2026-11-17,Student union,Regular,4\n2026-11-18,Website,Regular,15\n2026-11-18,Instagram link,Regular,5\n2026-11-18,Student union,Regular,4\n2026-11-19,Website,Regular,6\n2026-11-19,Instagram link,Regular,2\n2026-11-19,Student union,Regular,2\n2026-11-20,Website,VIP,1\n2026-11-20,Website,Regular,5\n2026-11-20,Instagram link,Regular,4\n2026-11-20,Student union,Regular,3\n2026-11-21,Website,Regular,8\n2026-11-21,Instagram link,Regular,4\n2026-11-21,Student union,Regular,2\n2026-11-22,Website,VIP,1\n2026-11-22,Website,Regular,5\n2026-11-22,Instagram link,Regular,3\n2026-11-22,Student union,Regular,2\n2026-11-23,Website,VIP,1\n2026-11-23,Website,Regular,6\n2026-11-23,Instagram link,Regular,3\n2026-11-23,Student union,Regular,4\n2026-11-24,Website,Regular,6\n2026-11-24,Instagram link,Regular,3\n2026-11-24,Student union,Regular,3\n2026-11-25,Website,VIP,1\n2026-11-25,Website,Regular,4\n2026-11-25,Instagram link,Regular,3\n2026-11-25,Student union,Regular,3\n2026-11-26,Website,Regular,8\n2026-11-26,Instagram link,Regular,2\n2026-11-26,Student union,Regular,3\n2026-11-27,Website,VIP,1\n2026-11-27,Website,Regular,5\n2026-11-27,Instagram link,Regular,2\n2026-11-27,Student union,Regular,3\n","bookings":[{"act":"DJ Kalns","role":"Headliner","fee_eur":2500,"contract_signed":true,"rider_received":true,"travel":"Flight from Berlin not booked yet","deposit_paid_eur":1250,"set":["01:30","03:00"]},{"act":"Mira Vale","role":"Live set","fee_eur":1200,"contract_signed":false,"contract_sent":"2026-11-10","rider_received":false,"travel":"Local","deposit_paid_eur":0,"set":["00:30","01:45"]},{"act":"Ostra Duo","role":"Support","fee_eur":600,"contract_signed":true,"rider_received":true,"travel":"Local","deposit_paid_eur":300,"set":["23:00","00:30"]},{"act":"Lina K","role":"Opener","fee_eur":250,"contract_signed":true,"rider_received":false,"travel":"Local","deposit_paid_eur":0,"set":["22:00","23:00"]}],"venue":{"capacity":600,"entrances":2,"guests_per_lane_per_min":2,"peak_arrival_share":0.7,"peak_window":"22:00-23:00","guard_ratio":100,"extra_guards_entrances":2,"guards_booked":6,"guard_hours":8,"guard_rate_eur":25,"music_end":"02:45","load_in":"14:00","doors":"21:00","lane_staff_cost_eur":150},"budget":{"costs":[["Venue hire",3000],["Production and stage design",2200],["Sound and light",1800],["Bar, door and cloakroom staff",900],["Promotion",600],["Insurance",350],["Other",300]],"sponsors_confirmed":[["Vilnis Craft Soda",500]]},"sponsors_csv":"company,contact,email,category,audience,past_events,note\nVilnis Craft Soda,Elina Ozola,elina@vilnis.example.com,Drinks,students and young professionals,3 club nights in 2026,Already confirmed for 500 EUR\nBaltic Board Co,Daniel Kim,daniel@balticboard.example.com,Skate and streetwear shop,18 to 30 urban,Sponsored a skate contest,Asked for logo on screens\nNordlight Energy,  marta liepa ,MARTA@NORDLIGHT.EXAMPLE.COM,Energy drink,students,Festivals in Lithuania,Interested in sampling at the door\nNordlight Energy,Marta Liepa,marta@nordlight.example.com,Energy drink,students,Festivals in Lithuania,(sent twice)\nRitums Coffee,Arjun Menon,arjun@ritums.example.com,Coffee roaster,professionals 25 to 40,Pop-up at a design week,Could run an after-midnight coffee bar\nEastside Barbers,Laura Berzina,laura@eastside.example.com,Barber shop,men 20 to 35,None,Small budget\nTest,Test,not-an-email,,,,\nSaule Cinema Club,Matiss Kalnins,matiss@saulecinema.example.com,Independent cinema,students and film fans,Partnered with a music festival,Could cross-promote to 4000 members\n"};
-const SEED_ID = "northern-lights";
-const USERS = {
-  client: { pass: "client123", role: "client", name: "Aaron Sebastian", title: "Event producer" },
-  admin:  { pass: "admin123",  role: "admin",  name: "Agency Admin",    title: "Administrator" },
-};
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const eur = CORE.eur;
-const plain = s => String(s ?? "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*\*/g, "");
-const nice = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "—";
-const niceLong = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const todayISO = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
-const clone = o => JSON.parse(JSON.stringify(o));
-const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
-};
-const session = {
-  get() { try { return JSON.parse(sessionStorage.getItem("aaron-session") || "null"); } catch (e) { return null; } },
-  set(v) { try { sessionStorage.setItem("aaron-session", JSON.stringify(v)); } catch (e) {} },
-  clear() { try { sessionStorage.removeItem("aaron-session"); } catch (e) {} },
-};
-let LATEST = null;  // this morning's automatic run, from GitHub
-const repoUrl = () => { const m = location.hostname.match(/^([^.]+)\.github\.io$/); const r = location.pathname.split("/").filter(Boolean)[0]; return m && r ? `https://github.com/${m[1]}/${r}` : "https://github.com/aaronsebast/aaron-event-agency"; };
-
-/* ---------- data: events and runs ---------- */
-function seedEvent() {
-  const D = LATEST?.data || SEED;
-  return { id: SEED_ID, owner: "client", created: "2026-10-20", sample: true, data: D };
-}
-function allEvents() { return [seedEvent(), ...store.get("aaron-events", [])]; }
-function lastRun(id) {
-  const local = store.get("aaron-run-" + id, null);
-  const auto = id === SEED_ID && LATEST ? { ...LATEST, source: "github" } : null;
-  if (local && (!auto || String(local.ran_at) > String(auto.ran_at))) return local;
-  return auto;
-}
-function runHistory() {
-  const h = store.get("aaron-history", []).map(r => ({ ...r, source: r.source || "website" }));
-  if (LATEST) h.push({ event: SEED_ID, event_name: LATEST.data?.event?.name, ran_at: LATEST.ran_at, model: LATEST.model, source: "github", headline: LATEST.outputs?.pm?.headline || "", ledger: LATEST.ledger || [], brief: LATEST.brief });
-  return h.sort((a, b) => String(b.ran_at).localeCompare(String(a.ran_at)));
-}
-function computeFor(ev) {
-  const run = lastRun(ev.id);
-  const D = run?.data || ev.data;
-  const reportDate = run?.report_date || (ev.id === SEED_ID ? (LATEST?.report_date || "2026-11-28") : todayISO());
-  try { return { D, R: CORE.computeAll(D, reportDate), run }; } catch (e) { return { D, R: null, run }; }
-}
-function openIssues(R) { if (!R) return 0; return R.B.issues.length + (R.S.gap > 0) + (R.S.entry.wait > 30); }
-const stCls = s => /Sent/.test(s) ? "ok" : /review|Redo/i.test(s) ? "rv" : /Fail/.test(s) ? "bad" : "ok";
-const sourceLabel = s => s === "github" ? "Automatic · 08:00" : "Live · website";
-
-/* ---------- shared visuals ---------- */
-function ring(p, size = 74) {
-  const r = size / 2 - 6, c = 2 * Math.PI * r, off = c * (1 - Math.min(1, p || 0)), h = size / 2;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true" style="flex:none"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="rgba(243,235,221,.08)" stroke-width="4"/><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="#C9A45C" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${h} ${h})"/><text x="${h}" y="${h + 6}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="${size / 4}" fill="#F3EBDD">${Math.round((p || 0) * 100)}%</text></svg>`;
-}
-function spark(series, cap, w = 260, h = 54) {
-  if (!series?.length) return "";
-  const max = Math.max(cap, series.at(-1).cum), X = i => i / Math.max(1, series.length - 1) * w, Y = v => h - 4 - v / max * (h - 10);
-  const d = series.map((s, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(s.cum).toFixed(1)).join("");
-  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${Y(cap)}" y2="${Y(cap)}" stroke="#6F6656" stroke-dasharray="2 4"/><path d="${d}L${w} ${h}L0 ${h}Z" fill="rgba(201,164,92,.12)"/><path d="${d}" fill="none" stroke="#C9A45C" stroke-width="1.6"/></svg>`;
-}
-let auroraStop = null;
-function aurora(canvas) {
-  if (auroraStop) auroraStop();
-  const x = canvas.getContext("2d"); let w, h, raf, alive = true;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const size = () => { const r = canvas.getBoundingClientRect(); w = canvas.width = Math.max(1, r.width * devicePixelRatio); h = canvas.height = Math.max(1, r.height * devicePixelRatio); };
-  const draw = t => {
-    x.clearRect(0, 0, w, h);
-    const g = x.createRadialGradient(w * .5, h * 1.1, 0, w * .5, h * 1.1, h * 1.3); g.addColorStop(0, "rgba(201,164,92,.12)"); g.addColorStop(1, "rgba(13,11,9,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    [[.3, "rgba(120,170,140,"], [.38, "rgba(201,164,92,"], [.46, "rgba(110,140,170,"]].forEach(([y0, col], k) => {
-      for (let j = 0; j < 24; j++) { x.beginPath();
-        for (let i = 0; i <= 60; i++) { const px = i / 60 * w, ph = t * .0006 + k * 1.7 + j * .045, py = h * y0 + Math.sin(i * .18 + ph) * h * .06 + Math.sin(i * .05 - ph * 1.3) * h * .08 + j * h * .004; i ? x.lineTo(px, py) : x.moveTo(px, py); }
-        x.strokeStyle = col + (0.05 - j * 0.0018).toFixed(3) + ")"; x.lineWidth = 1.2 * devicePixelRatio; x.stroke(); }
-    });
-    for (let i = 0; i < 60; i++) { const sx = (i * 137.5 % 100) / 100 * w, sy = (i * 61.8 % 100) / 100 * h * .75; x.fillStyle = `rgba(243,235,221,${.12 + .22 * Math.abs(Math.sin(t * .001 + i))})`; x.fillRect(sx, sy, 1.2 * devicePixelRatio, 1.2 * devicePixelRatio); }
+(function () {
+  const PLANS = {
+    essentials: { name: "Essentials", price: 290, blurb: "Club nights and smaller shows, up to 300 guests.", features: ["All 8 AI agents", "Your own ticket shop", "Contract and rider reminders", "Promo studio in EN, LV and RU", "Manual, semi or fully automated"] },
+    studio: { name: "Studio", price: 590, blurb: "Concerts and bigger nights, up to 1,500 guests.", featured: true, features: ["Everything in Essentials", "Sponsor pipeline with AI pitches", "Daily report and event-day final report", "Google Sheet ledger and Gmail sending", "Priority help during show week"] },
+    signature: { name: "Signature", price: 1190, blurb: "Large venues and multi-room events, up to 6,000 guests.", features: ["Everything in Studio", "Several stages and run-of-shows", "A producer in Riga on call", "Custom agents for your workflow", "Onboarding call with our team"] },
   };
-  const loop = t => { if (!alive) return; draw(t); if (!still) raf = requestAnimationFrame(loop); };
-  size(); const onR = () => { size(); draw(performance.now()); }; addEventListener("resize", onR); raf = requestAnimationFrame(loop);
-  auroraStop = () => { alive = false; cancelAnimationFrame(raf); removeEventListener("resize", onR); };
-}
-const brandHTML = (href = "#/") => `<a class="brand" href="${href}"><div class="mono-mark">A</div><div><b>AARON</b><span>AI Event Production Agency</span></div></a>`;
-
-/* ---------- public website ---------- */
-function viewHome() {
-  const ev = seedEvent(), { R, run } = computeFor(ev);
-  const pm = run?.outputs?.pm;
-  const T = R?.T;
-  const team = AGENCY.team;
-  $("#view").innerHTML = `
-  <header class="nav"><div class="wrap">${brandHTML()}
-    <nav class="links"><a href="#agents" data-scroll>Agents</a><a href="#how" data-scroll>How it works</a><a href="#pricing" data-scroll>Pricing</a><a href="#contact" data-scroll>Contact</a></nav>
-    <div class="sp"></div><a class="btn ghost small" href="#/login/admin">Admin</a><a class="btn small" href="#/login">Client login</a></div></header>
-  <section class="hero"><canvas id="aur" aria-hidden="true"></canvas><div class="wrap">
-    <div class="orn"><span class="sc">AI event production agency</span></div>
-    <h1 style="margin-top:22px">Eight AI agents.<br><em>One unforgettable night.</em></h1>
-    <p class="sub">Every morning AARON checks your tickets, artists, promotion, sponsors, running order, crowd safety and budget, then tells you exactly what to do today.</p>
-    <div class="cta"><a class="btn primary" href="#/login">Open the client portal</a><a class="btn" href="dashboard.html">See a live event</a></div>
-  </div></section>
-  <div class="stats wrap" style="padding-left:0;padding-right:0">
-    <div><b>8</b><span>AI agents on every event</span></div>
-    <div><b>08:00</b><span>morning brief, every day</span></div>
-    <div><b>${T ? T.sold + " / " + T.cap : "—"}</b><span>tickets tracked for ${esc(ev.data.event.name)}</span></div>
-    <div><b>€0</b><span>to run: free and open source</span></div>
-  </div>
-  <section class="s" id="agents"><div class="wrap">
-    <div class="s-head"><div class="sc">The house</div><h2 style="margin-top:10px">A full production team, <em>working before you wake up</em></h2><p>Seven specialists each own one part of the event. The Event Producer, the eighth, checks their work, connects their findings and reports to you.</p></div>
-    <div class="agents">${team.map((a, i) => `<div class="agent ${a.id === "pm" ? "pm" : ""}"><div class="n">${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][i]}</div><h4>${esc(a.name)}</h4><p>${esc(a.charter)}</p></div>`).join("")}</div>
-  </div></section>
-  <section class="s" id="how"><div class="wrap">
-    <div class="s-head"><div class="sc">How it works</div><h2 style="margin-top:10px">Code keeps the numbers honest. <em>AI does the thinking.</em></h2><p>The AI never does maths. Code computes every figure and checks the AI's work, and a human makes the final call.</p></div>
-    <div class="steps">
-      <div class="card step"><b>I</b><h4>Read</h4><p>Ticket sales, bookings, budget, venue rules and sponsor leads, straight from the files you already keep.</p></div>
-      <div class="card step"><b>II</b><h4>Compute</h4><p>Exact maths in code: sell-out date, set-time clashes, guards needed, entry queue, break-even.</p></div>
-      <div class="card step"><b>III</b><h4>Write</h4><p>Each agent turns its numbers into a plan, a draft or a recommendation, and hands its findings to the next one.</p></div>
-      <div class="card step"><b>IV</b><h4>Audit &amp; report</h4><p>The Producer approves or flags each output, writes every task to your Google Sheet and emails your brief.</p></div>
-    </div>
-  </div></section>
-  <section class="s"><div class="wrap showcase">
-    <div><div class="sc">The morning brief</div><h2 style="margin-top:10px">One letter. <em>Everything that matters today.</em></h2>
-      <p class="muted" style="margin:14px 0 22px">At 08:00 the Producer emails you a short letter: the headline, how the findings connect, what to do today with owners and dates, and the risks it's watching. This one is from the latest real run.</p>
-      <a class="btn" href="dashboard.html">Open the live event</a></div>
-    <div class="letter"><div class="h" style="margin-top:0">AARON · ${esc(ev.data.event.name)}</div><div>Good morning Aaron,</div>
-      <div class="hl">${esc(plain(pm?.headline || "We'll sell out around 7 December, but the night itself isn't ready yet."))}</div>
-      <div class="h">What needs doing</div><ul>${(pm?.next_actions || []).slice(0, 4).map(a => `<li><b>${esc(a.due)}</b> · ${esc(plain(a.action))}</li>`).join("")}</ul>
-      <div style="font-style:italic;margin-top:16px">With care, your Event Producer</div></div>
-  </div></section>
-  <section class="s" id="pricing"><div class="wrap">
-    <div class="s-head"><div class="sc">Pricing</div><h2 style="margin-top:10px">Free to run. <em>Help when you want it.</em></h2><p>The agency is open source. Prices below are illustrative for this prototype.</p></div>
-    <div class="price">
-      <div class="card"><div class="sc">Open source</div><div class="amt">€0</div><ul><li>All 8 agents</li><li>Runs daily on GitHub Actions</li><li>Gemini free tier</li><li>Your own Google Sheet and Gmail</li></ul><a class="btn" href="${repoUrl()}" target="_blank" rel="noopener">View on GitHub</a></div>
-      <div class="card feat"><div class="sc">Studio</div><div class="amt">€49 <small>/ event / month</small></div><ul><li>Everything in Open source</li><li>We set it up for your event</li><li>Client portal and live runs</li><li>Priority help on show week</li></ul><a class="btn primary" href="#contact" data-scroll>Talk to us</a></div>
-      <div class="card"><div class="sc">Venue &amp; agency</div><div class="amt">Custom</div><ul><li>Many events and venues</li><li>Admin portal for your team</li><li>Your own data sources</li><li>Custom agents</li></ul><a class="btn" href="#contact" data-scroll>Contact</a></div>
-    </div>
-  </div></section>
-  <section class="s" id="contact"><div class="wrap contact">
-    <div><div class="sc">Contact</div><h2 style="margin-top:10px">Planning an event? <em>Let's talk.</em></h2><p class="muted" style="margin-top:14px">Tell us about the night you're producing and we'll show you the agency running on your own numbers.</p></div>
-    <form id="contactForm" novalidate>
-      <div class="fld"><label for="cn">Name</label><input id="cn" required></div>
-      <div class="fld"><label for="ce">Email</label><input id="ce" type="email" required></div>
-      <div class="fld full"><label for="cv">Your event</label><input id="cv" placeholder="Name, city, date, expected guests"></div>
-      <div class="fld full"><label for="cm">Message</label><textarea id="cm"></textarea></div>
-      <div class="full"><button class="btn primary" type="submit">Send</button><div class="msg" id="cmsg"></div></div>
-    </form>
-  </div></section>
-  <footer class="site"><div class="wrap"><span>AARON · AI Event Production Agency · Prototype. Northern Lights Night and every company named here are fictional.</span><span><a href="${repoUrl()}" target="_blank" rel="noopener">Open source on GitHub</a></span></div></footer>`;
-  aurora($("#aur"));
-  document.querySelectorAll("[data-scroll]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }));
-  $("#contactForm").addEventListener("submit", e => { e.preventDefault();
-    if (!$("#cn").value.trim() || !/^\S+@\S+\.\S+$/.test($("#ce").value)) { $("#cmsg").textContent = "Please add your name and a valid email."; return; }
-    $("#cmsg").textContent = "Thank you. This is a prototype, so the message wasn't sent anywhere, but in the real service we'd reply within a day."; e.target.reset(); });
-}
-
-/* ---------- login ---------- */
-function viewLogin(role = "client") {
-  $("#view").innerHTML = `<div class="login">
-    <div class="poster"><canvas id="aur" aria-hidden="true"></canvas>${brandHTML()}
-      <blockquote>"The night is in twenty-one days.<br><em>Here's what to do today.</em>"</blockquote>
-      <div class="muted" style="font-size:13px">Every morning at 08:00 · eight agents · one producer</div></div>
-    <div class="side"><div class="box">
-      <div class="sc">Welcome back</div><h2 style="font-size:40px;margin-top:8px">Sign in</h2>
-      <div class="seg" role="tablist"><button type="button" role="tab" data-r="client" aria-selected="${role === "client"}">Client</button><button type="button" role="tab" data-r="admin" aria-selected="${role === "admin"}">Admin</button></div>
-      <form id="loginForm" novalidate>
-        <div class="fld" style="margin-bottom:14px"><label for="lu">Username</label><input id="lu" autocomplete="username" value=""></div>
-        <div class="fld"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>
-        <div class="err" id="lerr"></div>
-        <button class="btn primary" style="width:100%;margin-top:6px" type="submit" id="lbtn">Sign in as ${role}</button>
-      </form>
-      <div class="demo">Prototype accounts. Client: <b>client</b> / <b>client123</b>. Admin: <b>admin</b> / <b>admin123</b>.<br>Sign-in happens in this browser only; it's for the demo, not real security.</div>
-      <p style="margin-top:22px;font-size:13px"><a href="#/">← Back to the website</a></p>
-    </div></div></div>`;
-  aurora($("#aur"));
-  let r = role;
-  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { r = b.dataset.r; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-selected", x === b)); $("#lbtn").textContent = "Sign in as " + r; $("#lerr").textContent = ""; $("#lu").focus(); }));
-  $("#loginForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const u = $("#lu").value.trim().toLowerCase(), p = $("#lp").value, acc = USERS[u];
-    if (!acc || acc.pass !== p) { $("#lerr").textContent = "That username and password don't match."; return; }
-    if (acc.role !== r) { $("#lerr").textContent = `That is the ${acc.role} account. Switch to the ${acc.role === "admin" ? "Admin" : "Client"} tab.`; return; }
-    session.set({ user: u, role: acc.role, name: acc.name, at: new Date().toISOString() });
-    const logins = store.get("aaron-logins", {}); logins[u] = new Date().toISOString(); store.set("aaron-logins", logins);
-    location.hash = acc.role === "admin" ? "#/admin" : "#/client";
-  });
-  setTimeout(() => $("#lu").focus(), 50);
-}
-
-/* ---------- app shell ---------- */
-const NAV = {
-  client: [["", "◆", "Overview"], ["events", "✦", "My events"], ["new", "+", "New event"], ["briefs", "✉", "Briefs"], ["settings", "⚙", "Connections"]],
-  admin: [["", "◆", "Overview"], ["clients", "☺", "Clients"], ["events", "✦", "Events"], ["agents", "Ⅷ", "Agents"], ["runs", "≡", "Runs & ledger"], ["integrations", "⚙", "Integrations"], ["how", "◇", "How it works"]],
-};
-function shell(role, active, title, crumb, body, barRight = "") {
-  if (auroraStop) { auroraStop(); auroraStop = null; }
-  const s = session.get();
-  $("#view").innerHTML = `<div class="app">
-    <aside class="side"><div class="top">${brandHTML("#/" + role)}<div class="role"><span class="pill gold"><i></i>${role === "admin" ? "Admin portal" : "Client portal"}</span></div></div>
-      <nav>${NAV[role].map(([k, ic, l]) => `<a href="#/${role}${k ? "/" + k : ""}" class="${k === active ? "on" : ""}"><span class="ic">${ic}</span>${l}</a>`).join("")}
-        <div class="grp">Elsewhere</div><a href="#/"><span class="ic">↗</span>Website</a>${role === "admin" ? `<a href="${repoUrl()}" target="_blank" rel="noopener"><span class="ic">↗</span>GitHub repo</a>` : ""}</nav>
-      <div class="me"><div class="av">${esc((s?.name || "?")[0])}</div><div><b>${esc(s?.name)}</b><small>${esc(USERS[s?.user]?.title || "")}</small></div><button id="logout">Sign out</button></div></aside>
-    <div class="mainc"><div class="bar"><div><div class="crumb">${esc(crumb)}</div><h1>${title}</h1></div><div class="sp"></div>${barRight}<button class="btn small mtoggle" id="logout2">Sign out</button></div>
-      <div class="content">${body}</div></div></div>`;
-  const out = () => { session.clear(); location.hash = "#/login"; };
-  $("#logout")?.addEventListener("click", out); $("#logout2")?.addEventListener("click", out);
-  window.scrollTo(0, 0);
-}
-const greet = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
-function connPill() {
-  const c = store.get("aaron-agency-connect", {});
-  return `<span class="pill ${c.key ? "ok" : ""}"><i></i>Gemini ${c.key ? "connected" : "not set"}</span><span class="pill ${c.url && c.token ? "ok" : ""}"><i></i>Sheet ${c.url && c.token ? "connected" : "not set"}</span>`;
-}
-
-function eventCard(ev, role) {
-  const { D, R, run } = computeFor(ev), E = D.event, T = R?.T;
-  const issues = openIssues(R), flagged = (run?.ledger || []).filter(r => r.status !== "Completed" && !/^Sent/.test(r.status)).length;
-  return `<div class="ev"><div class="meta">${esc(niceLong(E.date))} · ${esc(E.venue)}</div><h3>${esc(E.name)}</h3>
-    <div class="row">${ring(T?.pct)}<div class="kv" style="flex:1">
-      <div>Sold<b>${T ? T.sold + " / " + T.cap : "—"}</b></div><div>Sell-out<b class="${T?.sellsOut ? "good" : "warnc"}">${T?.selloutDate ? nice(T.selloutDate) : "—"}</b></div>
-      <div>Open issues<b class="${issues ? "badc" : "good"}">${R ? issues : "—"}</b></div><div>Last run<b style="font-size:16px">${run ? esc(String(run.ran_at).slice(5, 16).replace("-", "/")) : "Not yet"}</b></div></div></div>
-    ${T ? spark(T.series, T.cap) : ""}
-    <div class="act"><a class="btn primary small" href="#/${role}/event/${encodeURIComponent(ev.id)}">Open workspace</a>${run ? `<span class="pill ${flagged ? "rv" : "ok"}"><i></i>${flagged ? flagged + " flagged" : "All approved"}</span>` : `<span class="pill"><i></i>Not run yet</span>`}${ev.sample ? `<span class="pill gold"><i></i>Example event</span>` : ""}</div></div>`;
-}
-function feedRows(limit = 8, eventId = null) {
-  const rows = [];
-  runHistory().forEach(h => { if (eventId && h.event !== eventId) return; (h.ledger || []).forEach(r => rows.push({ ...r, event_name: h.event_name, source: h.source })); });
-  rows.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-  if (!rows.length) return `<div class="empty">No activity yet.</div>`;
-  return `<ul class="feed">${rows.slice(0, limit).map(r => `<li><span class="t">${esc(String(r.ts).slice(5, 16).replace("-", "/"))}</span><div>${esc(r.agent)}<small>${esc(r.task)}</small></div><span class="pill ${stCls(r.status)}"><i></i>${esc(r.status.replace(" (prototype preview)", ""))}</span></li>`).join("")}</ul>`;
-}
-
-/* ---------- client portal ---------- */
-function viewClient(page, arg) {
-  const mine = allEvents().filter(e => e.owner === "client");
-  if (!page) {
-    const next = mine.map(e => e.data.event).filter(E => E.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date))[0];
-    const days = next ? CORE.daysBetween(todayISO(), next.date) : null;
-    const h = runHistory().filter(r => mine.some(e => e.id === r.event));
-    const seed = computeFor(seedEvent());
-    shell("client", "", `${greet()}, <em>Aaron</em>`, "Client portal · Overview", `
-      <div class="tiles">
-        <div class="tile"><div class="sc">Your events</div><div class="v">${mine.length}</div><div class="n">${mine.filter(e => !e.sample).length} created by you</div></div>
-        <div class="tile"><div class="sc">Next event</div><div class="v">${days != null ? days + " days" : "—"}</div><div class="n">${next ? esc(next.name) : "Nothing scheduled"}</div></div>
-        <div class="tile"><div class="sc">Agency runs</div><div class="v">${h.length}</div><div class="n">${h[0] ? "Last: " + esc(String(h[0].ran_at).slice(0, 16)) : "No runs yet"}</div></div>
-        <div class="tile"><div class="sc">Next brief</div><div class="v">08:00</div><div class="n">Tomorrow, by email</div></div>
-      </div>
-      <div class="evcards">${mine.map(e => eventCard(e, "client")).join("")}
-        <a class="ev" href="#/client/new" style="text-decoration:none;align-items:center;justify-content:center;text-align:center;min-height:260px"><div class="mono-mark" style="width:54px;height:54px;font-size:30px">+</div><h3 style="font-size:24px">Plan a new event</h3><div class="muted" style="font-size:13.5px">Add the basics and the agents start on it.</div></a></div>
-      <div class="g2"><div class="card"><div class="sc" style="margin-bottom:8px">Latest activity</div>${feedRows(8)}</div>
-        <div class="card"><div class="sc" style="margin-bottom:10px">Today's headline</div>
-          <p class="serif" style="font-size:22px;font-style:italic;line-height:1.35;color:var(--ivory);margin:0 0 14px">${esc(plain(seed.run?.outputs?.pm?.headline || "No brief yet."))}</p>
-          <ul style="margin:0;padding-left:18px;color:var(--text)">${(seed.run?.outputs?.pm?.next_actions || []).slice(0, 4).map(a => `<li style="margin:5px 0"><b style="color:var(--gold2);font-weight:400">${esc(plain(a.due))}</b> · ${esc(plain(a.action))}</li>`).join("")}</ul>
-          <a class="btn small" style="margin-top:14px" href="#/client/briefs">All briefs</a></div></div>`, connPill());
-    return;
-  }
-  if (page === "events") {
-    shell("client", "events", "My <em>events</em>", "Client portal · Events", `<div style="margin-bottom:6px"><a class="btn primary small" href="#/client/new">+ New event</a></div><div class="evcards">${mine.map(e => eventCard(e, "client")).join("")}</div>`, connPill());
-    return;
-  }
-  if (page === "event") return viewWorkspace("client", arg);
-  if (page === "new") return viewNewEvent();
-  if (page === "briefs") return viewBriefs("client");
-  if (page === "settings") return viewConnections("client");
-  location.hash = "#/client";
-}
-
-function viewWorkspace(role, id) {
-  const ev = allEvents().find(e => e.id === id);
-  if (!ev) { shell(role, "events", "Event not found", "Workspace", `<div class="empty">This event isn't in this browser. <a href="#/${role}/events">Back to events</a></div>`); return; }
-  const src = `dashboard.html?event=${encodeURIComponent(id)}&embed=1`;
-  shell(role, "events", esc(ev.data.event.name), `${role === "admin" ? "Admin" : "Client"} portal · Event workspace`,
-    `<div class="frame"><iframe src="${src}" title="Event workspace for ${esc(ev.data.event.name)}"></iframe></div>`,
-    `<a class="btn small" href="#/${role}/events">← Events</a><a class="btn small" href="dashboard.html?event=${encodeURIComponent(id)}" target="_blank" rel="noopener">Full screen ↗</a>`);
-}
-
-/* new event: turn a short form into everything the agents need */
-function seededRand(seed) { let x = 0; for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
-function makeSales(id, sold, earlyLimit, vipLimit, days) {
-  const r = seededRand(id), today = todayISO(), start = CORE.addDays(today, -days), rows = [];
-  const weights = Array.from({ length: days }, (_, i) => 0.6 + i / days * 1.4 + (r() * 0.5));
-  const total = weights.reduce((a, b) => a + b, 0);
-  let left = sold, early = earlyLimit, vip = 0;
-  for (let i = 0; i < days && left > 0; i++) {
-    const q = i === days - 1 ? left : Math.min(left, Math.round(sold * weights[i] / total));
-    if (q <= 0) continue;
-    left -= q;
-    const d = CORE.addDays(start, i), web = Math.round(q * .5), insta = Math.round(q * .28);
-    for (const [ch, n0] of [["Website", web], ["Instagram link", insta], ["Partners", q - web - insta]]) {
-      let n = n0; if (n <= 0) continue;
-      const e = Math.min(n, early); if (e) { rows.push([d, ch, "Early bird", e]); early -= e; n -= e; }
-      if (n > 1 && vip < vipLimit && ch === "Website" && r() < .45) { rows.push([d, ch, "VIP", 1]); vip++; n--; }
-      if (n > 0) rows.push([d, ch, "Regular", n]);
-    }
-  }
-  if (!rows.length) rows.push([CORE.addDays(today, -1), "Website", "Regular", 0]);
-  return "date,channel,tier,qty\n" + rows.map(x => x.join(",")).join("\n") + "\n";
-}
-function makeEvent(f) {
-  const id = (f.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "event") + "-" + Date.now().toString(36).slice(-4);
-  const acts = f.acts.filter(a => a.act);
-  const cap = f.capacity, vipLimit = Math.min(f.vipLimit, cap), earlyLimit = Math.min(f.earlyLimit, cap);
-  const event = { name: f.name, date: f.date, doors: f.doors, curfew: f.curfew, venue: f.venue, capacity: cap, link: f.link || "tickets.example.com", producer: "Aaron",
-    tagline: f.tagline || "", tiers: { "Early bird": { price: f.earlyPrice, limit: earlyLimit }, "Regular": { price: f.regularPrice, limit: null }, "VIP": { price: f.vipPrice, limit: vipLimit } },
-    promo_budget: f.promo, must_not_say: f.mustNot.split(",").map(s => s.trim().toLowerCase()).filter(Boolean) };
-  const brief = `# Event brief: ${f.name}\n\n**What it is:** ${f.tagline || "A live music event."}\n\n**Venue:** ${f.venue}. Capacity ${cap}. Doors ${f.doors}, music must stop at ${f.musicEnd}, venue closes at ${f.curfew}.\n\n**Line-up:** ${acts.map(a => a.act).join(", ") || "to be confirmed"}.\n\n**Audience:** ${f.audience}.\n\n**Tickets:** Early bird ${f.earlyPrice} EUR (${earlyLimit} tickets), Regular ${f.regularPrice} EUR, VIP ${f.vipPrice} EUR (${vipLimit} tickets). Sold online at ${event.link}.\n\n**Goal:** sell out the ${cap} places, break even at least a week before the event, and run a safe night with no entry queue longer than 30 minutes.\n\n**Promo budget:** ${f.promo} EUR.\n\n**Tone:** ${f.tone}.\n\n**Things we must never say:** ${event.must_not_say.map(s => `"${s}"`).join(", ") || "nothing listed"}, or any attendance or sales number that has not been measured.`;
-  const bookings = acts.map((a, i) => ({ act: a.act, role: i === acts.length - 1 ? "Headliner" : i === 0 ? "Opener" : "Support", fee_eur: a.fee, contract_signed: a.signed, ...(a.signed ? {} : { contract_sent: CORE.addDays(todayISO(), -7) }), rider_received: a.rider, travel: "Local", deposit_paid_eur: a.signed ? Math.round(a.fee / 2) : 0, set: [a.start, a.end] }));
-  const venue = { capacity: cap, entrances: f.lanes, guests_per_lane_per_min: 2, peak_arrival_share: 0.7, peak_window: "first hour after the first act", guard_ratio: 100, extra_guards_entrances: 2, guards_booked: f.guards, guard_hours: 8, guard_rate_eur: 25, music_end: f.musicEnd, load_in: "14:00", doors: f.doors, lane_staff_cost_eur: 150 };
-  const budget = { costs: [["Venue hire", f.venueHire], ["Production and stage design", f.production], ["Sound and light", f.sound], ["Bar, door and cloakroom staff", f.staff], ["Promotion", f.promo], ["Insurance", f.insurance], ["Other", f.other]], sponsors_confirmed: f.sponsor > 0 ? [["Confirmed sponsor", f.sponsor]] : [] };
-  const data = { event, brief, tickets_csv: makeSales(id, Math.min(f.sold, cap), earlyLimit, vipLimit, 30), bookings, venue, budget, sponsors_csv: (LATEST?.data || SEED).sponsors_csv };
-  return { id, owner: "client", created: todayISO(), data };
-}
-function viewNewEvent() {
-  const d = CORE.addDays(todayISO(), 45);
-  const act = (i, a) => `<div class="lineup"><div class="fld"><label>Act ${i + 1}</label><input name="act${i}" value="${esc(a[0])}" placeholder="Artist name"></div><div class="fld"><label>Fee €</label><input name="fee${i}" inputmode="numeric" value="${a[1]}"></div><div class="fld"><label>Start</label><input name="start${i}" value="${a[2]}"></div><div class="fld"><label>End</label><input name="end${i}" value="${a[3]}"></div><label class="chk"><input type="checkbox" name="signed${i}" ${a[4] ? "checked" : ""}>Signed</label><label class="chk"><input type="checkbox" name="rider${i}" ${a[5] ? "checked" : ""}>Rider</label></div>`;
-  const f = (n, l, v, extra = "", cls = "") => `<div class="fld ${cls}"><label for="f_${n}">${l}</label><input id="f_${n}" name="${n}" value="${esc(v)}" ${extra}></div>`;
-  shell("client", "new", "Plan a <em>new event</em>", "Client portal · New event", `
-    <form id="newEv" novalidate>
-      <div class="form-sec"><h3>The event</h3><p>The basics the whole team works from.</p><div class="fgrid">
-        ${f("name", "Event name", "Midsummer Jazz Evening", "required", "w2")}${f("date", "Date", d, 'type="date" required')}${f("venue", "Venue", "Old Port Warehouse, Riga", "required")}
-        ${f("doors", "Doors", "19:00")}${f("musicEnd", "Music ends", "23:45")}${f("curfew", "Venue closes", "00:00")}${f("capacity", "Capacity", "400", 'inputmode="numeric"')}
-        ${f("tagline", "One-line description", "An open-air evening of live jazz by the water.", "", "w4")}
-        ${f("audience", "Audience", "Jazz fans and young professionals in Riga, 25 to 50", "", "w2")}${f("tone", "Tone", "Warm, relaxed and classy", "", "w2")}
-      </div></div>
-      <div class="form-sec"><h3>Tickets</h3><p>Prices, limits and how many are sold already. Sales so far are spread over the last 30 days as sample data.</p><div class="fgrid">
-        ${f("earlyPrice", "Early bird €", "18", 'inputmode="numeric"')}${f("earlyLimit", "Early bird tickets", "100", 'inputmode="numeric"')}${f("regularPrice", "Regular €", "28", 'inputmode="numeric"')}${f("vipPrice", "VIP €", "60", 'inputmode="numeric"')}
-        ${f("vipLimit", "VIP places", "40", 'inputmode="numeric"')}${f("sold", "Tickets sold so far", "180", 'inputmode="numeric"')}${f("link", "Ticket link", "midsummerjazz.example.com/tickets", "", "w2")}
-        ${f("mustNot", "Never say (comma separated)", "free drinks, guaranteed, last tickets", "", "w4")}
-      </div></div>
-      <div class="form-sec"><h3>Line-up</h3><p>Up to four acts in playing order. Times after midnight are fine (00:30).</p>
-        ${[["Lina K Trio", 400, "19:30", "20:30", true, true], ["Harbour Quartet", 700, "20:30", "21:45", true, false], ["Elza Mūrniece", 1400, "21:30", "23:00", false, false], ["", 0, "", "", false, false]].map((a, i) => act(i, a)).join("")}
-      </div>
-      <div class="form-sec"><h3>Venue, safety &amp; budget</h3><p>Costs in euros. The agents add security costs themselves.</p><div class="fgrid">
-        ${f("guards", "Guards booked", "4", 'inputmode="numeric"')}${f("lanes", "Entry lanes", "2", 'inputmode="numeric"')}${f("sponsor", "Sponsorship confirmed €", "300", 'inputmode="numeric"')}${f("promo", "Promotion €", "500", 'inputmode="numeric"')}
-        ${f("venueHire", "Venue hire €", "2200", 'inputmode="numeric"')}${f("production", "Production €", "1200", 'inputmode="numeric"')}${f("sound", "Sound and light €", "1300", 'inputmode="numeric"')}${f("staff", "Staff €", "700", 'inputmode="numeric"')}
-        ${f("insurance", "Insurance €", "250", 'inputmode="numeric"')}${f("other", "Other €", "200", 'inputmode="numeric"')}
-      </div></div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="submit">Create event &amp; open workspace</button><a class="btn" href="#/client">Cancel</a><span class="msg" id="nmsg" style="margin:0"></span></div>
-    </form>`, connPill());
-  $("#newEv").addEventListener("submit", e => {
-    e.preventDefault();
-    const fd = new FormData(e.target), g = k => String(fd.get(k) || "").trim(), n = k => Math.max(0, Math.round(Number(g(k).replace(",", ".")) || 0));
-    const hhmm = v => /^\d{1,2}:\d{2}$/.test(v);
-    const bad = [];
-    if (!g("name")) bad.push("event name"); if (!/^\d{4}-\d{2}-\d{2}$/.test(g("date"))) bad.push("date"); if (!g("venue")) bad.push("venue");
-    if (n("capacity") < 10) bad.push("capacity"); ["doors", "musicEnd", "curfew"].forEach(k => { if (!hhmm(g(k))) bad.push(k === "musicEnd" ? "music ends" : k); });
-    const acts = [0, 1, 2, 3].map(i => ({ act: g("act" + i), fee: n("fee" + i), start: g("start" + i).padStart(5, "0"), end: g("end" + i).padStart(5, "0"), signed: !!fd.get("signed" + i), rider: !!fd.get("rider" + i) }));
-    acts.forEach((a, i) => { if (a.act && (!hhmm(a.start) || !hhmm(a.end))) bad.push(`times for act ${i + 1}`); });
-    if (!acts.some(a => a.act)) bad.push("at least one act");
-    if (n("lanes") < 1) bad.push("entry lanes");
-    if (bad.length) { $("#nmsg").textContent = "Please check: " + bad.join(", "); return; }
-    const ev = makeEvent({ name: g("name"), date: g("date"), venue: g("venue"), doors: g("doors").padStart(5, "0"), musicEnd: g("musicEnd").padStart(5, "0"), curfew: g("curfew").padStart(5, "0"), capacity: n("capacity"),
-      tagline: g("tagline"), audience: g("audience") || "Local music fans", tone: g("tone") || "Warm and elegant", earlyPrice: n("earlyPrice"), earlyLimit: n("earlyLimit"), regularPrice: n("regularPrice") || 1, vipPrice: n("vipPrice"),
-      vipLimit: n("vipLimit"), sold: n("sold"), link: g("link"), mustNot: g("mustNot"), acts, guards: n("guards"), lanes: n("lanes"), sponsor: n("sponsor"), promo: n("promo"), venueHire: n("venueHire"),
-      production: n("production"), sound: n("sound"), staff: n("staff"), insurance: n("insurance"), other: n("other") });
-    try { CORE.computeAll(ev.data, todayISO()); } catch (err) { $("#nmsg").textContent = "Something in the numbers doesn't add up: " + err.message; return; }
-    const list = store.get("aaron-events", []); list.push(ev); store.set("aaron-events", list);
-    location.hash = "#/client/event/" + ev.id;
-  });
-}
-
-function viewBriefs(role) {
-  const h = runHistory().filter(r => r.brief?.text);
-  shell(role, "briefs", "Morning <em>briefs</em>", `${role === "admin" ? "Admin" : "Client"} portal · Briefs`,
-    h.length ? h.map((r, i) => `<details class="brief" ${i === 0 ? "open" : ""}><summary><span class="t mono" style="font-size:12px;color:var(--faint)">${esc(String(r.ran_at).slice(0, 16))}</span><b>${esc(r.brief.subject || r.event_name)}</b><span class="pill gold"><i></i>${esc(sourceLabel(r.source))}</span></summary><pre>${esc(plain(r.brief.text))}</pre></details>`).join("")
-      : `<div class="empty">No briefs yet. They arrive after each run.</div>`, connPill());
-}
-
-function viewConnections(role) {
-  const c = store.get("aaron-agency-connect", {});
-  shell(role, role === "admin" ? "integrations" : "settings", role === "admin" ? "Integrations" : "Connections", `${role === "admin" ? "Admin" : "Client"} portal · Connections`, `
-    ${role === "admin" ? integrationsTop() : ""}
-    <div class="card" style="max-width:760px"><div class="sc">Run the agency live from this browser</div><h3 style="margin:6px 0 6px">Keys for live runs</h3>
-      <p class="muted" style="margin:0 0 16px;font-size:14px">Saved only in this browser on this device, never on the website or GitHub. The event workspace uses them when you press <b>Run live with AI</b>.</p>
-      <div class="fgrid">
-        <div class="fld w2"><label for="k1">Gemini API key</label><input id="k1" type="password" autocomplete="off" value="${esc(c.key || "")}" placeholder="AQ.… or AIza…"></div>
-        <div class="fld w2"><label for="k3">Secret word</label><input id="k3" type="password" autocomplete="off" value="${esc(c.token || "")}" placeholder="TOKEN from Code.gs"></div>
-        <div class="fld w4"><label for="k2">Google Sheet web app URL</label><input id="k2" autocomplete="off" value="${esc(c.url || "")}" placeholder="https://script.google.com/macros/s/…/exec"></div>
-        <div class="fld w4"><label for="k4">Google Sheet link (optional)</label><input id="k4" autocomplete="off" value="${esc(c.sheet || "")}" placeholder="https://docs.google.com/spreadsheets/…"></div>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" id="kSave">Save &amp; test</button><button class="btn" id="kForget">Forget on this device</button></div>
-      <div class="msg" id="kMsg"></div></div>`, connPill());
-  $("#kSave").addEventListener("click", async () => {
-    const cfg = { key: $("#k1").value.trim(), url: $("#k2").value.trim(), token: $("#k3").value.trim(), sheet: $("#k4").value.trim() };
-    if (cfg.url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(cfg.url)) { $("#kMsg").textContent = "The web app URL should start with https://script.google.com/macros/s/ and end with /exec"; return; }
-    store.set("aaron-agency-connect", cfg); $("#kMsg").textContent = "Saved. Testing…";
-    const parts = [];
-    if (cfg.key) { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": cfg.key } }); parts.push(r.ok ? "Gemini answers ✓" : "Gemini did not accept the key ✕"); } catch (e) { parts.push("Gemini not reachable ✕"); } }
-    if (cfg.url && cfg.token) { try { const r = await (await fetch(cfg.url, { method: "POST", body: JSON.stringify({ token: cfg.token, action: "ping" }) })).json(); parts.push(r.ok ? `Google Sheet connected ✓ (email to ${r.to})` : "Sheet: " + r.error); } catch (e) { parts.push("Google Sheet not reachable ✕"); } }
-    viewConnections(role); $("#kMsg").textContent = parts.join(" · ") || "Saved.";
-  });
-  $("#kForget").addEventListener("click", () => { store.del("aaron-agency-connect"); viewConnections(role); $("#kMsg").textContent = "Forgotten on this device."; });
-}
-
-/* ---------- admin portal ---------- */
-function integrationsTop() {
-  const c = store.get("aaron-agency-connect", {}), h = runHistory(), lastGh = h.find(r => r.source === "github"), lastWeb = h.find(r => r.source === "website");
-  const row = (ok, name, detail, link) => `<div class="statusrow"><span class="pill ${ok === true ? "ok" : ok === false ? "bad" : ""}"><i></i>${ok === true ? "On" : ok === false ? "Off" : "—"}</span><div>${name}<small>${detail}</small></div>${link || ""}</div>`;
-  return `<div class="g2" style="margin-top:0;margin-bottom:18px"><div class="card"><div class="sc" style="margin-bottom:6px">System</div>
-    ${row(!!lastGh, "GitHub Actions · daily run", lastGh ? `Every day 08:00 Riga · last ${esc(lastGh.ran_at)} · ${esc(lastGh.model || "")}` : "No automatic run found yet", `<a class="btn small" href="${repoUrl()}/actions" target="_blank" rel="noopener">Runs ↗</a>`)}
-    ${row(true, "Gemini API · the agents' AI", `Model last used: ${esc((lastWeb || lastGh)?.model || "—")} · key stored as a GitHub secret`)}
-    ${row(!!lastGh, "Google Sheet ledger · Apps Script bridge", "Timestamp | Agent Name | Task Performed | Output Status", c.sheet ? `<a class="btn small" href="${esc(c.sheet)}" target="_blank" rel="noopener">Sheet ↗</a>` : "")}
-    ${row(!!lastGh, "Email brief · Gmail via Apps Script", lastGh ? "Sent with each run" : "Waiting for the first run")}
-    ${row(true, "Website · GitHub Pages", location.origin + location.pathname.replace(/index\.html$/, ""))}</div>
-    <div class="card"><div class="sc" style="margin-bottom:6px">This browser</div>
-      ${row(c.key ? true : false, "Live runs from the website", c.key ? "Gemini key saved in this browser" : "Add a Gemini key below to run live here")}
-      ${row(c.url && c.token ? true : false, "Ledger + email from live runs", c.url && c.token ? "Bridge URL and secret word saved" : "Optional: add the bridge to log live runs")}</div></div>`;
-}
-function viewAdmin(page, arg) {
-  const events = allEvents(), h = runHistory();
-  const rows = h.flatMap(r => (r.ledger || []).map(l => ({ ...l, event: r.event, event_name: r.event_name, source: r.source })));
-  if (!page) {
-    const done = rows.filter(r => r.status === "Completed" || /^Sent/.test(r.status)).length, flagged = rows.filter(r => /review|Redo/i.test(r.status)).length, failed = rows.filter(r => /Fail/.test(r.status)).length;
-    const seedRun = lastRun(SEED_ID);
-    const t = new Date(); t.setDate(t.getDate() + (t.getHours() >= 8 ? 1 : 0));
-    shell("admin", "", "Agency <em>overview</em>", "Admin portal · Overview", `
-      <div class="tiles">
-        <div class="tile"><div class="sc">Clients</div><div class="v">1</div><div class="n">${events.length} event${events.length === 1 ? "" : "s"} in total</div></div>
-        <div class="tile"><div class="sc">Runs</div><div class="v">${h.length}</div><div class="n">${h.filter(r => r.source === "github").length} automatic · ${h.filter(r => r.source === "website").length} live</div></div>
-        <div class="tile"><div class="sc">Tasks logged</div><div class="v">${rows.length}</div><div class="n">${rows.length ? Math.round(done / rows.length * 100) : 0}% completed cleanly</div></div>
-        <div class="tile"><div class="sc">Needs attention</div><div class="v ${flagged + failed ? "warnc" : "good"}">${flagged + failed}</div><div class="n">${flagged} flagged · ${failed} failed</div></div>
-      </div>
-      <div class="g2"><div class="card"><div class="sc" style="margin-bottom:10px">Agent health · latest run on ${esc(seedEvent().data.event.name)}</div><div class="tbl"><table><tr><th>Agent</th><th>Last task</th><th>Status</th></tr>
-        ${AGENCY.team.map(a => { const l = (seedRun?.ledger || []).filter(r => r.agent === a.name).at(a.id === "pm" ? -2 : -1); return `<tr><td style="white-space:nowrap">${esc(a.name)}</td><td>${esc(l?.task || "—")}</td><td>${l ? `<span class="pill ${stCls(l.status)}"><i></i>${esc(l.status.replace(" (prototype preview)", ""))}</span>` : ""}</td></tr>`; }).join("")}</table></div></div>
-        <div class="card"><div class="sc" style="margin-bottom:10px">Schedule</div>
-          <div class="statusrow"><span class="pill gold"><i></i>Next</span><div>Automatic run<small>${t.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · 08:00 Riga</small></div></div>
-          <div class="statusrow"><span class="pill ok"><i></i>Last</span><div>${esc(h[0]?.event_name || "—")}<small>${esc(h[0] ? String(h[0].ran_at) + " · " + sourceLabel(h[0].source) : "No runs yet")}</small></div></div>
-          <div class="sc" style="margin:18px 0 8px">Latest headline</div><p class="serif" style="font-size:19px;font-style:italic;color:var(--ivory);margin:0">${esc(plain(h[0]?.headline || "—"))}</p></div></div>
-      <div class="g2"><div class="card"><div class="sc" style="margin-bottom:8px">Live activity</div>${feedRows(10)}</div>
-        <div class="card"><div class="sc" style="margin-bottom:10px">Recent runs</div>${h.slice(0, 6).map(r => { const f = (r.ledger || []).filter(x => /review|Redo|Fail/i.test(x.status)).length; return `<div class="statusrow"><span class="pill ${f ? "rv" : "ok"}"><i></i>${f ? f + " flagged" : "Clean"}</span><div>${esc(r.event_name)}<small>${esc(String(r.ran_at).slice(0, 16))} · ${esc(sourceLabel(r.source))} · ${esc(r.model || "")}</small></div></div>`; }).join("") || `<div class="empty">No runs yet.</div>`}
-          <a class="btn small" style="margin-top:12px" href="#/admin/runs">Full ledger</a></div></div>`, connPill());
-    return;
-  }
-  if (page === "clients") {
-    const logins = store.get("aaron-logins", {});
-    shell("admin", "clients", "Clients", "Admin portal · Clients", `<div class="card"><div class="tbl"><table><tr><th>Name</th><th>Username</th><th>Role</th><th>Events</th><th>Last sign-in</th><th>Status</th></tr>
-      ${Object.entries(USERS).map(([u, a]) => `<tr><td>${esc(a.name)}</td><td class="m">${esc(u)}</td><td>${esc(a.title)}</td><td>${a.role === "client" ? events.filter(e => e.owner === u).length : "All"}</td><td class="m">${esc(logins[u] ? logins[u].slice(0, 16).replace("T", " ") : "—")}</td><td><span class="pill ok"><i></i>Active</span></td></tr>`).join("")}</table></div>
-      <p class="muted" style="font-size:13px;margin:14px 0 0">Prototype accounts. In a real deployment each client signs in with their own account and only sees their own events.</p></div>`, connPill());
-    return;
-  }
-  if (page === "events") {
-    shell("admin", "events", "All <em>events</em>", "Admin portal · Events", `<div class="card"><div class="tbl"><table><tr><th>Event</th><th>Date</th><th>Owner</th><th>Sold</th><th>Sell-out</th><th>Issues</th><th>Last run</th><th></th></tr>
-      ${events.map(ev => { const { D, R, run } = computeFor(ev); return `<tr><td>${esc(D.event.name)}${ev.sample ? ' <span class="pill gold" style="margin-left:6px"><i></i>Example</span>' : ""}<br><small class="muted">${esc(D.event.venue)}</small></td><td class="m">${esc(D.event.date)}</td><td>${esc(USERS[ev.owner]?.name || ev.owner)}</td><td class="m">${R ? R.T.sold + "/" + R.T.cap : "—"}</td><td class="m">${R?.T.selloutDate ? nice(R.T.selloutDate) : "—"}</td><td class="m ${openIssues(R) ? "badc" : "good"}">${R ? openIssues(R) : "—"}</td><td class="m">${run ? esc(String(run.ran_at).slice(5, 16)) : "—"}</td><td style="white-space:nowrap"><a class="btn small" href="#/admin/event/${encodeURIComponent(ev.id)}">Open</a>${ev.sample ? "" : ` <button class="btn small ghost" data-del="${esc(ev.id)}">Delete</button>`}</td></tr>`; }).join("")}</table></div></div>`, connPill());
-    document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
-      const id = b.dataset.del; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure?"; return; }
-      store.set("aaron-events", store.get("aaron-events", []).filter(e => e.id !== id)); store.del("aaron-run-" + id); store.set("aaron-history", store.get("aaron-history", []).filter(r => r.event !== id)); viewAdmin("events");
-    }));
-    return;
-  }
-  if (page === "event") return viewWorkspace("admin", arg);
-  if (page === "agents") {
-    const seedRun = lastRun(SEED_ID);
-    const checks = { ticket: "Totals, revenue, pace and sell-out date are computed by code first", booking: "Code finds unsigned contracts, missing riders, set overlaps and curfew breaches", promo: "Code checks every draft for the ticket link and banned phrases", sponsor: "Code removes duplicate and invalid leads before scoring", venue: "Code validates order, overlaps and the music cut-off", safety: "Guards, lanes and queue time are computed by code", budget: "Costs, income and break-even are computed by code", pm: "Verdicts are checked against the key facts from code" };
-    shell("admin", "agents", "The <em>agents</em>", "Admin portal · Agents", `<div class="g2" style="grid-template-columns:1fr 1fr;margin-top:0">${AGENCY.team.map((a, i) => { const l = (seedRun?.ledger || []).filter(r => r.agent === a.name).at(a.id === "pm" ? -2 : -1);
-      return `<div class="card agentcard"><div class="n">${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][i]}</div><div><h3>${esc(a.name)}</h3><div class="mono" style="font-size:12px;color:var(--muted)">kit: ${esc(a.kit)} · ${esc(a.folder)}</div></div>
-        <p style="margin:6px 0 0;font-size:14px">${esc(a.charter)}</p>
-        <div style="font-size:13px;color:var(--muted)"><b style="color:var(--gold);font-weight:400">Check:</b> ${esc(checks[a.id])}<br><b style="color:var(--gold);font-weight:400">Hands off to:</b> ${esc(a.hands_off_to.join(", ") || "the Event Producer")}${l ? `<br><b style="color:var(--gold);font-weight:400">Last:</b> ${esc(l.task)} · <span class="${stCls(l.status) === "ok" ? "good" : stCls(l.status) === "rv" ? "warnc" : "badc"}">${esc(l.status)}</span>` : ""}</div></div>`; }).join("")}</div>`, connPill());
-    return;
-  }
-  if (page === "runs") {
-    const evNames = [...new Set(rows.map(r => r.event_name))];
-    shell("admin", "runs", "Runs &amp; <em>ledger</em>", "Admin portal · Ledger", `
-      <div class="filters"><select id="fEv"><option value="">All events</option>${evNames.map(n => `<option>${esc(n)}</option>`).join("")}</select>
-        <select id="fSt"><option value="">All statuses</option><option>Completed</option><option>Needs review</option><option>Failed</option><option>Sent</option></select>
-        <select id="fSrc"><option value="">All sources</option><option value="github">Automatic · 08:00</option><option value="website">Live · website</option></select>
-        <button class="btn small" id="csv">Export CSV</button></div>
-      <div class="card"><div class="tbl" id="ledgerTbl"></div></div>`, connPill());
-    const draw = () => {
-      const ev = $("#fEv").value, st = $("#fSt").value, src = $("#fSrc").value;
-      const list = rows.filter(r => (!ev || r.event_name === ev) && (!src || r.source === src) && (!st || (st === "Needs review" ? /review|Redo/i.test(r.status) : st === "Failed" ? /Fail/.test(r.status) : st === "Sent" ? /^Sent/.test(r.status) : r.status === "Completed"))).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-      $("#ledgerTbl").innerHTML = list.length ? `<table><tr><th>Timestamp</th><th>Agent Name</th><th>Task Performed</th><th>Output Status</th><th>Event</th><th>Source</th></tr>${list.map(r => `<tr><td class="m">${esc(r.ts)}</td><td>${esc(r.agent)}</td><td>${esc(r.task)}</td><td><span class="pill ${stCls(r.status)}"><i></i>${esc(r.status.replace(" (prototype preview)", ""))}</span></td><td>${esc(r.event_name)}</td><td class="muted" style="white-space:nowrap">${esc(sourceLabel(r.source))}</td></tr>`).join("")}</table>` : `<div class="empty">Nothing matches.</div>`;
-      return list;
-    };
-    ["fEv", "fSt", "fSrc"].forEach(id => $("#" + id).addEventListener("change", draw)); draw();
-    $("#csv").addEventListener("click", () => { const list = draw(); const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const blob = new Blob(["Timestamp,Agent Name,Task Performed,Output Status,Event,Source\n" + list.map(r => [r.ts, r.agent, r.task, r.status, r.event_name, sourceLabel(r.source)].map(q).join(",")).join("\n")], { type: "text/csv" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "aaron-ledger.csv"; document.body.appendChild(a); a.click(); a.remove(); });
-    return;
-  }
-  if (page === "integrations") return viewConnections("admin");
-  if (page === "how") {
-    const box = (x, y, w, h, t, s, gold) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${gold ? "rgba(201,164,92,.12)" : "#16120E"}" stroke="${gold ? "#C9A45C" : "rgba(201,164,92,.45)"}"/><text x="${x + w / 2}" y="${y + h / 2 - (s ? 3 : -5)}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="17" fill="#F3EBDD">${t}</text>${s ? `<text x="${x + w / 2}" y="${y + h / 2 + 15}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10.5" fill="#A39883" letter-spacing="1">${s}</text>` : ""}</g>`;
-    const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8C7240" stroke-width="1.2" marker-end="url(#ah)"/>`;
-    shell("admin", "how", "How it <em>works</em>", "Admin portal · Architecture", `
-      <div class="card diagram"><svg viewBox="0 0 1000 380" role="img" aria-label="Architecture of the agency">
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A45C"/></marker></defs>
-        ${box(20, 40, 170, 60, "GitHub Actions", "EVERY DAY 08:00")}${box(20, 140, 170, 60, "Website · Run live", "FROM THE PORTAL")}
-        ${box(20, 260, 170, 70, "Event data", "SALES · ARTISTS · COSTS")}
-        ${box(250, 140, 160, 60, "Code", "EXACT MATHS")}${arr(190, 70, 250, 160)}${arr(190, 170, 250, 170)}${arr(190, 295, 250, 185)}
-        ${box(470, 40, 190, 300, "", "")}<text x="565" y="66" text-anchor="middle" font-family="Jost" font-size="10.5" letter-spacing="1.5" fill="#C9A45C">7 AI AGENTS · GEMINI</text>
-        ${["Box Office", "Artist Liaison", "Promo Writer", "Sponsorship", "Venue & Logistics", "Crowd Safety", "Budget"].map((n, i) => `<text x="565" y="${98 + i * 34}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="16" fill="#E9E0D0">${n}</text>`).join("")}
-        ${arr(410, 170, 470, 170)}
-        ${box(700, 120, 120, 60, "Code checks", "RULES")}${arr(660, 150, 700, 150)}
-        ${box(700, 220, 120, 70, "Event Producer", "AUDIT · LINK", true)}${arr(760, 180, 760, 220)}
-        ${box(860, 40, 120, 60, "Google Sheet", "LEDGER")}${box(860, 150, 120, 60, "Gmail", "MORNING BRIEF")}${box(860, 260, 120, 60, "Website", "DASHBOARD")}
-        ${arr(820, 245, 860, 75)}${arr(820, 252, 860, 180)}${arr(820, 262, 860, 288)}
-      </svg></div>
-      <div class="g3"><div class="card"><h3 style="font-size:21px;margin-bottom:8px">Code does</h3><p class="muted" style="margin:0;font-size:14px">Every number: sell-out date, set clashes, guards needed, queue time, break-even. It also checks the AI's work against the event's rules.</p></div>
-        <div class="card"><h3 style="font-size:21px;margin-bottom:8px">AI does</h3><p class="muted" style="margin:0;font-size:14px">Explains the numbers, writes drafts and pitches, builds the running order, scores sponsors, and reviews every output as the Producer.</p></div>
-        <div class="card"><h3 style="font-size:21px;margin-bottom:8px">The human decides</h3><p class="muted" style="margin:0;font-size:14px">Flagged work is held back. Nothing is posted or signed without the producer. The brief says what needs a decision today.</p></div></div>`, connPill());
-    return;
-  }
-  location.hash = "#/admin";
-}
-
-/* ---------- router ---------- */
-function route() {
-  const parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean).map(decodeURIComponent);
-  const [area, page, arg] = parts, s = session.get();
-  if (!area) return viewHome();
-  if (area === "login") { if (s) { location.hash = "#/" + s.role; return; } return viewLogin(page === "admin" ? "admin" : "client"); }
-  if (area === "client" || area === "admin") {
-    if (!s) { location.hash = "#/login" + (area === "admin" ? "/admin" : ""); return; }
-    if (s.role !== area) { location.hash = "#/" + s.role; return; }
-    return area === "admin" ? viewAdmin(page, arg) : viewClient(page, arg);
-  }
-  if (area === "agents" || area === "how" || area === "pricing" || area === "contact") { viewHome(); setTimeout(() => document.getElementById(area)?.scrollIntoView(), 30); return; }
-  location.hash = "#/";
-}
-addEventListener("hashchange", route);
-(async () => {
-  route();
-  try { const r = await fetch("data/latest.json", { cache: "no-store" }); if (r.ok) LATEST = await r.json(); } catch (e) {}
-  if (LATEST && !/\/event\/|^#\/login/.test(location.hash)) route();   // never reload a running workspace or a half-typed login
+  document.getElementById("plans").innerHTML = Object.entries(PLANS).map(([k, p]) => `
+    <div class="plan reveal ${p.featured ? "feat" : ""}">${p.featured ? '<span class="badge primary tag">Most chosen</span>' : ""}
+      <h3>${p.name}</h3><p class="muted small" style="margin:0">${p.blurb}</p>
+      <div class="price">€${p.price.toLocaleString("en-US")} <small>per event + VAT</small></div>
+      <ul>${p.features.map(f => `<li>${f}</li>`).join("")}</ul>
+      <a class="btn ${p.featured ? "btn-primary" : "btn-secondary"} btn-lg" href="app.html#/buy/${k}">Choose ${p.name}</a></div>`).join("");
+  document.getElementById("yr").textContent = new Date().getFullYear();
+  const nav = document.getElementById("nav"); addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
+  const els = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" }); els.forEach(e => io.observe(e)); }
+  else els.forEach(e => e.classList.add("in"));
 })();
 </script>
-
 </body>
 </html>

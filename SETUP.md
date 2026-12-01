@@ -107,3 +107,18 @@ That's it. From now on it runs **every day at 08:00** by itself.
 | Ledger fills but no email | Run **sendTestEmail** in Apps Script and look for errors. Check your spam folder. |
 | *HTTP 429* | The free Gemini limit was hit. The agency already waits and retries; just run it again later. |
 | Dashboard still shows old data | Pages takes a minute to update after each run. Refresh with Ctrl+F5. |
+
+---
+
+## Website v2: portals, ticket shops and the new backend
+
+The website now has plan purchase, a personal dashboard per customer (8 agent pages), a ticket shop per event and an admin portal. To let it **really send email** (contracts, reminders every 5 days, urgent alerts, ticket confirmations, daily and event-day reports) and run the agents **every morning without anyone opening the dashboard**, update the Apps Script once:
+
+1. Open your sheet → **Extensions → Apps Script**.
+2. Select everything in `Code.gs` and paste the new `apps_script/Code.gs` from this repo over it.
+3. Put your own values back at the top: `TOKEN` (your secret word) and `EMAIL_TO`.
+4. Choose **setup** → **Run** and allow the new permissions. It adds the tabs Orders, Messages, Finance and Workspaces, and a daily trigger at about 09:00 Riga time.
+5. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy.** The URL stays the same.
+6. On the website: log in → **Settings → Connections**. Paste your Gemini key, the web app URL and the secret word, press **Save & test** (it should say *backend v2*), then switch on **Cloud automation**.
+
+Without step 6, everything still works in the browser: messages are marked *Simulated* instead of being sent.

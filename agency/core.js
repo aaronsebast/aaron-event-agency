@@ -49,9 +49,9 @@ const CORE = (() => {
     const V = D.venue, list = D.bookings, issues = [];
     const end = toMin(V.music_end);
     list.forEach(b => {
-      if (!b.contract_signed) issues.push({ act: b.act, sev: "high", what: `Contract not signed (sent ${b.contract_sent}, ${daysBetween(b.contract_sent, today)} days ago)` });
+      if (!b.contract_signed) issues.push({ act: b.act, sev: "high", what: b.contract_sent ? `Contract not signed (sent ${b.contract_sent}, ${daysBetween(b.contract_sent, today)} days ago)` : "Contract not sent yet" });
       if (!b.rider_received) issues.push({ act: b.act, sev: "medium", what: "Technical rider missing" });
-      if (/not booked/i.test(b.travel)) issues.push({ act: b.act, sev: "medium", what: b.travel });
+      if (/not booked|needed/i.test(b.travel || "")) issues.push({ act: b.act, sev: "medium", what: b.travel });
     });
     const sets = list.map(b => ({ act: b.act, s: toMin(b.set[0]), e: toMin(b.set[1]) })).sort((a, b) => a.s - b.s);
     for (let i = 1; i < sets.length; i++) if (sets[i].s < sets[i - 1].e) issues.push({ act: `${sets[i - 1].act} / ${sets[i].act}`, sev: "high", what: `Sets overlap by ${sets[i - 1].e - sets[i].s} min (${fmtMin(sets[i].s)}–${fmtMin(sets[i - 1].e)})` });

@@ -10,11 +10,25 @@ The example event, **Northern Lights Night** at Hall Saule in Riga on 19 Decembe
 
 ## The website
 
-- **Company website**: what the agency does, the eight agents, how it works, pricing and contact.
-- **Client portal** (sign in as `client` / `client123`): your events, a form to plan a new event, a live workspace where the agents run on your event, and every morning brief.
-- **Admin portal** (sign in as `admin` / `admin123`): all clients and events, agent health, every run and the full ledger with filters and CSV export, integrations, and an architecture diagram.
+AARON is set up as an AI event production agency based in **Riga, Latvia**. The website is a working prototype of the full business:
 
-The sign-in is a prototype that runs in the browser, so it's for demos, not real security. Live runs from the website use a Gemini key and the Google Sheet link that you enter once under **Connections**. They're saved only in that browser.
+- **Company site** (`index.html`): the 8 services, the 3 automation modes, plans and FAQ.
+- **Buy a plan** (`app.html#/buy`): choose a plan, create an account, and describe the event: venue, audience targets, ticket prices, line-up and contacts. Then choose Manual, Semi-automated or Fully automated, add your social channels, and pay. Payment is front end only: card, Apple Pay, Google Pay, PayPal, Baltic bank link, pay later.
+- **Personal dashboard per customer**: a "Needs your attention" centre plus one page per agent:
+  1. **Tickets & box office**: your own ticket shop, orders, refunds, door check-in, promo codes, forecast.
+  2. **Contracts & riders**: contracts sent and chased automatically every 5 days, with an urgent alert after 2 tries. There's an on/off switch for automatic sending, and AI drafts for email or WhatsApp.
+  3. **Promo studio**: posts, stories, reel scripts, SMS, newsletters and press releases in EN/LV/RU, plus a poster with a QR code and a content calendar. The AI never posts for you.
+  4. **Sponsors**: a pipeline board, AI fit scores, pitches and follow-ups.
+  5. **Venue & run-of-show**: a running order checked against the curfew, suppliers and a deadline checklist.
+  6. **Crowd safety**: guards, entry lanes and queue time, a live capacity counter and an incident log.
+  7. **Budget & finance**: costs, income, VAT, break-even and profit, with export to Google Sheets.
+  8. **Producer & reports**: approvals, outbox, the daily report and the event-day final report.
+- **Ticket shop** (`tickets.html?e=<event>`): what guests see and buy from.
+- **Admin portal**: every customer, order and automated message, plus integrations.
+
+Prototype accounts: customer `client` / `client123`, admin `admin` / `admin123`. Accounts and events are stored in the browser; with Google connected they're synced to your sheet and the backend runs the agents every morning (see SETUP.md).
+
+**Why not Python for the website?** GitHub Pages only serves static files, so Python can't run there. Python *can* run on GitHub Actions, but the agents already run there in Node and share one rule set with the website and the Apps Script backend. For a real launch, the natural next step is a small server (Python with FastAPI is a good choice) plus a payment provider such as Stripe or Montonio.
 
 ## The team
 

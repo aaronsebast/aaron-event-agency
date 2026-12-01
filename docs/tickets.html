@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tickets · AARON</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235261EB'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-style='italic' font-size='40' text-anchor='middle' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/aaron.css">
+<style>
+  .shop-hero{padding:44px 0 30px;text-align:center}
+  .shop-hero h1{font-size:clamp(40px,6vw,68px);margin-top:14px}
+  .meta{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin-top:18px;color:var(--ink2);font-weight:500}
+  .meta span{display:inline-flex;align-items:center;gap:8px}
+  .count{display:flex;justify-content:center;gap:12px;margin-top:24px}
+  .count div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:74px;box-shadow:var(--shadow-sm)}
+  .count b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .count span{font-size:12px;color:var(--muted)}
+  .shop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start;padding-bottom:70px}
+  .tier{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:#fff;transition:border-color .2s,box-shadow .2s}
+  .tier+.tier{margin-top:12px}
+  .tier.sel{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-50)}
+  .tier.off{opacity:.55}
+  .tier .info{flex:1;min-width:0}
+  .tier .price{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .stepq{display:inline-flex;align-items:center;gap:10px}
+  .stepq button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}
+  .stepq button:hover{background:var(--soft)}
+  .stepq b{min-width:22px;text-align:center;font-size:17px}
+  .sum{position:sticky;top:90px}
+  .sum .line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:15px}
+  .sum .line.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:14px;font-size:19px;font-weight:600}
+  .ticket{border:1px solid var(--line);border-radius:22px;background:#fff;overflow:hidden;box-shadow:var(--shadow-lg);max-width:640px;margin:0 auto}
+  .ticket .top{padding:28px;background:radial-gradient(60% 90% at 20% 10%,#FFE1EE,transparent 70%),radial-gradient(60% 90% at 85% 20%,#DCE1FF,transparent 70%),#F7F6FE}
+  .ticket .perf{border-top:2px dashed var(--line2);position:relative}
+  .ticket .perf:before,.ticket .perf:after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+  .ticket .perf:before{left:-13px}.ticket .perf:after{right:-13px}
+  .ticket .bot{padding:24px 28px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  @media (max-width:900px){.shop{grid-template-columns:1fr}.sum{position:static}}
+</style>
+</head>
+<body>
+<header class="nav scrolled"><div class="wrap"><a class="brand" href="index.html"><span class="mark">A</span><span>AARON<small>Tickets</small></span></a><span class="spacer"></span><span class="badge ok hide-sm"><i></i>Secure checkout</span></div></header>
+<main id="shop"><div class="empty" style="padding-top:20vh"><span class="loader"></span></div></main>
+<footer class="foot" style="margin-top:0"><div class="wrap"><div class="row"><span class="tiny faint">Ticket shop by AARON · AI event production agency, Riga · Prototype: payments are simulated and nothing is charged.</span><span class="spacer"></span><a class="tiny" href="index.html">About AARON</a></div></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="assets/core.js" defer></script>
+<script src="assets/automation.js" defer></script>
+<script src="assets/seed.js" defer></script>
+<script src="assets/app.js" defer></script>
+<script defer>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { $, $$, esc, eur2, niceLong } = A;
+  await A.ensureSeed();
+  const id = new URLSearchParams(location.search).get("e") || "northern-lights";
+  let ws = A.getWs(id);
+  const root = $("#shop");
+  if (!ws) { root.innerHTML = `<div class="wrap narrow"><div class="card empty" style="margin:80px auto"><h3>This ticket shop isn't available here</h3><p class="muted">In the prototype, each event's shop lives in the browser where the organiser created it. Try the <a href="tickets.html?e=northern-lights">example event</a>.</p></div></div>`; return; }
+  const E = ws.event.event; document.title = "Tickets · " + E.name;
+  const cart = {}; let promo = null, step = "pick", buyer = { name: "", email: "", phone: "" };
+  const lineup = ws.event.bookings.slice().sort((a, b) => CORE.toMin(a.set[0]) - CORE.toMin(b.set[0])).map(b => b.act);
+  const DESC = { "Early bird": "The first tickets, at the best price.", "Regular": "General admission.", "VIP": "Balcony access, fast entry lane and cloakroom included." };
+  function totals() { const stock = A.tierStock(ws); const items = stock.filter(s => cart[s.name] > 0).map(s => ({ tier: s.name, qty: cart[s.name], price: s.price }));
+    const sub = items.reduce((a, i) => a + i.qty * i.price, 0), disc = promo ? Math.round(sub * promo.pct) / 100 : 0; return { items, sub, disc, total: Math.max(0, sub - disc), n: items.reduce((a, i) => a + i.qty, 0), stock }; }
+  function countdown() { const el = $("#cd"); if (!el) return; let d = Math.max(0, Date.parse(E.date + "T" + E.doors + ":00+02:00") - Date.now()); const dd = Math.floor(d / 864e5); d -= dd * 864e5; const h = Math.floor(d / 36e5); d -= h * 36e5; const m = Math.floor(d / 6e4);
+    el.innerHTML = [[dd, "days"], [h, "hours"], [m, "minutes"]].map(([v, l]) => `<div><b>${String(v).padStart(2, "0")}</b><span>${l}</span></div>`).join(""); }
+  function draw() {
+    const t = totals(), left = t.stock.reduce((a, s) => Math.max(a, s.left), 0);
+    root.innerHTML = `<section class="hero"><div class="wrap shop-hero"><span class="eyebrow">${esc(E.genre || "Live event")} · Riga</span><h1>${esc(E.name)}</h1>${E.tagline ? `<p class="lead" style="max-width:640px;margin:14px auto 0">${esc(E.tagline)}</p>` : ""}
+      <div class="meta"><span>📅 ${esc(niceLong(E.date))}</span><span>🕘 Doors ${esc(E.doors)}</span><span>📍 ${esc(A.place(E))}</span></div>
+      ${lineup.length ? `<div class="chips" style="justify-content:center;margin-top:16px">${lineup.map(a => `<span class="chip" style="cursor:default">${esc(a)}</span>`).join("")}</div>` : ""}<div class="count" id="cd"></div></div></section>
+    <div class="wrap">${step === "pick" ? `<div class="shop"><div><h2 style="font-size:28px;margin-bottom:16px">Choose your tickets</h2>${t.stock.map(s => `<div class="tier ${cart[s.name] ? "sel" : ""} ${s.open ? "" : "off"}"><div class="info"><b style="font-size:17px">${esc(s.name)}</b><div class="small muted">${esc(DESC[s.name] || "")}</div><div class="tiny" style="margin-top:4px;color:${s.left < 30 && s.open ? "var(--warn)" : "var(--muted)"}">${s.open ? (s.left < 30 ? `Only ${s.left} left` : "Available") : s.left <= 0 ? "Sold out" : "Not on sale"}</div></div><div class="price">${eur2(s.price)}</div>${s.open ? `<div class="stepq"><button type="button" data-q="${esc(s.name)}" data-d="-1" aria-label="Remove one ${esc(s.name)}">−</button><b>${cart[s.name] || 0}</b><button type="button" data-q="${esc(s.name)}" data-d="1" aria-label="Add one ${esc(s.name)}">+</button></div>` : ""}</div>`).join("")}
+        <p class="tiny muted" style="margin-top:14px">Prices include VAT. Up to 10 tickets per order. ID is checked at the door.</p></div>
+      ${summary(t, `<button class="btn btn-primary btn-lg" style="width:100%;margin-top:14px" id="next" ${t.n ? "" : "disabled"}>Continue</button>`)}</div>`
+    : step === "details" ? `<div class="shop"><form class="card" id="df" novalidate><h2 style="font-size:28px">Your details</h2><p class="muted small">Tickets are sent to this email.</p><div class="form-grid" style="margin-top:14px"><div class="field full"><label for="bn">Full name</label><input id="bn" autocomplete="name" value="${esc(buyer.name)}"></div><div class="field"><label for="be">Email</label><input id="be" type="email" autocomplete="email" value="${esc(buyer.email)}"></div><div class="field"><label for="bp">Phone (optional)</label><input id="bp" type="tel" autocomplete="tel" value="${esc(buyer.phone)}"></div></div>
+        <label class="check" style="margin-top:16px"><input type="checkbox" id="bt"> I agree to the event's terms and I'm 18 or older</label><label class="check" style="margin-top:10px"><input type="checkbox" id="bm"> Send me news about future events (optional)</label><div class="msg bad" id="dm"></div>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn btn-secondary" id="back">Back</button><span class="spacer"></span><button class="btn btn-primary btn-lg">Continue to payment</button></div></form>${summary(t, "")}</div>`
+    : step === "pay" ? `<div class="shop"><div class="card"><div class="row" style="margin-bottom:16px"><h2 style="font-size:28px;flex:1">Payment</h2><button type="button" class="btn btn-sm btn-secondary" id="back">Back</button></div><div id="pay"></div></div>${summary(t, `<p class="small muted" style="margin:12px 0 0">Tickets for <b>${esc(buyer.name)}</b> · ${esc(buyer.email)}</p>`)}</div>` : ""}
+    ${step === "done" ? doneHTML() : ""}</div>`;
+    countdown();
+    $$("[data-q]").forEach(b => b.addEventListener("click", () => { const s = t.stock.find(x => x.name === b.dataset.q); const n = Math.max(0, Math.min((cart[s.name] || 0) + +b.dataset.d, s.left, 10 - (t.n - (cart[s.name] || 0)))); cart[s.name] = n; draw(); }));
+    $("#pc")?.addEventListener("submit", e => { e.preventDefault(); const c = $("#pci").value.trim().toUpperCase(); const p = ws.promo.codes.find(x => x.code === c); if (!p) { $("#pcm").textContent = "That code isn't valid for this event."; return; } promo = p; draw(); });
+    $("#rmpc")?.addEventListener("click", () => { promo = null; draw(); });
+    $("#next")?.addEventListener("click", () => { step = "details"; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    $("#back")?.addEventListener("click", () => { step = step === "pay" ? "details" : "pick"; draw(); });
+    $("#df")?.addEventListener("submit", e => { e.preventDefault(); buyer = { name: $("#bn").value.trim(), email: $("#be").value.trim().toLowerCase(), phone: $("#bp").value.trim(), news: $("#bm").checked };
+      if (buyer.name.length < 2) return $("#dm").textContent = "Please add your name."; if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(buyer.email)) return $("#dm").textContent = "Please add a valid email."; if (!$("#bt").checked) return $("#dm").textContent = "Please accept the terms.";
+      step = "pay"; draw(); });
+    if (step === "pay") A.paymentForm($("#pay"), { amount: t.total, label: "Pay", payer: buyer.name, onPaid: info => place(t, info) });
+  }
+  function summary(t, extra) {
+    return `<aside class="card sum lift"><h4>Your order</h4>${t.items.length ? t.items.map(i => `<div class="line"><span>${i.qty} × ${esc(i.tier)}</span><span>${eur2(i.qty * i.price)}</span></div>`).join("") : '<p class="small muted">No tickets yet.</p>'}
+      ${step === "pick" ? (promo ? `<div class="line" style="color:var(--ok)"><span>Code ${esc(promo.code)} (−${promo.pct}%) <button class="btn btn-xs btn-ghost" id="rmpc">remove</button></span><span>−${eur2(t.disc)}</span></div>` : `<form id="pc" class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="input" id="pci" placeholder="Promo code" style="height:38px;text-transform:uppercase"><button class="btn btn-sm btn-secondary">Apply</button></form><div class="msg bad tiny" id="pcm"></div>`) : promo ? `<div class="line" style="color:var(--ok)"><span>Code ${esc(promo.code)}</span><span>−${eur2(t.disc)}</span></div>` : ""}
+      <div class="line tot"><span>Total</span><span>${eur2(t.total)}</span></div><div class="tiny muted">incl. VAT ${eur2(t.total - t.total / 1.21)}</div>${extra}</aside>`;
+  }
+  let last = null;
+  async function place(t, info) {
+    ws = A.getWs(id);   // re-read in case the organiser changed anything
+    const order = { id: A.uid("ord"), code: A.orderCode(), at: A.stamp(), items: t.items, subtotal: t.sub, discount: t.disc, promo: promo?.code || "", total: t.total, buyer, method: info.method, status: "paid", checkedIn: 0, demo: true };
+    A.addOrder(ws, order); if (promo) { const p = ws.promo.codes.find(x => x.code === promo.code); if (p) p.uses = (p.uses || 0) + 1; }
+    let mail = "simulated";
+    if (A.bridgeReady()) { const r = await A.bridge({ action: "order", event: E.name, eventId: ws.id, date: E.date, venue: E.venue, doors: E.doors, order }); mail = r.ok ? "sent" : "failed"; }
+    A.saveWs(ws); last = { order, mail }; step = "done"; draw(); window.scrollTo({ top: 0, behavior: "smooth" });
+    A.qr($("#tqr"), `${order.code}|${ws.id}|${order.items.map(i => i.qty + "x" + i.tier).join("+")}`, 150);
+  }
+  function doneHTML() {
+    const { order, mail } = last;
+    return `<div style="padding:10px 0 80px"><div class="center" style="margin-bottom:24px"><span class="badge ok" style="height:30px;font-size:14px"><i></i>Payment received</span><h2 style="margin-top:14px">You're going to <span class="it">${esc(E.name)}</span></h2><p class="muted">${mail === "sent" ? "Your tickets are on their way to " + esc(order.buyer.email) + "." : "In the prototype the ticket email is simulated. Keep this page or download your ticket."}</p></div>
+      <div class="ticket"><div class="top"><div class="row"><b style="font-size:13px;letter-spacing:.06em;color:var(--primary)">ADMIT ${order.items.reduce((a, i) => a + i.qty, 0)}</b><span class="spacer"></span><span class="mono small">${esc(order.code)}</span></div><h3 style="font-size:32px;margin-top:12px">${esc(E.name)}</h3><p style="margin:6px 0 0;color:var(--ink2)">${esc(niceLong(E.date))} · doors ${esc(E.doors)}<br>${esc(A.place(E))}</p></div>
+        <div class="perf"></div><div class="bot"><div class="qr" id="tqr"></div><div style="flex:1;min-width:200px">${order.items.map(i => `<div class="line" style="display:flex;justify-content:space-between;padding:4px 0"><span>${i.qty} × ${esc(i.tier)}</span><span>${eur2(i.qty * i.price)}</span></div>`).join("")}<div style="display:flex;justify-content:space-between;padding:8px 0 0;border-top:1px solid var(--line);margin-top:6px;font-weight:600"><span>Paid</span><span>${eur2(order.total)}</span></div><div class="tiny muted" style="margin-top:6px">${esc(order.buyer.name)} · ${esc(order.method)}</div></div></div></div>
+      <div class="row" style="justify-content:center;margin-top:24px"><button class="btn btn-secondary" id="ics">Add to calendar</button><button class="btn btn-secondary" onclick="print()">Print ticket</button><a class="btn btn-primary" href="tickets.html?e=${encodeURIComponent(ws.id)}">Buy more tickets</a></div></div>`;
+  }
+  document.addEventListener("click", e => { if (e.target.id !== "ics" || !last) return;
+    const d = E.date.replace(/-/g, ""), tm = E.doors.replace(":", "") + "00";
+    A.download(ws.id + ".ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AARON//Tickets//EN", "BEGIN:VEVENT", "UID:" + last.order.code + "@aaron", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "DTSTART;TZID=Europe/Riga:" + d + "T" + tm, "SUMMARY:" + E.name, "LOCATION:" + E.venue + ", Riga", "DESCRIPTION:Order " + last.order.code, "END:VEVENT", "END:VCALENDAR"].join("\r\n"), "text/calendar"); });
+  draw(); setInterval(countdown, 30000);
+});
+</script>
+</body>
+</html>
