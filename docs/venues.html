@@ -23,8 +23,10 @@
 <header class="nav scrolled" id="nav"><div class="wrap">
   <a class="brand" href="./" aria-label="AARON home"><span class="mark">A</span><span>AARON<small>Venues in Riga</small></span></a>
   <nav class="links" aria-label="Main"><a href="./#agents">Agents</a><a href="venues.html">Venues</a><a href="./#pricing">Pricing</a><a href="./#contact">Contact</a></nav>
-  <div class="spacer"></div><a class="btn btn-primary" href="app.html#/buy">Plan your event</a>
+  <div class="spacer"></div><a class="btn btn-primary hide-sm" href="app.html#/buy">Plan your event</a>
+  <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
+<nav class="mobile-menu" id="mmenu" aria-label="Mobile"><a href="./#agents">Agents</a><a href="venues.html">Venues</a><a href="./#pricing">Pricing</a><a href="./#contact">Contact</a><a href="app.html#/login">Log in</a><a href="app.html#/buy">Plan your event →</a></nav>
 <main id="main">
 <section class="hero" style="padding:56px 0 24px"><canvas class="fx" id="fx" aria-hidden="true" style="opacity:.55"></canvas><div class="wrap" style="position:relative">
   <span class="eyebrow">Venue directory</span>
@@ -45,6 +47,8 @@
 </main>
 <dialog class="modal-veil" id="vdlg" aria-label="Venue"><div class="modal" id="vdlgBody"></div></dialog>
 <footer class="foot"><div class="wrap"><div class="row"><span class="tiny faint">AARON · AI event production agency, Riga · Demo: payments are simulated and nothing is charged.</span><span class="spacer"></span><a class="tiny" href="./">Home</a><a class="tiny" href="https://wa.me/37125449941" target="_blank" rel="noopener">WhatsApp</a></div></div></footer>
+<script src="assets/lang-data.js" defer></script>
+<script src="assets/lang.js" defer></script>
 <script src="assets/fx.js" defer></script>
 <script src="assets/venues.js" defer></script>
 <script src="assets/chat.js" defer></script>

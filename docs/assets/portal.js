@@ -87,7 +87,7 @@
         </form>
         <div class="callout demo" style="margin-top:22px"><b>Just looking?</b> Open the example event's dashboard. No account or password needed, and nothing leaves this browser.<div style="margin-top:12px"><a class="btn btn-secondary" href="#/demo">Try the demo dashboard</a></div></div>
         <p class="small muted center" style="margin-top:18px">New here? <a href="#/buy">Choose a plan and set up your event</a></p>
-        <p class="tiny center muted" style="margin-top:16px"><a href="index.html">← Back to the website</a> · <a href="#/admin-setup">Agency admin</a></p>
+        <p class="tiny center muted" style="margin-top:16px"><a href="index.html">← Back to the website</a></p>
       </div></div></div>`;
     authFx();
     const lockMsg = () => { const n = A.loginLocked(); if (n) $("#lerr").textContent = `Too many tries. Wait ${n > 90 ? Math.ceil(n / 60) + " minutes" : n + " seconds"} and try again.`; return n; };
@@ -391,7 +391,7 @@
         A.saveCustomers(A.customers().filter(x => x.id !== cust.id)); A.store.del(A.wsKey(ws.id));
         A.store.set("aaron-venue-inbox", A.venueInbox().filter(x => x.wsId !== ws.id)); A.closeModal(); A.session.clear(); P.ws = null; A.toast("Account deleted", "Everything was removed from this browser."); location.hash = "#/login";
       }) }));
-    $("#resetDemo")?.addEventListener("click", async () => { A.store.set("aaron-seeded-v3", false); A.store.del(A.wsKey("northern-lights")); await A.ensureSeed(); P.ws = null; P.autoRanFor = null; A.toast("Example reset"); route(); });
+    $("#resetDemo")?.addEventListener("click", async () => { A.store.set("aaron-seeded-v4", false); A.store.del(A.wsKey("northern-lights")); await A.ensureSeed(); P.ws = null; P.autoRanFor = null; A.toast("Example reset"); route(); });
   }
 
   /* ---------- admin ---------- */

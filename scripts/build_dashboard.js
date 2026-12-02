@@ -17,7 +17,7 @@ let html = head + t.slice(0, cut) + "\n</head>\n<body>\n" + t.slice(cut) + "\n</
 // "Afterglow" theme to match the website: keep the template's dark layout, swap gold for the aurora palette
 // and use the self-hosted fonts (assets/fonts.css), so the dashboard makes no third-party font requests.
 const THEME = [
-  ['"Cormorant Garamond"', '"Syne"'], ["Cormorant Garamond", "Syne"], ['"Jost"', '"Inter"'], ["font-family=\"Jost\"", "font-family=\"Inter\""], ["font-family=\"Jost,", "font-family=\"Inter,"], ['"IBM Plex Mono",', ""],
+  ['"Cormorant Garamond"', '"AaronNum","Syne"'], ["Cormorant Garamond", "Syne"], ['"Jost"', '"Inter"'], ["font-family=\"Jost\"", "font-family=\"Inter\""], ["font-family=\"Jost,", "font-family=\"Inter,"], ['"IBM Plex Mono",', ""],
   ["#D9B873", "#FF5CC8"], ["#B8924B", "#8B7DFF"], ["#E6C98A", "#3FE6E0"], ["#C49C55", "#7A6BFF"], ["#C9A45C", "#8B7DFF"], ["#E6CC92", "#B9B0FF"], ["#8C7240", "#5B4FD0"],
   ["#0D0B09", "#07070C"], ["#141110", "#0E0E17"], ["#1A1613", "#11111B"], ["#211C17", "#171725"], ["#090807", "#05050A"], ["#15110E", "#0F0F18"],
   ["#1A140C", "#0C0B18"], ["#231C13", "#141428"], ["#15110D", "#0E0E1A"], ["#110E0B", "#0B0B14"], ["#211A12", "#16162A"], ["#16120E", "#0F0F1C"],

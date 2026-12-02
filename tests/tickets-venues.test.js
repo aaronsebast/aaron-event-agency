@@ -77,3 +77,10 @@ test("website copies of the engine match agency/", () => {
   const fs = require("fs"), path = require("path");
   for (const f of ["core.js", "automation.js"]) assert.equal(fs.readFileSync(path.join(__dirname, "../docs/assets", f), "utf8"), fs.readFileSync(path.join(__dirname, "../agency", f), "utf8"), f);
 });
+
+test("every website translation row has all six languages", () => {
+  global.window = {}; require("../docs/assets/lang-data.js"); const D = global.window.LANG_DATA;
+  assert.deepEqual(D.order, ["lv", "ru", "uk", "de", "fr", "es"]);
+  for (const [en, row] of [...Object.entries(D.t), ...Object.entries(D.split)]) { assert.equal(row.length, 6, en); row.forEach(x => assert.ok(x && x.trim(), en)); }
+  for (const row of Object.values(D.split)) row.forEach(x => assert.match(x, /\*.+\*/));
+});

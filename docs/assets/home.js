@@ -2,9 +2,9 @@
 (function () {
   "use strict";
   const PLANS = {
-    essentials: { name: "Essentials", price: 290, blurb: "Club nights and smaller shows, up to 300 guests.", features: ["All 8 AI agents", "Ticket shop with a QR code per guest", "Riga venue directory and AI booking request", "Contract and rider reminders", "Manual, semi or fully automated"] },
-    studio: { name: "Studio", price: 590, blurb: "Concerts and bigger nights, up to 1,500 guests.", features: ["Everything in Essentials", "Sponsor pipeline with AI pitches", "Daily report and event-day final report", "Google Sheet ledger and Gmail sending", "Ticket shop in EN, LV and RU"] },
-    signature: { name: "Signature", price: 1190, blurb: "Large venues and multi-room events, up to 6,000 guests.", features: ["Everything in Studio", "Several stages and run-of-shows", "Direct WhatsApp line to the founder", "Custom agents (coming soon)", "Onboarding call"] },
+    essentials: { name: "Essentials", price: 99, blurb: "Club nights and smaller shows, up to 300 guests.", features: ["All 8 AI agents", "Ticket shop with a QR code per guest", "Riga venue directory and AI booking request", "Contract and rider reminders", "Manual, semi or fully automated"] },
+    studio: { name: "Studio", price: 199, blurb: "Concerts and bigger nights, up to 1,500 guests.", features: ["Everything in Essentials", "Sponsor pipeline with AI pitches", "Daily report and event-day final report", "Google Sheet ledger and Gmail sending", "Ticket shop in EN, LV and RU"] },
+    signature: { name: "Signature", price: 399, blurb: "Large venues and multi-room events, up to 6,000 guests.", features: ["Everything in Studio", "Several stages and run-of-shows", "Direct WhatsApp line to the founder", "Custom agents (coming soon)", "Onboarding call"] },
   };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   document.addEventListener("DOMContentLoaded", async () => {

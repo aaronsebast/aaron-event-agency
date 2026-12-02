@@ -27,6 +27,9 @@ AARON is set up as an AI event production agency based in **Riga, Latvia**. The 
   8. **Producer & reports**: approvals, outbox, the daily report and the event-day final report.
 - **Ticket shop** (`tickets.html?e=<event>`, in English, Latvian and Russian): every guest gets **their own ticket with a unique QR code**. The QR holds a signed link to `verify.html`, so any phone camera or Google Lens opens a page that says whether the ticket is valid. On the organiser's door device it also checks the ticket in, once. Buyers find their tickets again at `tickets.html?mine=1`.
 - **Admin portal**: every customer, order and automated message, plus integrations.
+- **Owner panel** (`owner.html`, private, not linked): orders, messages, customer workspaces and daily briefs from the Google Sheet, unlocked with the owner passphrase.
+- **Languages:** the website switches between English, Latvian, Russian, Ukrainian, German, French and Spanish (`assets/lang-data.js`).
+- **Daily emails** use the site's look: a dark card with an animated aurora header.
 
 **Try it:** open `app.html#/demo` (or "Try the demo dashboard" on the log-in page) to see the example event's dashboard. There are no shared demo passwords. The agency admin is created per browser at `app.html#/admin-setup`. Accounts and events are stored in the browser; see [SECURITY.md](SECURITY.md) for what that means.
 

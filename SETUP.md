@@ -118,10 +118,11 @@ Version 3 of the Apps Script changes how the website talks to it. **The website 
 2. Select everything in `Code.gs` and paste the new `apps_script/Code.gs` from this repo over it.
 3. Put your own values back at the top: `TOKEN` (the same as `SHEET_TOKEN` on GitHub) and `EMAIL_TO`. Leave `DEMO_MODE = true`: every email then goes to you (the owner), with the intended recipient in the subject, so no real artist, sponsor, guest or venue is ever emailed from the demo.
 4. Optional, for live AI on the website without putting a key in any browser: **Project Settings → Script properties → Add**: `GEMINI_API_KEY` = your Gemini key.
-5. Choose **setup** → **Run** and allow the permissions. It adds the tabs Orders, Messages, Finance and Workspaces, and a daily trigger at about 09:00 Riga time.
-6. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy.** The URL stays the same.
-7. On the website: log in → **Settings → Connections**. Paste only the web app URL and press **Save & test** (it should say *backend v3*), then switch on **Cloud automation**. A Gemini key typed there is kept for that browser tab only.
+5. For your private **owner panel** (`owner.html`, not linked anywhere on the site): add the script property `OWNER_PASSPHRASE` with a passphrase of at least 12 characters. Open `owner.html`, paste the web app URL and that passphrase, and you'll see every order, message, customer workspace and daily brief from the sheet, from any device. Five wrong tries lock it for 15 minutes.
+6. Choose **setup** → **Run** and allow the permissions. It adds the tabs Orders, Messages, Finance and Workspaces, and a daily trigger at about 09:00 Riga time.
+7. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy.** The URL stays the same.
+8. On the website: log in → **Settings → Connections**. Paste only the web app URL and press **Save & test** (it should say *backend v3*), then switch on **Cloud automation**. A Gemini key typed there is kept for that browser tab only.
 
 If you typed the secret word into the website before v3, change `TOKEN` in Code.gs and `SHEET_TOKEN` on GitHub to a new value: anything that was in a browser should be treated as seen.
 
-Without step 7, everything still works in the browser: messages are marked *Simulated* instead of being sent.
+Without step 8, everything still works in the browser: messages are marked *Simulated* instead of being sent.

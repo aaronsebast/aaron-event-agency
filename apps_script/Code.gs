@@ -22,6 +22,8 @@
  *     recipient in the subject. Nothing reaches artists, sponsors, guests or venues. Turn it off only
  *     once real accounts run on a proper server.
  *   - The Gemini key lives in Project Settings > Script properties as GEMINI_API_KEY, never in a page.
+ *   - The owner panel (owner.html) reads the sheet with its own passphrase: Script property OWNER_PASSPHRASE
+ *     (12+ characters). Wrong guesses lock the panel for 15 minutes after 5 tries.
  *
  * Setup (about 3 minutes):
  *   1) Paste this whole file over the old Code.gs.
@@ -102,8 +104,26 @@ function send_(to, subject, body, replyTo) {
   if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Gmail daily sending limit reached');
   if (DEMO_MODE && to !== recipient_()) { subject = '[Demo, intended for ' + to + '] ' + (subject || ''); to = recipient_(); replyTo = ''; }
   const msg = { to: to, subject: String(subject || AGENCY), body: String(body || ''), name: SENDER_NAME };
+  if (SEND_HTML) msg.htmlBody = mailHtml_(msg.subject, msg.body);
   if (replyTo && /@/.test(replyTo)) msg.replyTo = replyTo;
   MailApp.sendEmail(msg);
+}
+/* every email in the website's look: dark card, animated aurora header (GIF), links as buttons */
+function mailHtml_(subject, text) {
+  const e = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const F = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif", BASE = 'https://aaronsebast.github.io/aaron-event-agency/';
+  const body = e(text).replace(/(https?:\/\/[^\s<]+)/g, function (u) {
+    const label = /verify\.html/.test(u) ? 'Open ticket &amp; QR code' : /venue-reply\.html#[^.\s]+\.yes/.test(u) ? 'Approve booking' : /venue-reply\.html#[^.\s]+\.no/.test(u) ? 'Decline' : u.length > 48 ? u.slice(0, 45) + '…' : u;
+    return '<a href="' + u + '" style="display:inline-block;margin:4px 0;padding:9px 16px;border-radius:999px;background-color:#8B7DFF;background:linear-gradient(100deg,#FF5CC8,#8B7DFF,#3FE6E0);color:#0A0A12;font-weight:700;text-decoration:none">' + label + '</a>';
+  }).replace(/\n/g, '<br>');
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark light"></head><body style="margin:0;background:#07070C">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#07070C" style="background:#07070C;padding:24px 10px;font-family:' + F + '"><tr><td align="center">' +
+    '<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#11111B;border:1px solid #24243A;border-radius:20px;overflow:hidden">' +
+    '<tr><td style="line-height:0" bgcolor="#8B7DFF"><img src="' + BASE + 'assets/mail/aurora.gif" width="600" height="120" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>' +
+    '<tr><td style="padding:24px 30px 4px"><span style="display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:9px;background:#8B7DFF;color:#0A0A12;font-weight:800">A</span><span style="color:#F5F4FB;font-weight:800;letter-spacing:2px;padding-left:10px;vertical-align:middle">AARON</span></td></tr>' +
+    '<tr><td style="padding:14px 30px 4px;color:#F5F4FB;font-size:20px;font-weight:800;line-height:1.3">' + e(subject) + '</td></tr>' +
+    '<tr><td style="padding:10px 30px 30px;color:#CFCDE0;font-size:15px;line-height:1.6">' + body + '</td></tr></table>' +
+    '<div style="color:#6E6B86;font-size:11px;margin-top:14px">' + e(AGENCY) + (DEMO_MODE ? ' · demo mode' : '') + '</div></td></tr></table></body></html>';
 }
 function logMessage_(event, type, to, subject, status) { sheet_('Messages').appendRow([now_(), event || '', type || '', to || '', subject || '', status]); }
 
@@ -199,9 +219,10 @@ function doPost(e) {
   if (TOKEN.indexOf('CHANGE-ME') === 0) return json_({ ok: false, error: 'TOKEN is still CHANGE-ME in Code.gs' });
   const admin = !!body && body.token === TOKEN;
   const a = body && body.action;
-  const PUBLIC = ['ping', 'order', 'message', 'venueRequest', 'ai', 'saveWorkspace', 'loadWorkspace'];
+  const PUBLIC = ['ping', 'order', 'message', 'venueRequest', 'ai', 'saveWorkspace', 'loadWorkspace', 'owner'];
   if (!admin && PUBLIC.indexOf(a) < 0) return json_({ ok: false, error: 'this action needs the admin token (server only)' });
   if (!admin && !count_('pub', LIMITS.publicPerHour, 3600)) return json_({ ok: false, error: 'too many requests, try again later' });
+  if (a === 'owner') return json_(owner_(body.passphrase, admin));
   if (a === 'ai') {   // no lock needed: nothing is written
     if (!admin && !count_('ai', LIMITS.aiPerHour, 3600)) return json_({ ok: false, error: 'AI limit reached for this hour' });
     return json_(gemini_(body.prompt, !!body.json));
@@ -266,6 +287,30 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- owner panel (owner.html): everything in the sheet, for the owner only ---------- */
+function ownerOk_(pass) {
+  const want = PropertiesService.getScriptProperties().getProperty('OWNER_PASSPHRASE') || '';
+  if (want.length < 12) return { ok: false, error: 'Set the script property OWNER_PASSPHRASE (12+ characters) first.' };
+  const c = CacheService.getScriptCache(), fails = Number(c.get('owner-fails') || 0);
+  if (fails >= 5) return { ok: false, error: 'Too many wrong passphrases. Try again in 15 minutes.' };
+  const a = sha_('owner:' + String(pass || '')), b = sha_('owner:' + want); let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  if (diff) { c.put('owner-fails', String(fails + 1), 900); Utilities.sleep(800); return { ok: false, error: 'Wrong passphrase.' }; }
+  return { ok: true };
+}
+function rows_(name, n, cols) {
+  const sh = sheet_(name), last = sh.getLastRow(); if (last < 2) return [];
+  const from = Math.max(2, last - n + 1);
+  return sh.getRange(from, 1, last - from + 1, cols || sh.getLastColumn()).getDisplayValues().reverse();
+}
+function owner_(pass, admin) {
+  if (!admin) { const chk = ownerOk_(pass); if (!chk.ok) return chk; }
+  const ws = rows_('Workspaces', 200, 5).map(function (r) { return { id: r[0], updated: r[1], event: r[2], customer: r[3], cloud: r[4] }; });
+  return { ok: true, version: BACKEND_VERSION, demo: DEMO_MODE, to: recipient_(), quota: MailApp.getRemainingDailyQuota(), sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+    ai: !!PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'), orders: rows_('Orders', 200), messages: rows_('Messages', 200), briefs: rows_('Briefs', 30).map(function (r) { return [r[0], r[1], r[4]]; }),
+    ledger: rows_('Ledger', 60), workspaces: ws, at: now_() };
 }
 
 function doGet() { return json_({ ok: true, service: AGENCY + ' backend', version: BACKEND_VERSION }); }

@@ -3,6 +3,8 @@
    type, buttons and borders, and a live WebGL field on the public pages (assets/fx.js).
    Fonts are self-hosted (no third-party font requests): Syne for display, Inter for text. */
 
+/* numbers in display text use Inter: Syne digits are hard to read */
+@font-face{font-family:"AaronNum";src:url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations");font-weight:100 900;font-display:swap;unicode-range:U+0025,U+002B-002F,U+0030-003A,U+20AC}
 @font-face{font-family:"Syne";src:url("fonts/syne-latin-wght-normal.woff2") format("woff2-variations");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Syne";src:url("fonts/syne-latin-ext-wght-normal.woff2") format("woff2-variations");font-weight:400 800;font-display:swap;unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Inter";src:url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -20,7 +22,7 @@
   --aurora-soft:linear-gradient(135deg,rgba(255,92,200,.18),rgba(139,125,255,.16) 45%,rgba(63,230,224,.14));
   --ok:#43E0A0; --ok-bg:rgba(67,224,160,.12); --warn:#FFC266; --warn-bg:rgba(255,194,102,.12); --bad:#FF7A85; --bad-bg:rgba(255,122,133,.12); --info:#6CC4FF; --info-bg:rgba(108,196,255,.12);
   --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --display:"Syne","Inter",ui-sans-serif,system-ui,sans-serif;
+  --display:"AaronNum","Syne","Inter",ui-sans-serif,system-ui,sans-serif;
   --serif:var(--display);
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --r-sm:10px; --r:12px; --r-lg:20px; --r-xl:28px;
@@ -246,7 +248,7 @@ section.s{padding:clamp(64px,10vw,140px) 0;position:relative}
 .plan.feat{border:1px solid transparent;background:linear-gradient(var(--surface2),var(--surface2)) padding-box,var(--aurora) border-box;box-shadow:0 40px 80px -40px rgba(139,125,255,.6)}
 .plan .tag{position:absolute;top:-12px;left:28px}
 .plan .price{font-family:var(--display);font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1}
-.plan .price small{font-family:var(--sans);font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+.plan .price small{white-space:nowrap;font-family:var(--sans);font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
 .plan ul{list-style:none;margin:4px 0 8px;padding:0;font-size:15px}
 .plan li{display:flex;gap:10px;padding:6px 0;color:var(--ink2)}
 .plan li:before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:rgba(63,230,224,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%233FE6E0' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center no-repeat}
@@ -551,3 +553,29 @@ details.faq p{margin:12px 0 0;color:var(--ink2);max-width:760px}
 .sum{position:sticky;top:90px}
 @media (max-width:900px){.shop{grid-template-columns:1fr}.sum{position:static}}
 @media (max-width:520px){.tier{flex-wrap:wrap}.tier .info{flex-basis:100%}.tier .price{flex:1}}
+/* smoother motion: keep animated layers on the GPU and let finished reveals drop the hint */
+canvas.fx{transform:translateZ(0);backface-visibility:hidden}
+.reveal:not(.in),.split-word>span,.tilt,.btn-lg,.cursor-dot{will-change:transform}
+.reveal:not(.in){will-change:transform,opacity}
+.marquee .track{will-change:transform;transform:translateZ(0)}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* language switcher (lang.js) */
+.lang-sel{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 12px;border:1px solid var(--line2);border-radius:999px;color:var(--ink2);background:rgba(255,255,255,.03);cursor:pointer;margin-right:8px;transition:border-color .2s,background .2s}
+.lang-sel:hover,.lang-sel:focus-within{border-color:rgba(139,125,255,.6);background:rgba(139,125,255,.08)}
+.lang-sel select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:inherit;font:600 13px/1 var(--sans);letter-spacing:.02em;cursor:pointer;padding:0 14px 0 0;max-width:118px;outline:none}
+.lang-sel:after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.lang-sel select option{background:#11111B;color:#F5F4FB}
+@media (max-width:600px){.lang-sel{height:38px;padding:0 8px 0 10px;margin-right:6px}.lang-sel select{max-width:44px;font-size:12px;padding-right:10px}.lang-sel:after{right:8px}}
+.nav .links a,.brand small{white-space:nowrap}
+@media (max-width:1280px){.lang-sel select{max-width:52px}}
+/* longer translations: tighter nav, then fall back to the menu button earlier */
+html:not([lang="en"]) .nav .links{gap:18px}
+html:not([lang="en"]) .nav .links a{font-size:14px}
+@media (max-width:1240px){.nav .links{gap:18px}.nav .links a{font-size:14px}}
+@media (max-width:1180px){.nav .links{display:none}.nav .menu-btn{display:inline-grid}}
+@media (max-width:1500px){html:not([lang="en"]) .nav .links{display:none} html:not([lang="en"]) .nav .menu-btn{display:inline-grid}}
+
+/* mobile menu works at any width where the menu button shows */
+.mobile-menu.open{display:flex;flex-direction:column;gap:4px;position:fixed;inset:72px 0 auto;z-index:59;padding:12px 20px 22px;background:rgba(7,7,12,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.mobile-menu a{padding:12px 4px;font-size:18px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--line)}

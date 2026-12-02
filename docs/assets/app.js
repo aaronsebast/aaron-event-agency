@@ -92,11 +92,11 @@
 
   /* ---------- plans and modes ---------- */
   A.PLANS = {
-    essentials: { name: "Essentials", price: 290, per: "per event", up: 300, blurb: "For club nights and smaller shows up to 300 guests.",
+    essentials: { name: "Essentials", price: 99, per: "per event", up: 300, blurb: "For club nights and smaller shows up to 300 guests.",
       features: ["All 8 AI agents", "Your own ticket shop with a QR code per ticket", "Riga venue directory and AI booking request", "Contract and rider reminders", "Manual, semi or fully automated"] },
-    studio: { name: "Studio", price: 590, per: "per event", up: 1500, blurb: "For concerts and festivals-in-a-night up to 1,500 guests.",
+    studio: { name: "Studio", price: 199, per: "per event", up: 1500, blurb: "For concerts and festivals-in-a-night up to 1,500 guests.",
       features: ["Everything in Essentials", "Sponsor pipeline with AI pitches", "Daily report and event-day final report", "Google Sheet ledger and Gmail sending", "Promo drafts in English (Latvian and Russian coming soon)"] },
-    signature: { name: "Signature", price: 1190, per: "per event", up: 6000, blurb: "For large venues and multi-room events.",
+    signature: { name: "Signature", price: 399, per: "per event", up: 6000, blurb: "For large venues and multi-room events.",
       features: ["Everything in Studio", "Up to 6,000 guests", "Several stages and run-of-shows", "Direct WhatsApp line to the founder", "Custom agents (coming soon)"] },
   };
   A.VAT = 0.21;  // Latvian standard VAT rate (PVN)
@@ -291,7 +291,7 @@
 
   /* ---------- demo data: the example customer and event ---------- */
   A.ensureSeed = async () => {
-    if (A.store.get("aaron-seeded-v3", false) && A.customers().length) return;
+    if (A.store.get("aaron-seeded-v4", false) && A.customers().length) return;
     const D = A.clone(window.AARON_SEED);
     const contacts = { "DJ Kalns": ["Jonas Berg (manager)", "bookings@djkalns.example.com"], "Mira Vale": ["Mira Vale", "mira@miravale.example.com"], "Ostra Duo": ["Ilze Ostra", "hello@ostraduo.example.com"], "Lina K": ["Lina Krūmiņa", "lina@linak.example.com"] };
     D.bookings.forEach(b => { const c = contacts[b.act] || []; b.contact_name = c[0] || b.act; b.email = c[1] || ""; b.phone = ""; b.travel = /not booked/i.test(b.travel) ? "Flight from Berlin needed" : b.travel;
@@ -340,9 +340,9 @@
     A.store.set(A.wsKey(id), ws);
     const hash = await A.hashPass(A.rand(24));   // demo account opens with the "Try the demo" button; no shared password
     const list = A.customers().filter(c => c.id !== cid);
-    list.unshift({ id: cid, username: "client", name: "Aaron Sebastian", email: "aaron.producer@example.com", company: "Northern Lights Productions (example)", phone: "", plan: "studio", wsId: id, passHash: hash, created: "2026-10-20", paid: { method: "Visa •••• 4242", amount: 590 * 1.21, at: "2026-10-20" }, demo: true });
+    list.unshift({ id: cid, username: "client", name: "Aaron Sebastian", email: "aaron.producer@example.com", company: "Northern Lights Productions (example)", phone: "", plan: "studio", wsId: id, passHash: hash, created: "2026-10-20", paid: { method: "Visa •••• 4242", amount: A.PLANS.studio.price * (1 + A.VAT), at: "2026-10-20" }, demo: true });
     A.saveCustomers(list);
-    A.store.set("aaron-seeded-v3", true);
+    A.store.set("aaron-seeded-v4", true);
   };
 
   /* ---------- new customer: build a full workspace from the onboarding answers ---------- */

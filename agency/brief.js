@@ -23,35 +23,53 @@ function compose({ D, R, out, ledger, today, mode, dashboardUrl, sheetUrl }) {
     ...(sheetUrl ? ["Ledger: " + sheetUrl] : []), ...(dashboardUrl ? ["Dashboard: " + dashboardUrl] : []), "", "Your Event Producer",
   ].join("\n");
 
+  // Email in the website's "Afterglow" look: dark card, aurora colours, an animated header (GIF works in
+  // Gmail, Outlook and Apple Mail) and a pulsing live dot where the mail app supports CSS animation.
+  const BASE = "https://aaronsebast.github.io/aaron-event-agency/";
+  const C = { bg: "#07070C", card: "#11111B", line: "#24243A", ink: "#F5F4FB", ink2: "#CFCDE0", muted: "#A3A0BA", pink: "#FF5CC8", violet: "#8B7DFF", cyan: "#3FE6E0", lime: "#B6F36A" };
+  const F = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   const S = {
-    wrap: "background:#0D0B09;padding:28px 12px;font-family:Georgia,'Times New Roman',serif",
-    card: "max-width:640px;margin:0 auto;background:#F6F0E3;color:#2A231B;border:1px solid #CBBE9F",
-    h4: "font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8A6A2E;margin:22px 0 8px",
-    li: "margin:5px 0;font-size:16px;line-height:1.5",
+    h4: `font-family:${F};font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;margin:26px 0 10px`,
+    li: `margin:7px 0;font-size:15px;line-height:1.55;color:${C.ink2}`,
   };
-  const list = items => `<ul style="padding-left:20px;margin:0">${items.map(i => `<li style="${S.li}">${i}</li>`).join("")}</ul>`;
-  const html = `<div style="${S.wrap}"><div style="${S.card}">
-  <div style="text-align:center;padding:30px 24px 14px">
-    <div style="display:inline-block;width:46px;height:46px;line-height:46px;border:1px solid #A8874A;border-radius:50%;font-size:24px;color:#8A6A2E">A</div>
-    <div style="font-size:20px;letter-spacing:5px;margin-top:8px">AARON</div>
-    <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:3px;color:#7C705E;text-transform:uppercase">AI Event Production Agency</div>
-  </div>
-  <div style="padding:6px 32px 32px;font-size:17px;line-height:1.55">
-    <p style="margin:0 0 12px">Good morning Aaron,</p>
-    <p style="margin:0 0 16px;font-size:21px;font-style:italic;line-height:1.35;color:#3A2E20">${esc(pm ? pm.headline : "The Producer's review failed today, so here are the raw numbers only.")}</p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #D9CCB0;border-bottom:1px solid #D9CCB0;margin:6px 0 4px"><tr>
-      ${nums.map(([v, l]) => `<td align="center" style="padding:12px 4px"><div style="font-size:24px">${esc(v)}</div><div style="font-family:Arial,sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#7C705E">${esc(l)}</div></td>`).join("")}
-    </tr></table>
-    ${pm ? `<div style="${S.h4}">How today's findings connect</div>${list((pm.links || []).map(esc))}
-    <div style="${S.h4}">What needs doing</div>${list((pm.next_actions || []).map(a => `<b>${esc(a.due)}</b> · ${esc(a.action)} <i style="color:#7C705E">(${esc(a.owner)})</i>`))}
-    <div style="${S.h4}">Risks I'm watching</div>${list((pm.risks || []).map(esc))}` : ""}
-    ${flagged.length ? `<div style="${S.h4}">Held back for your review</div>${list(flagged.map(f => `${esc(f.agent)}: ${esc(noteFor(f))}`))}` : ""}
-    <p style="margin:24px 0 0;font-family:Arial,sans-serif;font-size:13px">
-      ${sheetUrl ? `<a href="${esc(sheetUrl)}" style="color:#8A6A2E">Open the ledger</a>` : ""}${sheetUrl && dashboardUrl ? " &nbsp;·&nbsp; " : ""}${dashboardUrl ? `<a href="${esc(dashboardUrl)}" style="color:#8A6A2E">Open the dashboard</a>` : ""}
-    </p>
-    <p style="margin:22px 0 0;font-style:italic">With care,<br>Your Event Producer</p>
-  </div></div>
-  <p style="text-align:center;font-family:Arial,sans-serif;font-size:11px;color:#6F6656;margin:14px 0 0">Sent automatically by the AARON agency · ${esc(E.name)} is a fictional example event</p></div>`;
+  const heads = [["How today's findings connect", C.cyan], ["What needs doing", C.pink], ["Risks I'm watching", C.lime], ["Held back for your review", C.violet]];
+  const head = (t, c) => `<div style="${S.h4};color:${c}"><span style="display:inline-block;width:18px;height:2px;background:${c};vertical-align:middle;margin-right:8px"></span>${t}</div>`;
+  const list = (items, c) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${items.map(i => `<tr><td width="18" valign="top" style="padding-top:13px"><div style="width:6px;height:6px;border-radius:3px;background:${c}"></div></td><td style="${S.li}">${i}</td></tr>`).join("")}</table>`;
+  const numCols = [C.pink, C.violet, C.cyan, C.lime];
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light">
+<style>@keyframes aaronpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}@keyframes aaronrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.aaron-live{animation:aaronpulse 1.6s ease-in-out infinite}.aaron-rise{animation:aaronrise .9s ease-out both}a{color:${C.cyan}}</style></head>
+<body style="margin:0;padding:0;background:${C.bg}">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="${C.bg}" style="background:${C.bg};padding:24px 10px;font-family:${F}"><tr><td align="center">
+  <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:${C.card};border:1px solid ${C.line};border-radius:20px;overflow:hidden">
+    <tr><td style="line-height:0;background:linear-gradient(100deg,${C.pink},${C.violet} 38%,${C.cyan} 72%,${C.lime})" bgcolor="${C.violet}"><img src="${BASE}assets/mail/aurora.gif" width="600" height="120" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
+    <tr><td style="padding:26px 30px 6px">
+      <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+        <td width="38" height="38" align="center" bgcolor="${C.violet}" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,${C.pink},${C.violet},${C.cyan});color:#0A0A12;font-weight:800;font-size:18px">A</td>
+        <td style="padding-left:12px"><div style="color:${C.ink};font-size:17px;font-weight:800;letter-spacing:2px">AARON</div><div style="color:${C.muted};font-size:11px;letter-spacing:.3px">AI event production · Riga</div></td>
+        <td style="padding-left:16px"><span class="aaron-live" style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${C.lime}"></span><span style="color:${C.muted};font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding-left:6px">${esc(dayName)}</span></td>
+      </tr></table>
+    </td></tr>
+    <tr><td class="aaron-rise" style="padding:18px 30px 4px">
+      <div style="color:${C.muted};font-size:14px;margin:0 0 8px">Good morning Aaron,</div>
+      <div style="color:${C.ink};font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.4px;margin:0 0 20px">${esc(pm ? pm.headline : "The Producer's review failed today, so here are the raw numbers only.")}</div>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+        ${nums.map(([v, l], i) => `<td width="25%" style="padding:0 4px 0 ${i ? 4 : 0}px"><div style="background:#171725;border:1px solid ${C.line};border-radius:14px;padding:14px 10px;text-align:center"><div style="color:${numCols[i]};font-size:22px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums">${esc(v)}</div><div style="color:${C.muted};font-size:10px;letter-spacing:1.4px;text-transform:uppercase;margin-top:4px">${esc(l)}</div></div></td>`).join("")}
+      </tr></table>
+    </td></tr>
+    <tr><td style="padding:4px 30px 28px">
+      ${pm ? `${head(...heads[0])}${list((pm.links || []).map(esc), C.cyan)}
+      ${head(...heads[1])}${list((pm.next_actions || []).map(a => `<b style="color:${C.ink}">${esc(a.due)}</b> · ${esc(a.action)} <span style="color:${C.muted}">(${esc(a.owner)})</span>`), C.pink)}
+      ${head(...heads[2])}${list((pm.risks || []).map(esc), C.lime)}` : ""}
+      ${flagged.length ? `${head(...heads[3])}${list(flagged.map(f => `<b style="color:${C.ink}">${esc(f.agent)}</b>: ${esc(noteFor(f))}`), C.violet)}` : ""}
+      <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:28px"><tr>
+        ${dashboardUrl ? `<td style="padding-right:10px"><a href="${esc(dashboardUrl)}" style="display:inline-block;padding:13px 22px;border-radius:999px;background:linear-gradient(100deg,${C.pink},${C.violet},${C.cyan});background-color:${C.violet};color:#0A0A12;font-weight:700;font-size:14px;text-decoration:none">Open the dashboard →</a></td>` : ""}
+        ${sheetUrl ? `<td><a href="${esc(sheetUrl)}" style="display:inline-block;padding:12px 20px;border-radius:999px;border:1px solid ${C.line};color:${C.ink};font-weight:600;font-size:14px;text-decoration:none">Open the ledger</a></td>` : ""}
+      </tr></table>
+      <div style="color:${C.ink2};font-size:14px;margin-top:26px">With care,<br><b style="color:${C.ink}">Your Event Producer</b></div>
+    </td></tr>
+  </table>
+  <div style="color:#6E6B86;font-size:11px;margin-top:14px;font-family:${F}">Sent automatically by the AARON agency · ${esc(E.name)} is a fictional example event</div>
+</td></tr></table></body></html>`;
   return { subject, html, text };
 }
 
