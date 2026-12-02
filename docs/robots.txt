@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /aaron-event-agency/app.html
+Disallow: /aaron-event-agency/verify.html
+Disallow: /aaron-event-agency/venue-reply.html
+Sitemap: https://aaronsebast.github.io/aaron-event-agency/sitemap.xml

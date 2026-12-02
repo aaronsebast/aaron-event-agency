@@ -1,5 +1,5 @@
 /**
- * AARON AI Event Production Agency: Google Apps Script backend (version 2).
+ * AARON AI Event Production Agency: Google Apps Script backend (version 3).
  *
  * One file to paste into Extensions > Apps Script of your ledger spreadsheet. It does five things:
  *   1. Ledger + morning brief for the GitHub agency run         (actions: log, brief)
@@ -12,9 +12,21 @@
  *      an urgent alert after 2, sponsor follow-ups, the daily
  *      report and the event-day final report.
  *
+ * Security model (v3):
+ *   - TOKEN is the ADMIN secret. Only the GitHub Actions run uses it (SHEET_TOKEN secret). Never type it
+ *     into a website: browsers no longer send it, and anything in a browser can be read by its user.
+ *   - Browsers may only call a few public actions (ping, order, message, venueRequest, ai and their own
+ *     workspace), each rate-limited. Workspaces need their own random key, so nobody can read or
+ *     overwrite someone else's.
+ *   - DEMO_MODE (on by default) sends EVERY email to EMAIL_TO / the sheet owner, with the intended
+ *     recipient in the subject. Nothing reaches artists, sponsors, guests or venues. Turn it off only
+ *     once real accounts run on a proper server.
+ *   - The Gemini key lives in Project Settings > Script properties as GEMINI_API_KEY, never in a page.
+ *
  * Setup (about 3 minutes):
  *   1) Paste this whole file over the old Code.gs.
- *   2) Set TOKEN (same as the SHEET_TOKEN secret on GitHub and the secret word on the website) and EMAIL_TO.
+ *   2) Set TOKEN (same as the SHEET_TOKEN secret on GitHub) and EMAIL_TO. Optional: add the script
+ *      property GEMINI_API_KEY so the website's AI assistant and booking emails use live AI.
  *   3) Choose "setup" in the toolbar and press Run. Allow the permissions.
  *   4) Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy. The URL stays the same.
  *
@@ -23,13 +35,15 @@
  */
 
 // ---- settings ------------------------------------------------------------------------------
-const TOKEN = 'CHANGE-ME-to-a-long-random-secret';   // same value as SHEET_TOKEN on GitHub
+const TOKEN = 'CHANGE-ME-to-a-long-random-secret';   // ADMIN secret: same value as SHEET_TOKEN on GitHub, nowhere else
+const DEMO_MODE = true;                               // true = every email goes to EMAIL_TO / the sheet owner only
 const EMAIL_TO = '';                                  // empty = the Google account that owns this sheet
 const SEND_HTML = true;                               // false = plain-text brief (use it if your mail provider is strict)
 const SENDER_NAME = 'AARON Event Agency';
 const AGENCY = 'AARON AI Event Production Agency';
 const TZ = 'Europe/Riga';
-const BACKEND_VERSION = 2;
+const BACKEND_VERSION = 3;
+const LIMITS = { publicPerHour: 120, mailPerHour: 30, aiPerHour: 60, perRecipientPerDay: 3 };
 // --------------------------------------------------------------------------------------------
 
 const TABS = {
@@ -86,6 +100,7 @@ function sendTestEmail() {
 
 function send_(to, subject, body, replyTo) {
   if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Gmail daily sending limit reached');
+  if (DEMO_MODE && to !== recipient_()) { subject = '[Demo, intended for ' + to + '] ' + (subject || ''); to = recipient_(); replyTo = ''; }
   const msg = { to: to, subject: String(subject || AGENCY), body: String(body || ''), name: SENDER_NAME };
   if (replyTo && /@/.test(replyTo)) msg.replyTo = replyTo;
   MailApp.sendEmail(msg);
@@ -151,15 +166,49 @@ function dailyAutomation() {
 }
 
 /* ---------- web app ---------- */
+function count_(key, limit, seconds) {
+  const c = CacheService.getScriptCache(), n = Number(c.get(key) || 0);
+  if (n >= limit) return false; c.put(key, String(n + 1), seconds); return true;
+}
+function sha_(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
+function wsKeyOk_(id, key) {
+  if (!id || !key || String(key).length < 16) return false;
+  const p = PropertiesService.getScriptProperties(), have = p.getProperty('wskey:' + id), h = sha_(key);
+  if (!have) { p.setProperty('wskey:' + id, h); return true; }   // first save claims the workspace
+  return have === h;
+}
+function gemini_(prompt, json) {
+  const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!key) return { ok: false, error: 'no GEMINI_API_KEY script property' };
+  const models = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+  for (let i = 0; i < models.length; i++) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: String(prompt).slice(0, 12000) }] }], generationConfig: json ? { temperature: 0.6, maxOutputTokens: 1500, responseMimeType: 'application/json' } : { temperature: 0.6, maxOutputTokens: 1500 } }) });
+    if (r.getResponseCode() !== 200) continue;
+    const d = JSON.parse(r.getContentText()), parts = (((d.candidates || [])[0] || {}).content || {}).parts || [];
+    const text = parts.map(function (p) { return p.text || ''; }).join('').trim();
+    if (text) return { ok: true, text: text, model: models[i] };
+  }
+  return { ok: false, error: 'Gemini did not answer' };
+}
+
 function doPost(e) {
   let body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'body is not JSON' }); }
   if (TOKEN.indexOf('CHANGE-ME') === 0) return json_({ ok: false, error: 'TOKEN is still CHANGE-ME in Code.gs' });
-  if (!body || body.token !== TOKEN) return json_({ ok: false, error: 'wrong token: the secret word must match TOKEN in Code.gs' });
+  const admin = !!body && body.token === TOKEN;
+  const a = body && body.action;
+  const PUBLIC = ['ping', 'order', 'message', 'venueRequest', 'ai', 'saveWorkspace', 'loadWorkspace'];
+  if (!admin && PUBLIC.indexOf(a) < 0) return json_({ ok: false, error: 'this action needs the admin token (server only)' });
+  if (!admin && !count_('pub', LIMITS.publicPerHour, 3600)) return json_({ ok: false, error: 'too many requests, try again later' });
+  if (a === 'ai') {   // no lock needed: nothing is written
+    if (!admin && !count_('ai', LIMITS.aiPerHour, 3600)) return json_({ ok: false, error: 'AI limit reached for this hour' });
+    return json_(gemini_(body.prompt, !!body.json));
+  }
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
-    const a = body.action;
-    if (a === 'ping') return json_({ ok: true, sheet: SpreadsheetApp.getActiveSpreadsheet().getName(), to: recipient_(), version: BACKEND_VERSION, quota: MailApp.getRemainingDailyQuota() });
+    if (a === 'ping') return json_({ ok: true, sheet: SpreadsheetApp.getActiveSpreadsheet().getName(), version: BACKEND_VERSION, demo: DEMO_MODE, ai: !!PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'), to: admin ? recipient_() : undefined, quota: admin ? MailApp.getRemainingDailyQuota() : undefined });
     if (a === 'log') {
       const rows = (body.rows || []).filter(function (r) { return Array.isArray(r) && r.length === 4; }).map(function (r) { return r.map(String); });
       if (!rows.length) return json_({ ok: false, error: 'no valid rows' });
@@ -170,24 +219,30 @@ function doPost(e) {
       const to = recipient_(), subject = String(body.subject || AGENCY + ' brief');
       if (SEND_HTML) MailApp.sendEmail({ to: to, subject: subject, name: SENDER_NAME, htmlBody: String(body.html || ''), body: String(body.text || '') });
       else MailApp.sendEmail(to, subject, String(body.text || ''));
-      sheet_('Briefs').appendRow([String(body.date || ''), subject, String(body.text || '').slice(0, 45000), to, new Date()]);
-      return json_({ ok: true, to: to });
+      sheet_('Briefs').appendRow([String(body.date || ''), subject, String(body.text || '').slice(0, 45000), 'owner', new Date()]);
+      return json_({ ok: true });   // the recipient address is not echoed back, so it never lands in public run files
     }
-    if (a === 'message') {
-      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(body.to || ''))) return json_({ ok: false, error: 'invalid recipient' });
-      send_(body.to, body.subject, body.body, body.replyTo);
-      logMessage_(body.event, body.kind, body.to, body.subject, 'Sent');
-      return json_({ ok: true });
+    if (a === 'message' || a === 'venueRequest') {
+      const to = a === 'venueRequest' ? recipient_() : String(body.to || '');
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)) return json_({ ok: false, error: 'invalid recipient' });
+      if (!admin && !DEMO_MODE) return json_({ ok: false, error: 'browsers may only send in demo mode' });
+      if (!admin && !count_('mail', LIMITS.mailPerHour, 3600)) return json_({ ok: false, error: 'mail limit reached for this hour' });
+      send_(to, body.subject, body.body, body.replyTo);
+      logMessage_(body.event, a === 'venueRequest' ? 'venue' : body.kind, DEMO_MODE ? 'owner (demo for ' + to + ')' : to, body.subject, 'Sent');
+      return json_({ ok: true, demoRouted: DEMO_MODE });
     }
     if (a === 'order') {
       const o = body.order || {}, b = o.buyer || {}, items = (o.items || []).map(function (i) { return i.qty + ' x ' + i.tier; }).join(', ');
       sheet_('Orders').appendRow([now_(), body.event || '', o.code || '', b.name || '', b.email || '', items, o.method || '', Number(o.total) || 0, (o.status || 'paid') + (o.demo ? ' (demo)' : '')]);
-      if (/@/.test(b.email || '')) {
-        send_(b.email, 'Your tickets: ' + body.event + ' (' + o.code + ')',
+      const email = String(b.email || '').toLowerCase();
+      if (/@/.test(email) && count_('rcpt:' + sha_(email), LIMITS.perRecipientPerDay, 86400) && count_('mail', LIMITS.mailPerHour, 3600)) {
+        const links = (o.links || []).slice(0, 10).map(function (l, i) { return 'Ticket ' + (i + 1) + ': ' + String(l).slice(0, 600); }).join('\n');
+        send_(email, 'Your tickets: ' + body.event + ' (' + o.code + ')',
           'Hi ' + String(b.name || '').split(' ')[0] + ',\n\nThank you for your order. You are going to ' + body.event + '!\n\n' +
           'Order: ' + o.code + '\nTickets: ' + items + '\nPaid: EUR ' + Number(o.total || 0).toFixed(2) + ' (' + o.method + ')\n\n' +
-          'When: ' + body.date + ', doors ' + body.doors + '\nWhere: ' + body.venue + ', Riga\n\nShow this order code at the door. ID is checked (18+).\n\nSee you there,\n' + body.event + '\n\n(This is a prototype: no payment was taken.)');
-        logMessage_(body.event, 'ticket', b.email, 'Your tickets: ' + o.code, 'Sent');
+          'When: ' + body.date + ', doors ' + body.doors + '\nWhere: ' + body.venue + '\n\n' + (links ? 'Open each ticket and its QR code:\n' + links + '\n\n' : '') +
+          'ID is checked at the door (18+).\n\nSee you there,\n' + body.event + '\n\n(This is a prototype: no payment was taken.)');
+        logMessage_(body.event, 'ticket', DEMO_MODE ? 'owner (demo)' : email, 'Your tickets: ' + o.code, 'Sent');
       }
       return json_({ ok: true });
     }
@@ -196,8 +251,17 @@ function doPost(e) {
       if (rows.length) fin.getRange(fin.getLastRow() + 1, 1, rows.length, 5).setValues(rows);
       return json_({ ok: true, added: rows.length });
     }
-    if (a === 'saveWorkspace') { if (!body.workspace || !body.workspace.id) return json_({ ok: false, error: 'no workspace' }); saveWs_(body.workspace); return json_({ ok: true }); }
-    if (a === 'loadWorkspace') { return json_({ ok: true, workspace: loadWs_(String(body.id || '')) }); }
+    if (a === 'saveWorkspace') {
+      if (!body.workspace || !body.workspace.id) return json_({ ok: false, error: 'no workspace' });
+      if (!admin && !wsKeyOk_(body.workspace.id, body.wsKey)) return json_({ ok: false, error: 'wrong workspace key' });
+      if (JSON.stringify(body.workspace).length > 2000000) return json_({ ok: false, error: 'workspace too large' });
+      saveWs_(body.workspace); return json_({ ok: true });
+    }
+    if (a === 'loadWorkspace') {
+      const id = String(body.id || '');
+      if (!admin && !wsKeyOk_(id, body.wsKey)) return json_({ ok: false, error: 'wrong workspace key' });
+      return json_({ ok: true, workspace: loadWs_(id) });
+    }
     return json_({ ok: false, error: 'unknown action' });
   } catch (err) {
     return json_({ ok: false, error: String(err) });

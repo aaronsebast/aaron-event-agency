@@ -73,7 +73,7 @@ async function main() {
   try { sent = await postSheet({ action: "brief", subject: brief.subject, html: brief.html, text: brief.text, date: reportDate }); }
   catch (e) { sent = { ok: false, error: e.message }; }
   const briefStatus = sent.skipped ? "Not sent (no sheet connected)" : sent.ok ? "Sent" : "Failed: " + sent.error;
-  ledger.push({ ts: stamp(), agent: "Event Producer", task: `Producer's brief emailed${sent.to ? " to " + sent.to : ""}`, status: briefStatus, id: "pm" });
+  ledger.push({ ts: stamp(), agent: "Event Producer", task: "Producer's brief emailed to the owner", status: briefStatus, id: "pm" });
   say("Event Producer", "brief: " + briefStatus);
 
   let logged = { ok: false, skipped: true };

@@ -12,7 +12,10 @@
     const [area, page, arg] = parts;
     if (!area) { location.replace(P.s ? (P.s.role === "admin" && !P.s.viewAs ? "#/a" : "#/c") : "#/login"); return; }
     if (area === "login") return P.s ? (location.hash = P.s.role === "admin" ? "#/a" : "#/c") : viewLogin();
-    if (area === "buy") return viewBuy(page);
+    if (area === "demo") { if (A.demoLogin()) { P.ws = null; location.replace("#/c"); } else location.replace("#/login"); return; }
+    if (area === "admin-setup") return viewAdminSetup();
+    if (area === "forgot") return viewForgot();
+    if (area === "buy") { if (page === "v" && arg) { const st = B.get(); st.ev.venueId = arg; const v = window.VENUES && VENUES.byId(arg); if (v) prefillVenue(st, v); B.set(st); location.replace("#/buy"); return; } return viewBuy(page); }
     if (area === "logout") { A.session.clear(); location.hash = "#/login"; return; }
     if (!P.s) { location.hash = "#/login"; return; }
     if (area === "a") { if (P.s.role !== "admin") { location.hash = "#/c"; return; } return viewAdmin(page || "", arg); }
@@ -48,7 +51,7 @@
     const daysTo = A.days(A.today(ws), E.date);
     const adminView = P.s.role === "admin";
     $("#view").innerHTML = `
-    ${adminView ? `<div style="background:var(--ink);color:#fff;padding:9px 20px;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>Admin view of <b>${esc(P.cust.name)}</b>'s dashboard</span><span class="spacer"></span><a class="btn btn-xs btn-secondary" style="background:#fff" href="#/a/customers">Back to admin</a></div>` : ""}
+    ${adminView ? `<div class="demo-ribbon" style="position:static"><span>Admin view of <b>${esc(P.cust.name)}</b>'s dashboard</span><span class="spacer"></span><a class="btn btn-xs btn-secondary" href="#/a/customers">Back to admin</a></div>` : ""}
     <div class="app">
       <aside class="side"><div class="top"><a class="brand" href="#/c"><span class="mark">A</span><span>AARON<small>${esc(A.PLANS[ws.plan]?.name || "")} plan</small></span></a></div>
         <div class="ev-switch"><b>${esc(E.name)}</b><small>${esc(nice(E.date))} · ${esc(E.venue)} · ${daysTo >= 0 ? daysTo + " days to go" : "event passed"}</small></div>
@@ -67,37 +70,91 @@
     window.scrollTo(0, 0);
   };
 
-  /* ---------- login ---------- */
+  /* ---------- login, demo, admin setup ---------- */
+  const authArt = () => `<div class="art"><canvas class="fx" id="authFx" aria-hidden="true"></canvas><a class="brand" href="index.html" style="position:relative"><span class="mark">A</span><span>AARON<small>AI event production · Riga</small></span></a>
+        <blockquote style="position:relative">"Twenty-one days to go.<br><span class="it">Here's what needs you today.</span>"</blockquote><div class="muted small" style="position:relative">Your eight agents worked through the night.</div></div>`;
+  const authFx = () => { const c = $("#authFx"); if (c && window.FX) FX.field(c, { intensity: .8 }); };
   function viewLogin() {
-    $("#view").innerHTML = `<div class="auth">
-      <div class="art"><a class="brand" href="index.html"><span class="mark">A</span><span>AARON<small>AI event production · Riga</small></span></a>
-        <blockquote>"Twenty-one days to go.<br><span class="it">Here's what needs you today.</span>"</blockquote><div class="muted small">Your eight agents worked through the night.</div></div>
+    $("#view").innerHTML = `<div class="auth">${authArt()}
       <div class="form"><div class="box">
         <h2 style="font-size:36px">Welcome back</h2><p class="muted" style="margin:8px 0 26px">Log in to your event dashboard.</p>
         <form id="lf" novalidate class="stack">
           <div class="field"><label for="lu">Email or username</label><input id="lu" autocomplete="username" required></div>
           <div class="field"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required></div>
-          <label class="check"><input type="checkbox" id="lk"> Keep me signed in on this device</label>
+          <div class="row" style="justify-content:space-between"><label class="check"><input type="checkbox" id="lk"> Keep me signed in on this device</label><a class="small" href="#/forgot">Forgot password?</a></div>
           <div class="msg bad" id="lerr" role="alert"></div>
           <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Log in</button>
         </form>
+        <div class="callout demo" style="margin-top:22px"><b>Just looking?</b> Open the example event's dashboard. No account or password needed, and nothing leaves this browser.<div style="margin-top:12px"><a class="btn btn-secondary" href="#/demo">Try the demo dashboard</a></div></div>
         <p class="small muted center" style="margin-top:18px">New here? <a href="#/buy">Choose a plan and set up your event</a></p>
-        <div class="callout" style="margin-top:22px"><b>Prototype accounts.</b> Customer: <span class="mono">client</span> / <span class="mono">client123</span>. Admin: <span class="mono">admin</span> / <span class="mono">admin123</span>. Accounts you create are saved in this browser only.</div>
-        <p class="tiny center" style="margin-top:16px"><a href="index.html">← Back to the website</a></p>
+        <p class="tiny center muted" style="margin-top:16px"><a href="index.html">← Back to the website</a> · <a href="#/admin-setup">Agency admin</a></p>
       </div></div></div>`;
+    authFx();
+    const lockMsg = () => { const n = A.loginLocked(); if (n) $("#lerr").textContent = `Too many tries. Wait ${n > 90 ? Math.ceil(n / 60) + " minutes" : n + " seconds"} and try again.`; return n; };
+    lockMsg();
     $("#lf").addEventListener("submit", async e => {
-      e.preventDefault();
-      const s = await A.login($("#lu").value, $("#lp").value);
-      if (!s) { $("#lerr").textContent = "That email or username and password don't match."; return; }
+      e.preventDefault(); if (lockMsg()) return;
+      const btn = e.submitter || $("#lf button[type=submit]"); btn.disabled = true;
+      const s = await A.login($("#lu").value, $("#lp").value); btn.disabled = false;
+      if (!s) { if (!lockMsg()) $("#lerr").textContent = "That email or username and password don't match."; return; }
       A.session.set(s, $("#lk").checked); P.ws = null; location.hash = s.role === "admin" ? "#/a" : "#/c";
     });
     setTimeout(() => $("#lu")?.focus(), 30);
+  }
+  function viewForgot() {
+    $("#view").innerHTML = `<div class="auth">${authArt()}<div class="form"><div class="box">
+      <h2 style="font-size:34px">Forgot your password?</h2>
+      <p class="muted" style="margin:10px 0 18px">In this prototype accounts live only in this browser, so there's no reset email yet. Message AARON on WhatsApp and we'll help you get back in. A real launch adds email reset links.</p>
+      <div class="row"><a class="btn btn-primary" href="https://wa.me/37125449941?text=${encodeURIComponent("Hi AARON, I can't log in to my dashboard.")}" target="_blank" rel="noopener">Message AARON on WhatsApp</a><a class="btn btn-secondary" href="#/login">Back to log in</a></div></div></div></div>`;
+    authFx();
+  }
+  function viewAdminSetup() {
+    const exists = A.adminExists();
+    $("#view").innerHTML = `<div class="auth">${authArt()}<div class="form"><div class="box">
+      <h2 style="font-size:34px">Agency admin</h2>
+      ${exists ? `<p class="muted" style="margin:10px 0 18px">An admin passphrase is already set in this browser. Log in with the username <span class="mono">admin</span> and that passphrase.</p><a class="btn btn-primary" href="#/login">Go to log in</a>`
+        : `<p class="muted" style="margin:10px 0 18px">No admin exists in this browser yet. Choose a passphrase of at least 10 characters. It's stored here only as a salted hash; there is no default admin password.</p>
+      <form id="af" class="stack" novalidate><div class="field"><label for="ap1">Admin passphrase</label><input id="ap1" type="password" autocomplete="new-password"></div><div class="field"><label for="ap2">Repeat it</label><input id="ap2" type="password" autocomplete="new-password"></div><div class="msg bad" id="aerr" role="alert"></div><button class="btn btn-primary btn-lg" type="submit">Create admin</button></form>`}
+      <p class="tiny muted" style="margin-top:18px">This prototype keeps accounts in the browser, so whoever controls this browser controls its admin. A real launch moves accounts to a server.</p></div></div></div>`;
+    authFx();
+    $("#af")?.addEventListener("submit", async e => {
+      e.preventDefault(); const a = $("#ap1").value, b = $("#ap2").value, issue = A.passIssue(a);
+      if (issue) { $("#aerr").textContent = issue; return; } if (a !== b) { $("#aerr").textContent = "The two passphrases don't match."; return; }
+      if (A.adminExists()) { location.hash = "#/login"; return; }
+      await A.setAdmin(a); A.session.set({ role: "admin", name: "Agency admin", user: "admin" }); A.toast("Admin created", "Signed in as admin."); location.hash = "#/a";
+    });
+  }
+
+  /* ---------- venue picker (directory in venues.js) ---------- */
+  const venueRow = (v, current) => `<button type="button" class="list-item vpick ${v.id === current ? "on" : ""}" data-vpick="${esc(v.id)}" style="width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer">
+      <div class="ic">${{ club: "◆", bar: "◇", pub: "◈", hall: "▣", outdoor: "✿", arena: "◎" }[v.type] || "•"}</div><div class="body"><b>${esc(v.name)}</b> ${v.kind === "sample" ? '<span class="badge demo">Sample</span>' : ""}<p>${esc(VENUES.TYPES[v.type])} · ${esc(v.area)} · up to ${v.capacity.toLocaleString("en-US")}${v.capSource === "AARON estimate" ? " (est.)" : ""}</p></div>
+      <div style="text-align:right;white-space:nowrap"><b>${VENUES.rateText(v)}</b><div class="tiny muted">${esc(VENUES.rateLabel(v))}</div></div></button>`;
+  P.venuePicker = ({ cap = 0, current = "", onPick }) => {
+    let type = "";
+    A.modal("Choose a venue in Riga", `<p class="small muted" style="margin-top:0">Rents are guide prices: estimates for listed venues and made-up numbers for sample ones. The venue confirms the real price when it answers.</p>
+      <div class="vfilters" style="margin:12px 0"><input id="vpq" type="search" placeholder="Search name or area" aria-label="Search venues"><label class="check small"><input type="checkbox" id="vpcap" ${cap ? "checked" : ""}> Fits ${cap || "my"} guests</label></div>
+      <div class="chips" id="vpt">${[["", "All"], ...Object.entries(VENUES.TYPES)].map(([k, l]) => `<button type="button" class="chip ${k === type ? "on" : ""}" data-t="${k}" aria-pressed="${k === type}">${esc(l)}</button>`).join("")}</div>
+      <div id="vpl" style="max-height:min(52vh,460px);overflow:auto;margin-top:12px"></div>`, { wide: true, onOpen: v => {
+      const draw = () => {
+        const list = VENUES.search({ q: v.querySelector("#vpq").value, type, minCap: v.querySelector("#vpcap").checked ? cap : 0 });
+        v.querySelector("#vpl").innerHTML = list.map(x => venueRow(x, current)).join("") || '<div class="empty">No venue matches. Try fewer filters.</div>';
+        v.querySelectorAll("[data-vpick]").forEach(b => b.addEventListener("click", () => onPick(VENUES.byId(b.dataset.vpick))));
+      };
+      v.querySelector("#vpq").addEventListener("input", draw); v.querySelector("#vpcap").addEventListener("change", draw);
+      v.querySelector("#vpt").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; type = b.dataset.t; v.querySelectorAll("#vpt .chip").forEach(c => { c.classList.toggle("on", c.dataset.t === type); c.setAttribute("aria-pressed", c.dataset.t === type); }); draw(); });
+      draw();
+    } });
+  };
+  function prefillVenue(st, v) {
+    st.ev.venueId = v.id; st.ev.venue = v.name.replace(/ \(sample\)$/, ""); st.ev.address = v.address || v.area || "";
+    if (!st.ev.capacity || st.ev.capacity > v.capacity) st.ev.capacity = Math.min(v.capacity, A.PLANS[st.plan]?.up || v.capacity);
+    st.cost.venueHire = Math.round((v.rate.lo + v.rate.hi) / 2 / 50) * 50;
   }
 
   /* ---------- buy a plan + onboarding ---------- */
   const STEPS = ["Plan", "Account", "Event", "Audience & tickets", "People & contacts", "Automation", "Payment"];
   const defaults = () => ({ step: 0, plan: "studio", name: "", email: "", phone: "", company: "", password: "",
-    ev: { name: "", genre: "Concert", date: A.addDays(A.isoToday(), 60), doors: "19:00", musicEnd: "23:30", curfew: "00:00", venue: "", address: "", capacity: 400, tagline: "" },
+    ev: { name: "", genre: "Concert", date: A.addDays(A.isoToday(), 60), doors: "19:00", musicEnd: "23:30", curfew: "00:00", venue: "", venueId: "", address: "", capacity: 400, tagline: "" },
     aud: { ages: "20 to 35", segments: ["Young professionals", "Music lovers"], languages: ["English", "Latvian"], areas: "Riga", interests: "", tone: "Warm, elegant and a little playful" },
     tix: { earlyPrice: 18, earlyLimit: 80, regularPrice: 28, vipPrice: 55, vipLimit: 40, soldElsewhere: 0 },
     cost: { venueHire: 2000, production: 1200, sound: 1400, staff: 700, promo: 500, insurance: 250, other: 200, guards: 4, lanes: 2 },
@@ -115,11 +172,14 @@
     if (st.step === 0) body = `<h2 style="font-size:34px">Choose your plan</h2><p class="muted" style="margin:8px 0 22px">One price per event. All eight agents and all three automation modes are included.</p>
       <div class="plans">${Object.entries(A.PLANS).map(([k, p]) => `<button type="button" class="plan ${k === st.plan ? "feat" : ""}" data-plan="${k}" style="text-align:left;cursor:pointer;font:inherit">${p.featured ? '<span class="badge primary tag">Most chosen</span>' : ""}<h3>${p.name}</h3><p class="muted small" style="margin:0">${esc(p.blurb)}</p><div class="price">${eur(p.price)} <small>+ VAT</small></div><ul>${p.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul><span class="btn ${k === st.plan ? "btn-primary" : "btn-secondary"}">${k === st.plan ? "Selected" : "Select"}</span></button>`).join("")}</div>`;
     if (st.step === 1) body = `<h2 style="font-size:34px">Your account</h2><p class="muted" style="margin:8px 0 22px">This is who the agency reports to. Daily and final reports go to this email.</p>
-      <div class="form-grid">${f("b_name", "Your name", st.name, 'autocomplete="name"')}${f("b_company", "Company (optional)", st.company, 'autocomplete="organization"')}${f("b_email", "Email", st.email, 'type="email" autocomplete="email"')}${f("b_phone", "Phone", st.phone, 'type="tel" autocomplete="tel" placeholder="+371 …"')}${f("b_pass", "Password (at least 8 characters)", st.password, 'type="password" autocomplete="new-password"', "full")}</div>`;
+      <div class="form-grid">${f("b_name", "Your name", st.name, 'autocomplete="name"')}${f("b_company", "Company (optional)", st.company, 'autocomplete="organization"')}${f("b_email", "Email", st.email, 'type="email" autocomplete="email"')}${f("b_phone", "Phone", st.phone, 'type="tel" autocomplete="tel" placeholder="+371 …"')}${f("b_pass", "Password (at least 10 characters)", st.password, 'type="password" autocomplete="new-password"', "full")}</div>`;
     if (st.step === 2) body = `<h2 style="font-size:34px">The event</h2><p class="muted" style="margin:8px 0 22px">The basics every agent works from. You can change all of it later.</p>
       <div class="form-grid g3">${f("e_name", "Event name", st.ev.name, 'placeholder="e.g. Midsummer Jazz Evening"', "full")}${sel("e_genre", "Type of event", st.ev.genre, ["Concert", "Club night", "Festival (one day)", "Conference", "Theatre or show", "Private or corporate event"])}${f("e_date", "Date", st.ev.date, 'type="date"')}${f("e_cap", "Capacity", st.ev.capacity, `inputmode="numeric"`)}
       ${f("e_doors", "Doors open", st.ev.doors, 'type="time"')}${f("e_end", "Music ends", st.ev.musicEnd, 'type="time"')}${f("e_curfew", "Venue closes", st.ev.curfew, 'type="time"')}
-      ${f("e_venue", "Venue", st.ev.venue, 'placeholder="e.g. Old Port Warehouse"')}${f("e_addr", "Address in Riga", st.ev.address, 'placeholder="Street and number"', "")}<div class="field"><label>City</label><input value="Riga, Latvia" disabled></div>
+      <div class="field full"><span class="label">Venue</span>${(() => { const v = st.ev.venueId && VENUES.byId(st.ev.venueId); return v
+        ? `<div class="card soft" style="padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="min-width:0;flex:1"><b>${esc(v.name)}</b> ${v.kind === "sample" ? '<span class="badge demo">Sample</span>' : ""}<div class="small muted">${esc(VENUES.TYPES[v.type])} · ${esc(v.area)} · up to ${v.capacity.toLocaleString("en-US")} · ${VENUES.rateText(v)} (${esc(VENUES.rateLabel(v))})</div><div class="tiny muted" style="margin-top:4px">After payment the AI writes the booking request and the venue approves or declines with one click.</div></div><button type="button" class="btn btn-sm btn-secondary" id="pickV">Change</button><button type="button" class="btn btn-sm btn-ghost" id="clearV">Use my own venue</button></div>`
+        : `<div class="row"><button type="button" class="btn btn-soft" id="pickV">Choose from ${VENUES.list.length} Riga venues</button><span class="small muted">or type your own below</span></div>`; })()}</div>
+      ${f("e_venue", "Venue name", st.ev.venue, 'placeholder="e.g. Old Port Warehouse"' + (st.ev.venueId ? " readonly" : ""))}${f("e_addr", "Address in Riga", st.ev.address, 'placeholder="Street and number"', "")}<div class="field"><label for="e_city">City</label><input id="e_city" value="Riga, Latvia" disabled></div>
       ${f("e_tag", "One-line description", st.ev.tagline, 'placeholder="An open-air evening of live jazz by the river."', "full")}</div>
       <p class="tiny muted" style="margin-top:12px">Your ${plan.name} plan covers up to ${plan.up.toLocaleString("en-US")} guests.</p>`;
     if (st.step === 3) body = `<h2 style="font-size:34px">Audience &amp; tickets</h2><p class="muted" style="margin:8px 0 22px">Who you want in the room and what they pay. The promo and box office agents use this.</p>
@@ -152,7 +212,7 @@
     $("#view").innerHTML = `<header class="nav scrolled"><div class="wrap"><a class="brand" href="index.html"><span class="mark">A</span><span>AARON<small>Set up your event</small></span></a><span class="spacer"></span><a class="btn btn-ghost" href="#/login">Log in</a></div></header>
       <div class="wrap" style="padding-top:34px;padding-bottom:80px;max-width:1080px">
         <div class="stepper" aria-label="Progress">${STEPS.map((s, i) => `<span class="${i === st.step ? "on" : i < st.step ? "done" : ""}"><i>${i < st.step ? "✓" : i + 1}</i>${s}</span>`).join("")}</div>
-        <form id="bf" novalidate>${body}<div class="msg bad" id="bmsg" role="alert" style="margin-top:16px"></div>
+        ${st.step === 6 ? body : ""}<form id="bf" novalidate>${st.step === 6 ? "" : body}<div class="msg bad" id="bmsg" role="alert" style="margin-top:16px"></div>
           <div class="row" style="margin-top:10px">${st.step > 0 ? '<button type="button" class="btn btn-secondary btn-lg" id="back">Back</button>' : '<a class="btn btn-secondary btn-lg" href="index.html#pricing">Cancel</a>'}<span class="spacer"></span>${st.step < 6 ? '<button class="btn btn-primary btn-lg" type="submit">Continue <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></button>' : ""}</div></form></div>`;
     window.scrollTo(0, 0);
     // interactions
@@ -162,6 +222,8 @@
     $("#addAct")?.addEventListener("click", () => { collect(st); if (st.acts.length >= 8) return; const last = st.acts.at(-1); st.acts.push({ act: "", contact: "", email: "", phone: "", fee: 0, start: last?.end || "21:00", end: "", status: "draft" }); B.set(st); viewBuy(); });
     $$("[data-delact]").forEach(b => b.addEventListener("click", () => { collect(st); st.acts.splice(+b.dataset.delact, 1); B.set(st); viewBuy(); }));
     $("#back")?.addEventListener("click", () => { collect(st); st.step--; B.set(st); viewBuy(); });
+    $("#pickV")?.addEventListener("click", () => { collect(st); P.venuePicker({ cap: st.ev.capacity, current: st.ev.venueId, onPick: v => { prefillVenue(st, v); B.set(st); A.closeModal(); viewBuy(); A.toast("Venue chosen", v.name); } }); });
+    $("#clearV")?.addEventListener("click", () => { collect(st); st.ev.venueId = ""; st.ev.venue = ""; st.ev.address = ""; B.set(st); viewBuy(); });
     $("#bf").addEventListener("submit", async e => {
       e.preventDefault(); collect(st);
       const err = await validate(st); if (err) { $("#bmsg").textContent = err; return; }
@@ -173,7 +235,7 @@
   const val = id => String($("#" + id)?.value ?? "").trim();
   function collect(st) {
     if (st.step === 1) Object.assign(st, { name: val("b_name"), company: val("b_company"), email: val("b_email").toLowerCase(), phone: val("b_phone"), password: $("#b_pass").value });
-    if (st.step === 2) st.ev = { name: val("e_name"), genre: val("e_genre"), date: val("e_date"), capacity: Math.round(num("e_cap", 0)), doors: val("e_doors"), musicEnd: val("e_end"), curfew: val("e_curfew"), venue: val("e_venue"), address: val("e_addr"), tagline: val("e_tag") };
+    if (st.step === 2) st.ev = { name: val("e_name"), genre: val("e_genre"), date: val("e_date"), capacity: Math.round(num("e_cap", 0)), doors: val("e_doors"), musicEnd: val("e_end"), curfew: val("e_curfew"), venue: val("e_venue"), venueId: st.ev.venueId || "", address: val("e_addr"), tagline: val("e_tag") };
     if (st.step === 3) {
       const ch = n => $$(`[data-chips="${n}"] .chip.on`).map(c => c.textContent);
       st.aud = { ages: val("a_ages"), tone: val("a_tone"), segments: ch("segments"), languages: ch("languages"), areas: val("a_areas"), interests: val("a_int") };
@@ -189,11 +251,11 @@
   }
   const emailOk = e => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e);
   async function validate(st) {
-    if (st.step === 1) { if (st.name.length < 2) return "Please add your name."; if (!emailOk(st.email)) return "Please add a valid email."; if ((st.password || "").length < 8) return "Choose a password with at least 8 characters.";
+    if (st.step === 1) { if (st.name.length < 2) return "Please add your name."; if (!emailOk(st.email)) return "Please add a valid email."; { const pi = A.passIssue(st.password); if (pi) return "Password: " + pi; }
       if (A.customers().some(c => (c.email || "").toLowerCase() === st.email)) return "There's already an account with this email. Log in instead."; }
     if (st.step === 2) { const E = st.ev, p = A.PLANS[st.plan];
       if (E.name.length < 3) return "Give your event a name."; if (!E.venue) return "Add the venue."; if (!/^\d{4}-\d{2}-\d{2}$/.test(E.date) || E.date <= A.isoToday()) return "Pick a date in the future.";
-      if (!(E.capacity >= 20)) return "Capacity should be at least 20."; if (E.capacity > p.up) return `The ${p.name} plan covers up to ${p.up.toLocaleString("en-US")} guests. Go back and choose a bigger plan, or lower the capacity.`;
+      if (!(E.capacity >= 20)) return "Capacity should be at least 20."; { const v = E.venueId && VENUES.byId(E.venueId); if (v && E.capacity > v.capacity) return `${v.name} holds up to ${v.capacity.toLocaleString("en-US")} guests. Lower the capacity or choose a bigger venue.`; } if (E.capacity > p.up) return `The ${p.name} plan covers up to ${p.up.toLocaleString("en-US")} guests. Go back and choose a bigger plan, or lower the capacity.`;
       if (![E.doors, E.musicEnd, E.curfew].every(t => /^\d{2}:\d{2}$/.test(t))) return "Add doors, music end and closing times."; }
     if (st.step === 3) { if (!st.aud.segments.length) return "Pick at least one audience group."; if (!st.aud.languages.length) return "Pick at least one language."; if (!(st.tix.regularPrice > 0)) return "Set a Regular ticket price."; }
     if (st.step === 4) { const acts = st.acts.filter(a => a.act); if (!acts.length) return "Add at least one act.";
@@ -202,13 +264,14 @@
   }
   async function createAccount(st, pay) {
     const id = A.uid("c");
-    const cust = { id, username: "", name: st.name, email: st.email, company: st.company, phone: st.phone, plan: st.plan, created: A.isoToday(), passHash: await A.sha(id + ":" + st.password), paid: { method: pay.method, amount: A.PLANS[st.plan].price * (1 + A.VAT), at: pay.paidAt } };
+    const cust = { id, username: "", name: st.name, email: st.email, company: st.company, phone: st.phone, plan: st.plan, created: A.isoToday(), passHash: await A.hashPass(st.password), paid: { method: pay.method, amount: A.PLANS[st.plan].price * (1 + A.VAT), at: pay.paidAt } };
     const f = { plan: st.plan, mode: st.mode, ...st.ev, ...st.aud, ...st.tix, ...st.cost, soldElsewhere: st.tix.soldElsewhere, acts: st.acts, contacts: st.contacts, autoContracts: st.autoContracts, dailyReport: st.dailyReport, socials: st.socials };
     const ws = A.buildWorkspace(f, cust); cust.wsId = ws.id;
     A.saveCustomers([...A.customers(), cust]); A.saveWs(ws, { sync: false });
     sessionStorage.removeItem("aaron-buy");
     A.session.set({ role: "customer", customerId: id, name: cust.name, user: cust.email });
-    A.toast("Payment received (demo)", `${pay.method}. Your agents are starting on ${ws.event.event.name}.`, 6000);
+    if (st.ev.venueId && VENUES.byId(st.ev.venueId)) { try { await A.requestVenue(ws, st.ev.venueId, { quiet: true }); } catch (e) {} }
+    A.toast("Payment received (demo)", `${pay.method}. Your agents are starting on ${ws.event.event.name}${st.ev.venueId ? ", and the booking request is with the venue" : ""}.`, 6000);
     P.ws = null; location.hash = "#/c";
   }
 
@@ -250,6 +313,9 @@
         <div class="stack">
           <div class="card"><div class="card-head"><h4>Automation: ${esc(A.MODES[ws.mode].label)}</h4><a class="btn btn-xs btn-ghost" href="#/c/settings">Change</a></div><p class="small muted" style="margin:0">${esc(A.MODES[ws.mode].desc)}</p>
             <div class="row" style="margin-top:14px"><button class="btn btn-sm btn-primary" id="runNow">Run the agents now</button><button class="btn btn-sm btn-secondary" id="ffwd" title="For demos: move the dashboard's clock forward to see reminders, escalations and reports happen">Simulate +5 days</button>${ws.clockOffset ? '<button class="btn btn-sm btn-ghost" id="resetClock">Back to today</button>' : ""}</div></div>
+          ${(() => { const bk = ws.venueBooking; if (!bk) return `<div class="card"><div class="card-head"><h4>Venue</h4><span class="badge">Not booked via AARON</span></div><p class="small muted" style="margin:0 0 12px">${esc(E.venue)}. Want the AI to request a Riga club, bar, pub or open-air space for you?</p><a class="btn btn-sm btn-secondary" href="#/c/venue">Choose a venue</a></div>`;
+            const b = { pending: ["warn", "Waiting for the venue"], approved: ["ok", "Approved"], declined: ["bad", "Declined"] }[bk.status] || ["", bk.status];
+            return `<div class="card"><div class="card-head"><h4>Venue booking</h4><span class="badge ${b[0]}"><i></i>${b[1]}</span></div><p class="small" style="margin:0 0 12px"><b>${esc(bk.venueName)}</b><span class="muted"> · requested ${esc(bk.at)}</span></p><div class="row">${bk.status === "pending" ? `<a class="btn btn-xs btn-soft" href="venue-reply.html#${encodeURIComponent(bk.token)}" target="_blank" rel="noopener">Open as the venue (demo) ↗</a>` : ""}<a class="btn btn-xs btn-secondary" href="#/c/venue">Details</a></div></div>`; })()}
           <div class="card"><div class="card-head"><h4>Your ticket shop</h4><span class="badge ok"><i></i>Live</span></div><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="qr" id="homeQr"></div><div class="small" style="min-width:0"><p class="muted" style="margin:0 0 10px;word-break:break-all">${esc(A.shopUrl(ws.id))}</p><div class="row"><a class="btn btn-xs btn-soft" target="_blank" rel="noopener" href="tickets.html?e=${encodeURIComponent(ws.id)}">Open</a><button class="btn btn-xs btn-secondary" id="copyShop">Copy link</button></div></div></div></div>
         </div></div>
       <div class="grid g2" style="margin-top:20px">
@@ -263,7 +329,7 @@
     $("#resetClock")?.addEventListener("click", () => { ws.clockOffset = 0; P.save(); });
     P.bindApprovals();
   }
-  P.msgBadge = s => ({ sent: '<span class="badge ok">Sent</span>', simulated: '<span class="badge info" title="Connect Google to send for real">Simulated</span>', draft: '<span class="badge warn">Draft</span>', failed: '<span class="badge bad">Failed</span>' }[s] || `<span class="badge">${esc(s)}</span>`);
+  P.msgBadge = s => ({ sent: '<span class="badge ok">Sent</span>', simulated: '<span class="badge info" title="Connect Google to send for real">Simulated</span>', "demo-inbox": '<span class="badge demo" title="Demo mode: delivered to the agency owner\'s own inbox, not to the real recipient">Demo inbox</span>', draft: '<span class="badge warn">Draft</span>', failed: '<span class="badge bad">Failed</span>' }[s] || `<span class="badge">${esc(s)}</span>`);
 
   /* ---------- settings ---------- */
   function viewSettings() {
@@ -271,7 +337,7 @@
     P.shell("settings", "Settings", "Your account, how much the AI decides, and the connections that let it send real email.", `
       <div class="grid g2">
         <div class="card"><h3>Automation mode</h3><p class="small muted">Switch whenever you like. It applies straight away.</p>
-          <div class="stack" style="margin-top:14px">${["manual", "semi", "full"].map(m => `<label class="mode ${ws.mode === m ? "sel" : ""}" style="display:flex;gap:14px;align-items:flex-start;padding:16px;cursor:pointer"><input type="radio" name="mode" value="${m}" ${ws.mode === m ? "checked" : ""} style="margin-top:4px;accent-color:#5261EB"><span><b>${A.MODES[m].label}</b><span class="small muted" style="display:block;margin-top:2px">${esc(A.MODES[m].desc)}</span></span></label>`).join("")}</div></div>
+          <div class="stack" style="margin-top:14px">${["manual", "semi", "full"].map(m => `<label class="mode ${ws.mode === m ? "sel" : ""}" style="display:flex;gap:14px;align-items:flex-start;padding:16px;cursor:pointer"><input type="radio" name="mode" value="${m}" ${ws.mode === m ? "checked" : ""} style="margin-top:4px;accent-color:var(--primary)"><span><b>${A.MODES[m].label}</b><span class="small muted" style="display:block;margin-top:2px">${esc(A.MODES[m].desc)}</span></span></label>`).join("")}</div></div>
         <div class="card"><h3>What the agents may do</h3><div class="stack" style="margin-top:16px">
           <label class="switch"><input type="checkbox" id="s_c" ${a.contracts.auto ? "checked" : ""}><span class="track"></span>Send contract reminders automatically</label>
           <div class="form-grid"><div class="field"><label for="s_ce">Remind every (days)</label><input id="s_ce" inputmode="numeric" value="${a.contracts.everyDays}"></div><div class="field"><label for="s_cm">Alert me after (reminders)</label><input id="s_cm" inputmode="numeric" value="${a.contracts.maxReminders}"></div></div>
@@ -287,29 +353,45 @@
           <div class="list-item"><div class="body"><b>Paid with</b><p>${esc(cust.paid?.method || "—")} · ${esc(String(cust.paid?.at || "").slice(0, 10))}</p></div><b>${eur2(cust.paid?.amount || 0)}</b></div>
           <button class="btn btn-secondary btn-sm" id="invoice" style="margin-top:10px">Download invoice</button></div>
       </div>
-      <div class="card" style="margin-top:20px"><h3>Connections</h3><p class="small muted">Saved only in this browser. With Gemini the agents write with live AI; without it they use well-tested templates. With your Google Apps Script web app, messages really send from your Gmail and orders land in your Google Sheet.</p>
-        <div class="form-grid" style="margin-top:14px"><div class="field"><label for="k1">Gemini API key</label><input id="k1" type="password" autocomplete="off" value="${esc(c.key || "")}" placeholder="AQ.… or AIza…"></div><div class="field"><label for="k3">Secret word (TOKEN in Code.gs)</label><input id="k3" type="password" autocomplete="off" value="${esc(c.token || "")}"></div>
-          <div class="field full"><label for="k2">Google Apps Script web app URL</label><input id="k2" autocomplete="off" value="${esc(c.url || "")}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="card" style="margin-top:20px"><h3>Connections</h3><p class="small muted">With a Gemini key the agents write with live AI; without one they use well-tested templates. Your key is kept only for this browser tab and is forgotten when you close it. With the agency's Google Apps Script backend, messages send from Gmail and orders land in the Google Sheet. The backend's admin secret never goes into the browser.</p>
+        <div class="form-grid" style="margin-top:14px"><div class="field"><label for="k1">Gemini API key (this tab only)</label><input id="k1" type="password" autocomplete="off" value="${esc(A.sessionKey.get())}" placeholder="AQ.… or AIza…"></div>
+          <div class="field"><label for="k2">Google Apps Script web app URL</label><input id="k2" autocomplete="off" value="${esc(c.url || "")}" placeholder="https://script.google.com/macros/s/…/exec"></div>
           <div class="field full"><label for="k4">Google Sheet link (optional)</label><input id="k4" autocomplete="off" value="${esc(c.sheet || "")}"></div></div>
         <label class="switch" style="margin-top:16px"><input type="checkbox" id="cloud" ${ws.cloud ? "checked" : ""}><span class="track"></span>Cloud automation: let Google run the agents every morning, even when no one opens the dashboard</label>
-        <div class="row" style="margin-top:16px"><button class="btn btn-primary" id="kSave">Save &amp; test</button><button class="btn btn-secondary" id="kForget">Forget on this device</button><span class="msg" id="kMsg"></span></div></div>
+        <div class="row" style="margin-top:16px"><button class="btn btn-primary" id="kSave">Save &amp; test</button><button class="btn btn-secondary" id="kForget">Forget on this device</button><span class="msg" id="kMsg" role="status"></span></div></div>
+      <div class="grid g2" style="margin-top:20px">
+        ${cust.demo ? "" : `<div class="card"><h3>Change password</h3><form id="pwf" class="stack" style="margin-top:14px" novalidate><div class="field"><label for="pw0">Current password</label><input id="pw0" type="password" autocomplete="current-password"></div><div class="field"><label for="pw1">New password (at least 10 characters)</label><input id="pw1" type="password" autocomplete="new-password"></div><div class="msg bad" id="pwm" role="alert"></div><button class="btn btn-secondary" type="submit" style="align-self:flex-start">Change password</button></form></div>`}
+        <div class="card"><h3>Your data</h3><p class="small muted">Everything for this account lives in this browser: the event, orders, messages and your login. Download a copy, or delete it all from this device.</p><div class="row" style="margin-top:12px"><button class="btn btn-secondary btn-sm" id="exportMe">Download my data</button>${cust.demo ? "" : '<button class="btn btn-danger btn-sm" id="deleteMe">Delete my account</button>'}</div></div></div>
       ${cust.demo ? `<div class="card" style="margin-top:20px"><h3>Demo data</h3><p class="small muted">Put the example event back the way it started (orders, reminders, approvals).</p><button class="btn btn-danger btn-sm" id="resetDemo">Reset the example</button></div>` : ""}`);
     $$('input[name=mode]').forEach(r => r.addEventListener("change", () => { ws.mode = r.value; A.log(ws, "Event Producer", `Automation mode changed to ${A.MODES[r.value].label}.`); A.toast("Mode: " + A.MODES[r.value].label, A.MODES[r.value].short); P.save(); }));
     $("#saveAuto").addEventListener("click", () => { a.contracts.auto = $("#s_c").checked; a.contracts.everyDays = Math.max(1, num("s_ce", 5)); a.contracts.maxReminders = Math.max(1, num("s_cm", 2)); a.sponsors.auto = $("#s_s").checked; a.dailyReport = $("#s_d").checked; a.finalReport = $("#s_f").checked; A.toast("Saved"); P.save(); });
     $("#saveAcc").addEventListener("click", () => { const e = $("#s_e").value.trim(); if (!emailOk(e)) { A.toast("Check the email"); return; } Object.assign(ws.customer, { name: $("#s_n").value.trim() || ws.customer.name, company: $("#s_co").value.trim(), email: e, phone: $("#s_p").value.trim() });
       const list = A.customers(); const me = list.find(x => x.id === cust.id); if (me) { me.name = ws.customer.name; me.email = me.demo ? me.email : e; me.company = ws.customer.company; A.saveCustomers(list); } A.toast("Account saved"); P.save(); });
     $("#invoice").addEventListener("click", () => { const p = A.PLANS[ws.plan]; A.download(`AARON-invoice-${ws.id}.txt`, `AARON · AI event production agency · Riga, Latvia\nINVOICE (prototype)\n\nBilled to: ${ws.customer.name}${ws.customer.company ? ", " + ws.customer.company : ""}\nEmail: ${ws.customer.email}\nDate: ${String(cust.paid?.at || "").slice(0, 10)}\n\n${p.name} plan for ${ws.event.event.name}   ${eur2(p.price)}\nVAT 21%   ${eur2(p.price * A.VAT)}\nTotal   ${eur2(p.price * (1 + A.VAT))}\n\nPaid with ${cust.paid?.method || "—"}. This is a prototype invoice; no money was taken.\n`); });
-    $("#cloud").addEventListener("change", e => { ws.cloud = e.target.checked; if (ws.cloud && !A.bridgeReady()) { A.toast("Connect Google first", "Add the web app URL and secret word, then save."); e.target.checked = ws.cloud = false; return; } A.saveWs(ws); if (ws.cloud) A.toast("Cloud automation on", "Google will run your agents every morning."); });
+    $("#cloud").addEventListener("change", e => { ws.cloud = e.target.checked; if (ws.cloud && !A.bridgeReady()) { A.toast("Connect Google first", "Add the web app URL, then save."); e.target.checked = ws.cloud = false; return; } A.saveWs(ws); if (ws.cloud) A.toast("Cloud automation on", "Google will run your agents every morning."); });
     $("#kSave").addEventListener("click", async () => {
-      const cfg = { key: $("#k1").value.trim(), url: $("#k2").value.trim(), token: $("#k3").value.trim(), sheet: $("#k4").value.trim() };
-      if (cfg.url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(cfg.url)) { $("#kMsg").textContent = "The web app URL should end with /exec"; return; }
-      A.setCfg(cfg); $("#kMsg").innerHTML = '<span class="loader"></span> Testing…'; const parts = [];
-      if (cfg.key) { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": cfg.key } }); parts.push(r.ok ? "Gemini ✓" : "Gemini key not accepted ✕"); } catch (e) { parts.push("Gemini not reachable ✕"); } }
-      if (cfg.url && cfg.token) { const r = await A.bridge({ action: "ping" }); parts.push(r.ok ? `Google ✓ (${r.version ? "backend v" + r.version : "old backend: update Code.gs for sending"})` : "Google: " + r.error); }
+      const key = $("#k1").value.trim(), cfg = { url: $("#k2").value.trim(), sheet: $("#k4").value.trim() };
+      if (cfg.url && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cfg.url)) { $("#kMsg").textContent = "The web app URL should look like https://script.google.com/macros/s/…/exec"; return; }
+      A.setCfg(cfg); A.sessionKey.set(key); $("#kMsg").innerHTML = '<span class="loader"></span> Testing…'; const parts = [];
+      if (key) { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": key } }); parts.push(r.ok ? "Gemini ✓" : "Gemini key not accepted ✕"); } catch (e) { parts.push("Gemini not reachable ✕"); } }
+      if (cfg.url) { const r = await A.bridge({ action: "ping" }); parts.push(r.ok ? `Google ✓ (${r.version ? "backend v" + r.version : "old backend: update Code.gs"})` : "Google: " + r.error); }
       $("#kMsg").textContent = parts.join(" · ") || "Saved.";
     });
-    $("#kForget").addEventListener("click", () => { A.store.del("aaron-agency-connect"); P.save(); });
-    $("#resetDemo")?.addEventListener("click", async () => { A.store.set("aaron-seeded-v2", false); A.store.del(A.wsKey("northern-lights")); await A.ensureSeed(); P.ws = null; P.autoRanFor = null; A.toast("Example reset"); route(); });
+    $("#kForget").addEventListener("click", () => { A.store.del("aaron-agency-connect"); A.sessionKey.set(""); P.save(); });
+    $("#pwf")?.addEventListener("submit", async e => {
+      e.preventDefault(); const list = A.customers(), me = list.find(x => x.id === cust.id), m = $("#pwm"); m.textContent = "";
+      if (!me || !(await A.checkPass($("#pw0").value, me.passHash, me.id))) { m.textContent = "The current password isn't right."; return; }
+      const issue = A.passIssue($("#pw1").value); if (issue) { m.textContent = issue; return; }
+      me.passHash = await A.hashPass($("#pw1").value); A.saveCustomers(list); $("#pw0").value = $("#pw1").value = ""; A.toast("Password changed");
+    });
+    $("#exportMe").addEventListener("click", () => A.download(`AARON-${ws.id}-data.json`, JSON.stringify({ account: { ...cust, passHash: undefined }, workspace: ws }, null, 2), "application/json"));
+    $("#deleteMe")?.addEventListener("click", () => A.modal("Delete your account?", `<p>This removes ${esc(ws.event.event.name)}, its orders, messages and your login from this browser. It can't be undone.</p><div class="field"><label for="delc">Type DELETE to confirm</label><input id="delc" autocomplete="off"></div>`,
+      { actions: '<button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-danger" id="delGo">Delete everything</button>', onOpen: v => v.querySelector("#delGo").addEventListener("click", () => {
+        if (v.querySelector("#delc").value.trim() !== "DELETE") { v.querySelector("#delc").focus(); return; }
+        A.saveCustomers(A.customers().filter(x => x.id !== cust.id)); A.store.del(A.wsKey(ws.id));
+        A.store.set("aaron-venue-inbox", A.venueInbox().filter(x => x.wsId !== ws.id)); A.closeModal(); A.session.clear(); P.ws = null; A.toast("Account deleted", "Everything was removed from this browser."); location.hash = "#/login";
+      }) }));
+    $("#resetDemo")?.addEventListener("click", async () => { A.store.set("aaron-seeded-v3", false); A.store.del(A.wsKey("northern-lights")); await A.ensureSeed(); P.ws = null; P.autoRanFor = null; A.toast("Example reset"); route(); });
   }
 
   /* ---------- admin ---------- */
@@ -319,14 +401,14 @@
       <nav aria-label="Admin">${NAVA.map(([k, n, l]) => `<a href="#/a${k ? "/" + k : ""}" class="${k === active ? "on" : ""}"><span class="n">${n}</span>${l}</a>`).join("")}<div class="grp">Public</div><a href="index.html"><span class="n">↗</span>Website</a><a href="https://github.com/aaronsebast/aaron-event-agency" target="_blank" rel="noopener"><span class="n">↗</span>GitHub</a></nav>
       <div class="me"><div class="av">A</div><div><b>Agency admin</b><small>Riga office</small></div><a class="icon-btn" href="#/logout" title="Sign out" aria-label="Sign out">⎋</a></div></aside>
       <div class="main"><div class="mob-nav">${NAVA.map(([k, n, l]) => `<a href="#/a${k ? "/" + k : ""}" class="${k === active ? "on" : ""}">${l}</a>`).join("")}<a href="#/logout">Sign out</a></div>
-      <div class="topbar"><div class="in"><div><div class="crumb">Admin portal</div><h1>${title}</h1></div><span class="spacer"></span><span class="badge ${A.bridgeReady() ? "ok" : ""}"><i></i>Google ${A.bridgeReady() ? "connected" : "not connected"}</span><span class="badge ${A.cfg().key ? "ok" : ""}"><i></i>Gemini ${A.cfg().key ? "connected" : "templates"}</span></div></div>
+      <div class="topbar"><div class="in"><div><div class="crumb">Admin portal</div><h1>${title}</h1></div><span class="spacer"></span><span class="badge ${A.bridgeReady() ? "ok" : ""}"><i></i>Google ${A.bridgeReady() ? "connected" : "not connected"}</span><span class="badge ${A.aiMode() !== "template" ? "ok" : ""}"><i></i>AI: ${{ gemini: "Gemini (this tab)", backend: "via backend", template: "templates" }[A.aiMode()]}</span></div></div>
       <div class="content">${intro ? `<div class="page-intro"><p style="margin:0">${intro}</p></div>` : ""}${body}</div></div></div>`;
     window.scrollTo(0, 0);
   }
   function allWs() { return A.customers().map(c => ({ c, ws: A.getWs(c.wsId) })).filter(x => x.ws); }
   function viewAdmin(page, arg) {
     const rows = allWs();
-    if (page === "view") { const s = A.session.get(); s.viewAs = arg; A.session.set(s); P.ws = null; location.hash = "#/c"; return; }
+    if (page === "view") { A.session.viewAs(arg); P.ws = null; location.hash = "#/c"; return; }
     if (!page) {
       const orders = rows.flatMap(x => x.ws.orders), out = rows.flatMap(x => x.ws.outbox.map(m => ({ ...m, ev: x.ws.event.event.name })));
       const gmv = orders.filter(o => o.status === "paid").reduce((a, o) => a + o.total, 0), plans = rows.reduce((a, x) => a + (x.c.paid?.amount || 0), 0);
@@ -354,18 +436,18 @@
       const c = A.cfg();
       adminShell("integrations", "Integrations", "", `<div class="grid g2">
         <div class="card"><h4>Google Apps Script backend</h4><p class="small muted">Sends email from Gmail, stores orders and messages in the Google Sheet, keeps workspaces in the cloud and runs the agents every morning.</p><div class="row"><span class="badge ${A.bridgeReady() ? "ok" : ""}"><i></i>${A.bridgeReady() ? "Connected in this browser" : "Not connected"}</span><button class="btn btn-sm btn-secondary" id="ping">Test</button></div><p class="msg" id="pingMsg"></p></div>
-        <div class="card"><h4>Gemini (AI writing)</h4><p class="small muted">Used for drafts, promo content, pitches and scores. Without a key the agents use built-in templates.</p><span class="badge ${c.key ? "ok" : ""}"><i></i>${c.key ? "Key saved in this browser" : "Templates only"}</span></div>
+        <div class="card"><h4>Gemini (AI writing)</h4><p class="small muted">Used for drafts, promo content, pitches, venue requests and the chat assistant. The safest set-up keeps the key in the Apps Script (GEMINI_API_KEY property) so it never reaches a browser. A key typed in Settings lives only in that tab.</p><span class="badge ${A.aiMode() !== "template" ? "ok" : ""}"><i></i>${{ gemini: "Key in this tab", backend: "Through the backend", template: "Templates only" }[A.aiMode()]}</span></div>
         <div class="card"><h4>GitHub Actions</h4><p class="small muted">Runs the eight-agent production check for the example event every morning at 08:00 Riga time and publishes it to the live dashboard.</p><a class="btn btn-sm btn-secondary" href="https://github.com/aaronsebast/aaron-event-agency/actions" target="_blank" rel="noopener">Open runs ↗</a></div>
-        <div class="card"><h4>Payments</h4><p class="small muted">Front end only in this prototype: card (Visa, Mastercard, Amex, Maestro), Apple Pay, Google Pay, PayPal, bank link and pay later. For launch, connect Stripe or a Baltic provider such as Montonio; the checkout is built so that swap touches one function.</p><span class="badge warn"><i></i>Simulated</span></div></div>
-        <div class="card" style="margin-top:20px"><h4>Connections for this browser</h4><p class="small muted">Set them from any customer's Settings page; they're shared across this browser.</p></div>`);
+        <div class="card"><h4>Payments</h4><p class="small muted">Front end only in this prototype: card (Visa, Mastercard, Amex, Maestro), Apple Pay, Google Pay, PayPal and bank link. For launch, connect Stripe or a Baltic provider such as Montonio; the checkout is built so that swap touches one function.</p><span class="badge warn"><i></i>Simulated</span></div></div>
+        <div class="card" style="margin-top:20px"><h4>Security in this prototype</h4><p class="small muted">Accounts, sessions and orders live in each visitor's browser. Passwords are PBKDF2-hashed and logins are throttled, but anyone who controls a browser can change what's stored in it. The backend's admin secret is used only by GitHub Actions; public calls are rate-limited and, in demo mode, all mail goes to the owner. See SECURITY.md before launch.</p></div>`);
       $("#ping").addEventListener("click", async () => { const r = await A.bridge({ action: "ping" }); $("#pingMsg").textContent = r.ok ? `Connected: ${r.sheet || "sheet"}${r.version ? " · backend v" + r.version : " · old backend (update Code.gs)"}` : (r.error || "Not connected"); });
       return;
     }
     if (page === "how") {
       adminShell("how", "How it <span class='it'>works</span>", "", `<div class="card"><div style="overflow-x:auto"><svg viewBox="0 0 980 360" style="min-width:760px;width:100%" role="img" aria-label="Architecture">
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5261EB"/></marker></defs>
-        ${[["Customer buys a plan", "ONBOARDING", 20, 30], ["Ticket buyers", "TICKET SHOP", 20, 150], ["Customer dashboard", "8 MODULES", 20, 270], ["Workspace", "EVENT DATA", 270, 150], ["Code: exact maths", "CORE.JS", 500, 60], ["Automation rules", "MODES · REMINDERS", 500, 150], ["Gemini", "AI WRITING", 500, 240], ["Gmail", "MESSAGES · REPORTS", 760, 40], ["Google Sheet", "ORDERS · LEDGER", 760, 150], ["Daily trigger", "EVERY MORNING", 760, 260]].map(([t, s, x, y]) => `<g><rect x="${x}" y="${y}" width="200" height="62" rx="14" fill="#fff" stroke="#D9D8E6"/><text x="${x + 100}" y="${y + 28}" text-anchor="middle" font-family="Satoshi,sans-serif" font-weight="600" font-size="15" fill="#212127">${t}</text><text x="${x + 100}" y="${y + 47}" text-anchor="middle" font-family="Satoshi,sans-serif" font-size="10.5" letter-spacing="1" fill="#6E6B80">${s}</text></g>`).join("")}
-        ${[[220, 61, 270, 170], [220, 181, 270, 181], [220, 301, 270, 195], [470, 170, 500, 91], [470, 181, 500, 181], [470, 195, 500, 271], [700, 170, 760, 71], [700, 181, 760, 181], [860, 260, 700, 200]].map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#5261EB" stroke-width="1.4" marker-end="url(#ah)"/>`).join("")}
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8B7DFF"/></marker></defs>
+        ${[["Customer buys a plan", "ONBOARDING", 20, 30], ["Ticket buyers", "TICKET SHOP", 20, 150], ["Customer dashboard", "8 MODULES", 20, 270], ["Workspace", "EVENT DATA", 270, 150], ["Code: exact maths", "CORE.JS", 500, 60], ["Automation rules", "MODES · REMINDERS", 500, 150], ["Gemini", "AI WRITING", 500, 240], ["Gmail", "MESSAGES · REPORTS", 760, 40], ["Google Sheet", "ORDERS · LEDGER", 760, 150], ["Daily trigger", "EVERY MORNING", 760, 260]].map(([t, s, x, y]) => `<g><rect x="${x}" y="${y}" width="200" height="62" rx="14" fill="#15151F" stroke="#2E2D40"/><text x="${x + 100}" y="${y + 28}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="15" fill="#F2F0FA">${t}</text><text x="${x + 100}" y="${y + 47}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing="1" fill="#9A97B0">${s}</text></g>`).join("")}
+        ${[[220, 61, 270, 170], [220, 181, 270, 181], [220, 301, 270, 195], [470, 170, 500, 91], [470, 181, 500, 181], [470, 195, 500, 271], [700, 170, 760, 71], [700, 181, 760, 181], [860, 260, 700, 200]].map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#8B7DFF" stroke-width="1.4" marker-end="url(#ah)"/>`).join("")}
       </svg></div></div>
       <div class="grid g3" style="margin-top:20px"><div class="card"><h4>Code does the maths</h4><p class="small muted">Sales pace, sell-out date, set clashes, guards, queue time, break-even, VAT. Always exact.</p></div><div class="card"><h4>Rules decide the timing</h4><p class="small muted">Reminders every 5 days, an alert after 2, approvals by mode, daily and event-day reports. Tested in code.</p></div><div class="card"><h4>AI writes, people decide</h4><p class="small muted">Gemini drafts the words. The customer chooses how much goes out without them.</p></div></div>`);
       return;

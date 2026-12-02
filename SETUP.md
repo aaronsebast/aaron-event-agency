@@ -110,15 +110,18 @@ That's it. From now on it runs **every day at 08:00** by itself.
 
 ---
 
-## Website v2: portals, ticket shops and the new backend
+## Website v3: backend update (security)
 
-The website now has plan purchase, a personal dashboard per customer (8 agent pages), a ticket shop per event and an admin portal. To let it **really send email** (contracts, reminders every 5 days, urgent alerts, ticket confirmations, daily and event-day reports) and run the agents **every morning without anyone opening the dashboard**, update the Apps Script once:
+Version 3 of the Apps Script changes how the website talks to it. **The website no longer uses your secret word.** `TOKEN` is now an admin secret used only by GitHub Actions (`SHEET_TOKEN`); the browser calls a short list of public, rate-limited actions instead.
 
 1. Open your sheet → **Extensions → Apps Script**.
 2. Select everything in `Code.gs` and paste the new `apps_script/Code.gs` from this repo over it.
-3. Put your own values back at the top: `TOKEN` (your secret word) and `EMAIL_TO`.
-4. Choose **setup** → **Run** and allow the new permissions. It adds the tabs Orders, Messages, Finance and Workspaces, and a daily trigger at about 09:00 Riga time.
-5. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy.** The URL stays the same.
-6. On the website: log in → **Settings → Connections**. Paste your Gemini key, the web app URL and the secret word, press **Save & test** (it should say *backend v2*), then switch on **Cloud automation**.
+3. Put your own values back at the top: `TOKEN` (the same as `SHEET_TOKEN` on GitHub) and `EMAIL_TO`. Leave `DEMO_MODE = true`: every email then goes to you (the owner), with the intended recipient in the subject, so no real artist, sponsor, guest or venue is ever emailed from the demo.
+4. Optional, for live AI on the website without putting a key in any browser: **Project Settings → Script properties → Add**: `GEMINI_API_KEY` = your Gemini key.
+5. Choose **setup** → **Run** and allow the permissions. It adds the tabs Orders, Messages, Finance and Workspaces, and a daily trigger at about 09:00 Riga time.
+6. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy.** The URL stays the same.
+7. On the website: log in → **Settings → Connections**. Paste only the web app URL and press **Save & test** (it should say *backend v3*), then switch on **Cloud automation**. A Gemini key typed there is kept for that browser tab only.
 
-Without step 6, everything still works in the browser: messages are marked *Simulated* instead of being sent.
+If you typed the secret word into the website before v3, change `TOKEN` in Code.gs and `SHEET_TOKEN` on GitHub to a new value: anything that was in a browser should be treated as seen.
+
+Without step 7, everything still works in the browser: messages are marked *Simulated* instead of being sent.

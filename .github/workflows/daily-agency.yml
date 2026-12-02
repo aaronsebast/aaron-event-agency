@@ -37,7 +37,7 @@ jobs:
           SHEET_TOKEN: ${{ secrets.SHEET_TOKEN }}
           SHEET_URL: ${{ secrets.SHEET_URL }}
           DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/dashboard.html
-          SIMULATE_SALES: "1"   # adds made-up sales each day so the numbers move; set to "0" when you use real data
+          SIMULATE_SALES: "1"   # DEMO: adds made-up sales each day so the numbers move (the dashboard says so); set to "0" with real data
         run: node agency/run.js
       - name: Save the results to the repo (updates the dashboard)
         if: always()
@@ -46,5 +46,6 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add docs/data runs data/tickets.csv
           git diff --cached --quiet || git commit -m "Agency run $(TZ=Europe/Riga date +%F)"
-          git pull --rebase origin main || true
+          # fail loudly if the results can't be saved (it used to carry on silently)
+          git pull --rebase origin main
           git push
