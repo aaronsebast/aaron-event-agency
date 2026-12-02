@@ -419,8 +419,9 @@ section.s{padding:clamp(64px,10vw,140px) 0;position:relative}
 .chat-fab button,.chat-fab a{height:56px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;padding:0 20px 0 8px;border:0;cursor:pointer;font-weight:600;font-size:15px;box-shadow:0 20px 40px -14px rgba(0,0,0,.8)}
 .chat-fab .open{background:var(--aurora);color:#0A0A12}
 .chat-fab .open .orb{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(255,255,255,.2) 40%,transparent 60%),conic-gradient(from 0deg,#FF5CC8,#8B7DFF,#3FE6E0,#B6F36A,#FF5CC8);animation:spin 6s linear infinite}
-.chat-fab .wa{width:56px;padding:0;justify-content:center;background:#1FAF5A;color:#fff}
-.chat-fab .wa svg{width:26px;height:26px}
+.lux-av{flex:none;display:block;border-radius:50%;box-shadow:0 0 0 1px rgba(212,175,95,.35),0 6px 18px -6px rgba(0,0,0,.9)}
+.chat-quick button.contact{border-color:rgba(212,175,95,.55);color:#E9D49A;display:inline-flex;align-items:center;gap:6px}
+.chat-quick button.contact:hover{border-color:#D4AF5F;color:#fff}
 .chat-panel{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 70px);z-index:251;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100dvh - 120px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:rgba(16,16,26,.92);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line2);box-shadow:0 40px 100px -30px rgba(0,0,0,.9),0 0 0 1px rgba(139,125,255,.15);transform-origin:bottom right;animation:pop .35s var(--ease)}
 .chat-panel[hidden]{display:none}
 .chat-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--aurora-soft)}

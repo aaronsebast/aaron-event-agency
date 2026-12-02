@@ -225,7 +225,7 @@
   A.deliver = async (ws, item) => {
     let status = "simulated", note = "Google isn't connected, so this was simulated.";
     if (A.bridgeReady() && item.to) {
-      const r = await A.bridge({ action: "message", to: item.to, subject: item.subject, body: item.body, replyTo: ws.customer.email, kind: item.kind, event: ws.id, wsKey: ws.cloudKey || "" });
+      const r = await A.bridge({ action: "message", to: item.to, subject: item.subject, body: item.body, replyTo: ws.customer.email, kind: item.kind, event: ws.id, wsKey: A.cloudKey(ws) });
       status = r.ok ? (r.demoRouted ? "demo-inbox" : "sent") : "failed"; note = r.ok ? (r.demoRouted ? "Demo mode: delivered to the agency's own inbox, not to " + item.to + "." : "Sent with Gmail.") : (r.error || "failed");
       if (!r.ok && /unknown action/.test(r.error || "")) note = "Your Apps Script is the old version. Paste the new Code.gs and deploy a new version.";
     }
@@ -273,10 +273,12 @@
 
   /* ---------- cloud sync with the Apps Script backend ---------- */
   let pushT = null;
-  A.pushCloud = ws => { clearTimeout(pushT); pushT = setTimeout(async () => { const r = await A.bridge({ action: "saveWorkspace", id: ws.id, workspace: ws }); if (!r.ok && !r.skipped) console.warn("cloud sync:", r.error); }, 800); };
+  // each workspace has its own random key; the backend ties the workspace to the first key it sees
+  A.cloudKey = ws => { if (!ws.cloudKey) { ws.cloudKey = A.rand(24); A.store.set(A.wsKey(ws.id), ws); } return ws.cloudKey; };
+  A.pushCloud = ws => { clearTimeout(pushT); pushT = setTimeout(async () => { const r = await A.bridge({ action: "saveWorkspace", id: ws.id, workspace: ws, wsKey: A.cloudKey(ws) }); if (!r.ok && !r.skipped) console.warn("cloud sync:", r.error); }, 800); };
   A.pullCloud = async ws => {
     if (!ws.cloud || !A.bridgeReady()) return ws;
-    const r = await A.bridge({ action: "loadWorkspace", id: ws.id });
+    const r = await A.bridge({ action: "loadWorkspace", id: ws.id, wsKey: A.cloudKey(ws) });
     if (r.ok && r.workspace && String(r.workspace.updatedAt) > String(ws.updatedAt)) { const w = A.migrate(r.workspace); A.store.set(A.wsKey(w.id), w); return w; }
     return ws;
   };

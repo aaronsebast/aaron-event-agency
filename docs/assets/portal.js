@@ -317,6 +317,7 @@
             const b = { pending: ["warn", "Waiting for the venue"], approved: ["ok", "Approved"], declined: ["bad", "Declined"] }[bk.status] || ["", bk.status];
             return `<div class="card"><div class="card-head"><h4>Venue booking</h4><span class="badge ${b[0]}"><i></i>${b[1]}</span></div><p class="small" style="margin:0 0 12px"><b>${esc(bk.venueName)}</b><span class="muted"> · requested ${esc(bk.at)}</span></p><div class="row">${bk.status === "pending" ? `<a class="btn btn-xs btn-soft" href="venue-reply.html#${encodeURIComponent(bk.token)}" target="_blank" rel="noopener">Open as the venue (demo) ↗</a>` : ""}<a class="btn btn-xs btn-secondary" href="#/c/venue">Details</a></div></div>`; })()}
           <div class="card"><div class="card-head"><h4>Your ticket shop</h4><span class="badge ok"><i></i>Live</span></div><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="qr" id="homeQr"></div><div class="small" style="min-width:0"><p class="muted" style="margin:0 0 10px;word-break:break-all">${esc(A.shopUrl(ws.id))}</p><div class="row"><a class="btn btn-xs btn-soft" target="_blank" rel="noopener" href="tickets.html?e=${encodeURIComponent(ws.id)}">Open</a><button class="btn btn-xs btn-secondary" id="copyShop">Copy link</button></div></div></div></div>
+          <div class="card"><div class="card-head"><h4>Need an update now?</h4></div><p class="small muted" style="margin:0 0 12px">Get a fresh report at <b>${esc(ws.customer.email)}</b> straight away. Your daily email still comes every morning.</p><button class="btn btn-sm btn-primary" id="mailNow">Email me an update</button></div>
         </div></div>
       <div class="grid g2" style="margin-top:20px">
         <div class="card"><div class="card-head"><h4>What the agents did</h4><a class="btn btn-xs btn-ghost" href="#/c/producer">All activity</a></div>${activity.length ? activity.map(a => `<div class="list-item"><div class="ic">${a.level === "urgent" ? "⚠" : "✦"}</div><div class="body"><b>${esc(a.agent)}</b><p>${esc(a.text)}</p></div><span class="tiny faint" style="white-space:nowrap">${esc(a.at.slice(5))}</span></div>`).join("") : '<div class="empty">Nothing yet.</div>'}</div>
@@ -327,6 +328,19 @@
     $("#runNow").addEventListener("click", async () => { const r = await A.runAutomation(ws); if (r.skipped) A.toast("Google runs your agents", "Cloud automation is on, so the agents run every morning on Google."); else if (!r.sent && !r.drafted && !r.approvals && !r.log.length) A.toast("All up to date", "Nothing was due today."); P.save(); });
     $("#ffwd").addEventListener("click", async () => { ws.clockOffset = (ws.clockOffset || 0) + 5; A.log(ws, "Event Producer", `Demo: the clock moved forward to ${A.today(ws)}.`); await A.runAutomation(ws); P.save(); });
     $("#resetClock")?.addEventListener("click", () => { ws.clockOffset = 0; P.save(); });
+    // "Email me an update": an instant report to the customer's registered email, on top of the daily one
+    $("#mailNow").addEventListener("click", async e => {
+      const b = e.currentTarget, today = A.today(ws); let rep;
+      try { rep = AUTO.dailyReport(ws, P.R, today, ws.activity.filter(x => x.day === today).map(x => ({ agent: x.agent, text: x.text }))); } catch (err) { rep = { subject: E.name + ": update", body: "Your event is set up. The agents will report as soon as there is news." }; }
+      b.disabled = true; const label = b.textContent; b.textContent = "Sending…";
+      const r = A.bridgeReady() ? await A.bridge({ action: "report", id: ws.id, wsKey: A.cloudKey(ws), workspace: ws }) : { ok: false, skipped: true };
+      b.disabled = false; b.textContent = label;
+      if (r.ok) {
+        ws.outbox.unshift({ id: A.uid("msg"), at: A.stamp(), day: today, kind: "report", to: ws.customer.email, subject: "Your update now: " + rep.subject, body: rep.body, status: "sent", note: "Sent because you asked for an update." });
+        A.toast("Your update is on its way", r.demoRouted ? "Demo mode: it goes to the agency inbox for now." : ws.customer.email); P.save(); return;
+      }
+      A.modal(rep.subject, `<p class="small muted" style="margin:0 0 10px">${esc(r.skipped ? "Email isn't connected in this browser yet, so here is your update right away." : "We couldn't email it just now (" + (r.error || "no answer") + "). Here it is instead.")}</p><pre>${esc(rep.body)}</pre>`);
+    });
     P.bindApprovals();
   }
   P.msgBadge = s => ({ sent: '<span class="badge ok">Sent</span>', simulated: '<span class="badge info" title="Connect Google to send for real">Simulated</span>', "demo-inbox": '<span class="badge demo" title="Demo mode: delivered to the agency owner\'s own inbox, not to the real recipient">Demo inbox</span>', draft: '<span class="badge warn">Draft</span>', failed: '<span class="badge bad">Failed</span>' }[s] || `<span class="badge">${esc(s)}</span>`);

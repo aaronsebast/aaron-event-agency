@@ -21,14 +21,24 @@
     const qs = new URLSearchParams(location.search);
     const dateFmt = iso => new Date(iso + "T12:00:00Z").toLocaleDateString({ en: "en-GB", lv: "lv-LV", ru: "ru-RU" }[I18N.lang], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+    // "Email my tickets again": the backend only sends to the email saved on that order
+    const resend = async (btn, code, email, links) => {
+      if (!A.bridgeReady()) { A.toast(t("resendOff")); return; }
+      btn.disabled = true; const r = await A.bridge({ action: "resendTickets", code, email, links }); btn.disabled = false;
+      if (r.ok) A.toast(t("resendOk"), r.demoRouted ? t("resendDemo") : email); else A.toast(t("resendFail"), r.error || "");
+    };
+
     /* ---------- My tickets ---------- */
     if (qs.get("mine")) {
       const drawMine = async () => {
         document.title = t("mine") + " · AARON"; const list = TICKETS.mine();
+        const orders = list.filter((x, i) => x.o && x.email && list.findIndex(y => y.o === x.o) === i);
         root.innerHTML = `<section class="wrap" style="padding:44px 0 80px"><span class="eyebrow">${esc(t("mine"))}</span><h1 style="font-size:clamp(40px,6vw,72px);margin-top:14px">${esc(t("mine"))}</h1>
           ${list.length ? `<div class="grid g3" style="margin-top:28px">${list.map((x, i) => `<a class="card" href="${esc(x.url)}" style="color:inherit;display:flex;gap:16px;align-items:center"><div class="qr" data-q="${i}"></div><div style="min-width:0"><b>${esc(x.event)}</b><div class="small muted">${esc(x.date)} · ${esc(x.tier)} · ${esc(x.i)}</div><div class="tiny muted mono">${esc(x.t)}</div></div></a>`).join("")}</div>`
-            : `<div class="card empty" style="margin-top:28px">${esc(t("mineEmpty"))} <a href="tickets.html?e=northern-lights">${esc(t("more"))} →</a></div>`}</section>`;
+            : `<div class="card empty" style="margin-top:28px">${esc(t("mineEmpty"))} <a href="tickets.html?e=northern-lights">${esc(t("more"))} →</a></div>`}
+          ${orders.length ? `<div class="card" style="margin-top:20px"><p class="small muted" style="margin:0 0 12px">${esc(t("resendHint"))}</p><div class="row">${orders.map((o, i) => `<button class="btn btn-sm btn-secondary" type="button" data-rs="${i}">${esc(t("resend"))} · ${esc(o.event)} · <span class="mono">${esc(o.o)}</span></button>`).join("")}</div></div>` : ""}</section>`;
         $$("[data-q]").forEach(el => { el.innerHTML = TICKETS.qrSvg(list[+el.dataset.q].url, { size: 96 }); });
+        $$("[data-rs]").forEach(b => b.addEventListener("click", () => { const o = orders[+b.dataset.rs]; resend(b, o.o, o.email, list.filter(x => x.o === o.o).map(x => x.url)); }));
       };
       drawLang(drawMine); drawMine(); return;
     }
@@ -92,7 +102,7 @@
       ws = A.getWs(id);   // re-read in case the organiser changed anything
       const order = { id: A.uid("ord"), code: A.orderCode(), at: A.stamp(), items: tt.items, subtotal: tt.sub, discount: tt.disc, promo: promo?.code || "", total: tt.total, buyer, method: info.method, status: "paid", checkedIn: 0, demo: true };
       order.tickets = TICKETS.makeTickets(order);
-      for (const tk of order.tickets) { tk.url = await TICKETS.verifyUrl(TICKETS.payloadFor(ws, order, tk), location); TICKETS.remember({ t: tk.id, url: tk.url, event: E.name, date: E.date, tier: tk.tier, i: tk.n + "/" + tk.of, holder: buyer.name }); }
+      for (const tk of order.tickets) { tk.url = await TICKETS.verifyUrl(TICKETS.payloadFor(ws, order, tk), location); TICKETS.remember({ t: tk.id, url: tk.url, event: E.name, date: E.date, tier: tk.tier, i: tk.n + "/" + tk.of, holder: buyer.name, o: order.code, email: buyer.email }); }
       A.addOrder(ws, order); if (promo) { const p = ws.promo.codes.find(x => x.code === promo.code); if (p) p.uses = (p.uses || 0) + 1; }
       let mail = "none";
       if (A.bridgeReady()) { const r = await A.bridge({ action: "order", event: E.name, eventId: ws.id, date: E.date, venue: A.place(E), doors: E.doors, order: { ...order, links: order.tickets.map(x => x.url) } }); mail = r.ok ? "sent" : "failed"; }
@@ -103,11 +113,12 @@
       return `<div style="padding:10px 0 20px"><div class="center" style="margin-bottom:28px"><span class="badge ok" style="font-size:14px"><i></i>${esc(t("paid"))}</span><h2 style="margin-top:16px">${esc(t("going"))} <span class="it">${esc(E.name)}</span></h2><p class="muted" style="max-width:620px;margin:12px auto 0">${esc(t("each"))}</p></div>
         <div class="grid" style="gap:28px">${order.tickets.map((tk, i) => `<article class="ticket" aria-label="${esc(t("vTicket"))} ${tk.n}/${tk.of}"><div class="top"><div class="row"><b style="font-size:12px;letter-spacing:.14em;color:var(--cyan)">${esc(t("admit"))} · ${esc(tk.tier)}</b><span class="spacer"></span><span class="mono small">${tk.n}/${tk.of}</span></div><h3 style="font-family:var(--display);font-weight:800;font-size:clamp(26px,4vw,38px);margin-top:12px">${esc(E.name)}</h3><p style="margin:6px 0 0;color:var(--ink2)">${esc(dateFmt(E.date))} · ${esc(t("doors"))} ${esc(E.doors)}<br>${esc(A.place(E))}</p></div>
           <div class="perf"></div><div class="bot"><div class="qr" data-tq="${i}"></div><div style="flex:1;min-width:200px"><div class="small muted">${esc(t("vHolder"))}</div><b style="font-size:18px">${esc(order.buyer.name)}</b><div class="small muted" style="margin-top:10px">${esc(t("vOrder"))}</div><b class="mono">${esc(order.code)}</b><div class="tid" style="margin-top:10px">${esc(tk.id)}</div><a class="tiny" href="${esc(tk.url)}" target="_blank" rel="noopener">${esc(t("vTicket"))} ↗</a></div></div></article>`).join("")}</div>
-        <div class="row no-print" style="justify-content:center;margin-top:28px"><button class="btn btn-secondary" id="ics">${esc(t("cal"))}</button><button class="btn btn-secondary" id="prt">${esc(t("print"))}</button><a class="btn btn-ghost" href="tickets.html?mine=1">${esc(t("mine"))}</a><a class="btn btn-primary" href="tickets.html?e=${encodeURIComponent(ws.id)}">${esc(t("more"))}</a></div></div>`;
+        <div class="row no-print" style="justify-content:center;margin-top:28px"><button class="btn btn-secondary" id="ics">${esc(t("cal"))}</button><button class="btn btn-secondary" id="prt">${esc(t("print"))}</button><button class="btn btn-secondary" type="button" id="resend">${esc(t("resend"))}</button><a class="btn btn-ghost" href="tickets.html?mine=1">${esc(t("mine"))}</a><a class="btn btn-primary" href="tickets.html?e=${encodeURIComponent(ws.id)}">${esc(t("more"))}</a></div></div>`;
     }
     function paintTickets() {
       $$("[data-tq]").forEach(el => { const tk = last.order.tickets[+el.dataset.tq]; el.innerHTML = TICKETS.qrSvg(tk.url, { size: 184, label: "QR code for ticket " + tk.id }); });
       $("#prt")?.addEventListener("click", () => print());
+      $("#resend")?.addEventListener("click", e => resend(e.currentTarget, last.order.code, last.order.buyer.email, last.order.tickets.map(x => x.url)));
       $("#ics")?.addEventListener("click", () => {
         const end = E.curfew ? zoned(E.curfew < E.doors ? A.addDays(E.date, 1) : E.date, E.curfew, E.tz) : doorsAt + 6 * 36e5;
         A.download(ws.id + ".ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AARON//Tickets//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:" + last.order.code + "@aaron-event-agency", "DTSTAMP:" + icsTime(Date.now()), "DTSTART:" + icsTime(doorsAt), "DTEND:" + icsTime(end),
