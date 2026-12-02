@@ -44,7 +44,7 @@ const SEND_HTML = true;                               // false = plain-text brie
 const SENDER_NAME = 'AARON Event Agency';
 const AGENCY = 'AARON AI Event Production Agency';
 const TZ = 'Europe/Riga';
-const BACKEND_VERSION = 3;
+const BACKEND_VERSION = 4;
 const LIMITS = { publicPerHour: 120, mailPerHour: 30, aiPerHour: 60, perRecipientPerDay: 3 };
 // --------------------------------------------------------------------------------------------
 
@@ -219,7 +219,7 @@ function doPost(e) {
   if (TOKEN.indexOf('CHANGE-ME') === 0) return json_({ ok: false, error: 'TOKEN is still CHANGE-ME in Code.gs' });
   const admin = !!body && body.token === TOKEN;
   const a = body && body.action;
-  const PUBLIC = ['ping', 'order', 'message', 'venueRequest', 'ai', 'saveWorkspace', 'loadWorkspace', 'owner'];
+  const PUBLIC = ['ping', 'order', 'message', 'venueRequest', 'ai', 'saveWorkspace', 'loadWorkspace', 'owner', 'report', 'resendTickets'];
   if (!admin && PUBLIC.indexOf(a) < 0) return json_({ ok: false, error: 'this action needs the admin token (server only)' });
   if (!admin && !count_('pub', LIMITS.publicPerHour, 3600)) return json_({ ok: false, error: 'too many requests, try again later' });
   if (a === 'owner') return json_(owner_(body.passphrase, admin));
@@ -282,6 +282,39 @@ function doPost(e) {
       const id = String(body.id || '');
       if (!admin && !wsKeyOk_(id, body.wsKey)) return json_({ ok: false, error: 'wrong workspace key' });
       return json_({ ok: true, workspace: loadWs_(id) });
+    }
+    if (a === 'report') {   // "Email me an update": a fresh report, only ever to the workspace's own registered email
+      const id = String(body.id || '');
+      if (!admin && !wsKeyOk_(id, body.wsKey)) return json_({ ok: false, error: 'wrong workspace key' });
+      if (body.workspace && body.workspace.id === id && JSON.stringify(body.workspace).length <= 2000000) saveWs_(body.workspace);
+      const ws = loadWs_(id); if (!ws || !ws.event) return json_({ ok: false, error: 'workspace not found' });
+      const to = String((ws.customer && ws.customer.email) || '');
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)) return json_({ ok: false, error: 'no registered email' });
+      if (!admin && !count_('report:' + sha_(id), 6, 86400)) return json_({ ok: false, error: 'You can ask for 6 updates a day. Your daily report still comes every morning.' });
+      if (!admin && !count_('mail', LIMITS.mailPerHour, 3600)) return json_({ ok: false, error: 'mail limit reached for this hour' });
+      const today = today_(), R = CORE.computeAll(ws.event, today);
+      const since = (ws.activity || []).filter(function (x) { return x.day === today; }).map(function (x) { return { agent: x.agent, text: x.text }; });
+      const rep = AUTO.dailyReport(ws, R, today, since), subject = 'Your update now: ' + rep.subject;
+      send_(to, subject, 'You asked for an update, so here it is. Your daily report still arrives every morning as usual.\n\n' + rep.body);
+      logMessage_(ws.event.event && ws.event.event.name, 'update', DEMO_MODE ? 'owner (demo for customer)' : to, subject, 'Sent');
+      return json_({ ok: true, demoRouted: DEMO_MODE });
+    }
+    if (a === 'resendTickets') {   // "Email my tickets again": only to the email on that order, only ticket links from this website
+      const code = String(body.code || ''), email = String(body.email || '').toLowerCase().trim();
+      if (!/^[A-Z0-9-]{4,40}$/i.test(code) || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return json_({ ok: false, error: 'order code and email needed' });
+      const sh = sheet_('Orders'), n = sh.getLastRow(); let row = null;
+      if (n > 1) { const vals = sh.getRange(2, 1, n - 1, 9).getDisplayValues(); for (let i = vals.length - 1; i >= 0; i--) if (vals[i][2] === code && String(vals[i][4]).toLowerCase().trim() === email) { row = vals[i]; break; } }
+      if (!row) return json_({ ok: false, error: 'We could not find that order for that email.' });
+      if (!admin && !count_('rcpt:' + sha_(email), LIMITS.perRecipientPerDay, 86400)) return json_({ ok: false, error: 'This email already got its tickets a few times today. Try again tomorrow.' });
+      if (!admin && !count_('mail', LIMITS.mailPerHour, 3600)) return json_({ ok: false, error: 'mail limit reached for this hour' });
+      const BASE = 'https://aaronsebast.github.io/aaron-event-agency/verify.html#';
+      const links = (body.links || []).map(String).filter(function (l) { return l.indexOf(BASE) === 0 && l.length < 600 && !/\s/.test(l); }).slice(0, 10);
+      send_(email, 'Your tickets again: ' + row[1] + ' (' + code + ')',
+        'Hi ' + String(row[3] || '').split(' ')[0] + ',\n\nHere are your tickets again, as you asked.\n\nOrder: ' + code + '\nEvent: ' + row[1] + '\nTickets: ' + row[5] + '\n\n' +
+        (links.length ? 'Open each ticket and its QR code:\n' + links.map(function (l, i) { return 'Ticket ' + (i + 1) + ': ' + l; }).join('\n') + '\n\n' : 'Open My tickets on the website to see your QR codes.\n\n') +
+        'ID is checked at the door (18+).\n\n(This is a prototype: no payment was taken.)');
+      logMessage_(row[1], 'ticket again', DEMO_MODE ? 'owner (demo)' : email, 'Your tickets again: ' + code, 'Sent');
+      return json_({ ok: true, demoRouted: DEMO_MODE });
     }
     return json_({ ok: false, error: 'unknown action' });
   } catch (err) {
