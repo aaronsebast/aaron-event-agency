@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Venues in Riga · AARON</title>
+<meta name="description" content="Clubs, bars, pubs, event halls and open-air spaces in Riga with capacity and rent guides. Pick one and AARON's AI writes the booking request.">
+<link rel="canonical" href="https://aaronsebast.github.io/aaron-event-agency/venues.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AARON">
+<meta property="og:title" content="Venues in Riga · AARON">
+<meta property="og:description" content="Clubs, bars, pubs, event halls and open-air spaces in Riga with capacity and rent guides. Pick one and AARON's AI writes the booking request.">
+<meta property="og:image" content="https://aaronsebast.github.io/aaron-event-agency/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07070C">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/aaron.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav scrolled" id="nav"><div class="wrap">
+  <a class="brand" href="./" aria-label="AARON home"><span class="mark">A</span><span>AARON<small>Venues in Riga</small></span></a>
+  <nav class="links" aria-label="Main"><a href="./#agents">Agents</a><a href="venues.html">Venues</a><a href="./#pricing">Pricing</a><a href="./#contact">Contact</a></nav>
+  <div class="spacer"></div><a class="btn btn-primary hide-sm" href="app.html#/buy">Plan your event</a>
+  <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+<nav class="mobile-menu" id="mmenu" aria-label="Mobile"><a href="./#agents">Agents</a><a href="venues.html">Venues</a><a href="./#pricing">Pricing</a><a href="./#contact">Contact</a><a href="app.html#/login">Log in</a><a href="app.html#/buy">Plan your event →</a></nav>
+<main id="main">
+<section class="hero" style="padding:56px 0 24px"><canvas class="fx" id="fx" aria-hidden="true" style="opacity:.55"></canvas><div class="wrap" style="position:relative">
+  <span class="eyebrow">Venue directory</span>
+  <h1 data-split style="font-size:clamp(40px,6.4vw,92px);margin-top:16px">Every stage in <span class="it">Riga</span></h1>
+  <p class="lead reveal" style="max-width:720px;margin-top:18px">Clubs, bars, pubs, event halls and open-air spaces, with capacity and a rent guide. Pick one when you set up your event and the Venue Planner writes the booking request for you.</p>
+</div></section>
+<section class="wrap" style="padding-bottom:80px">
+  <div class="callout demo" style="margin-bottom:18px"><b>How to read this.</b> "Listed" venues are real places: name, area and, where a public tourism listing gives them, address, website and capacity (sources: latvia.travel, liveriga.com, estrade.riga.lv, read 2 Dec 2026). Rents aren't public, so every price is an AARON planning estimate to confirm with the venue. "Sample" venues and their contacts are made up so you can try the booking flow. The demo never emails a real venue.</div>
+  <div class="vfilters" role="search">
+    <label class="sr-only" for="vq">Search venues</label><input class="input" id="vq" placeholder="Search name, area or style" type="search">
+    <div class="chips" id="vtype" role="group" aria-label="Type"></div>
+    <label class="sr-only" for="vcap">Guests</label><select class="input" id="vcap" style="max-width:180px"><option value="0">Any size</option><option value="100">100+ guests</option><option value="300">300+ guests</option><option value="800">800+ guests</option><option value="2000">2,000+ guests</option></select>
+    <label class="sr-only" for="vkind">Listing</label><select class="input" id="vkind" style="max-width:180px"><option value="">Listed + sample</option><option value="listed">Listed only</option><option value="sample">Sample only</option></select>
+  </div>
+  <p class="small muted" id="vcount" aria-live="polite" style="margin:16px 0"></p>
+  <div class="vgrid" id="vlist"></div>
+</section>
+</main>
+<dialog class="modal-veil" id="vdlg" aria-label="Venue"><div class="modal" id="vdlgBody"></div></dialog>
+<footer class="foot"><div class="wrap"><div class="row"><span class="tiny faint">AARON · AI event production agency, Riga · Demo: payments are simulated and nothing is charged.</span><span class="spacer"></span><a class="tiny" href="./">Home</a><a class="tiny" href="https://wa.me/37125449941" target="_blank" rel="noopener">WhatsApp</a></div></div></footer>
+<script src="assets/lang-data.js" defer></script>
+<script src="assets/lang.js" defer></script>
+<script src="assets/fx.js" defer></script>
+<script src="assets/venues.js" defer></script>
+<script src="assets/chat.js" defer></script>
+<script src="assets/venues-page.js" defer></script>
+</body>
+</html>

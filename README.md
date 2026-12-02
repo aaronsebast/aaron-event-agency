@@ -10,23 +10,28 @@ The example event, **Northern Lights Night** at Hall Saule in Riga on 19 Decembe
 
 ## The website
 
-AARON is set up as an AI event production agency based in **Riga, Latvia**. The website is a working prototype of the full business:
+AARON is set up as an AI event production agency based in **Riga, Latvia**. The website is a working **demo**: checkout is simulated, no money is taken, and nothing is emailed to real venues, artists or guests.
 
-- **Company site** (`index.html`): the 8 services, the 3 automation modes, plans and FAQ.
-- **Buy a plan** (`app.html#/buy`): choose a plan, create an account, and describe the event: venue, audience targets, ticket prices, line-up and contacts. Then choose Manual, Semi-automated or Fully automated, add your social channels, and pay. Payment is front end only: card, Apple Pay, Google Pay, PayPal, Baltic bank link, pay later.
+- **Company site** (`index.html`): an animated WebGL hero, the 8 agents, the 3 automation modes, plans, FAQ, a small **AI assistant** (bottom right) and a **WhatsApp** button to reach AARON (+371 25449941).
+- **Riga venue directory** (`venues.html`): clubs, bars, pubs, event halls, open-air spaces and arenas. *Listed* venues are real places with facts from public sources (each one names its source); their rents are **AARON estimates**, and capacities are marked as public or estimated. *Sample* venues are fictional, with `example.com` contacts, so the full booking flow can be tried end to end.
+- **Buy a plan** (`app.html#/buy`, or "Book" on any venue): choose a plan, create an account, pick a venue from the directory, describe the event, choose Manual, Semi-automated or Fully automated, and pay. The checkout has an animated card, Apple Pay, Google Pay, PayPal and Baltic bank link, all simulated.
+- **AI venue booking**: after payment the Venue agent writes a booking request to the chosen venue, with one-click **Approve** and **Decline** links (`venue-reply.html`). In the demo the email is never sent to a real venue: open it as the venue from the dashboard ("Open as the venue") and the dashboard updates when you answer.
 - **Personal dashboard per customer**: a "Needs your attention" centre plus one page per agent:
-  1. **Tickets & box office**: your own ticket shop, orders, refunds, door check-in, promo codes, forecast.
-  2. **Contracts & riders**: contracts sent and chased automatically every 5 days, with an urgent alert after 2 tries. There's an on/off switch for automatic sending, and AI drafts for email or WhatsApp.
-  3. **Promo studio**: posts, stories, reel scripts, SMS, newsletters and press releases in EN/LV/RU, plus a poster with a QR code and a content calendar. The AI never posts for you.
+  1. **Tickets & box office**: your own ticket shop, orders, refunds, door check-in by ticket QR, promo codes, forecast.
+  2. **Contracts & riders**: contracts sent and chased automatically every 5 days, with an urgent alert after 2 tries.
+  3. **Promo studio**: posts, stories, reel scripts, SMS, newsletters and press releases in EN/LV/RU, plus a poster with a QR code. The AI never posts for you.
   4. **Sponsors**: a pipeline board, AI fit scores, pitches and follow-ups.
-  5. **Venue & run-of-show**: a running order checked against the curfew, suppliers and a deadline checklist.
+  5. **Venue & run-of-show**: the venue booking status, a running order checked against the curfew, suppliers and a deadline checklist.
   6. **Crowd safety**: guards, entry lanes and queue time, a live capacity counter and an incident log.
   7. **Budget & finance**: costs, income, VAT, break-even and profit, with export to Google Sheets.
   8. **Producer & reports**: approvals, outbox, the daily report and the event-day final report.
-- **Ticket shop** (`tickets.html?e=<event>`): what guests see and buy from.
+- **Ticket shop** (`tickets.html?e=<event>`, in English, Latvian and Russian): every guest gets **their own ticket with a unique QR code**. The QR holds a signed link to `verify.html`, so any phone camera or Google Lens opens a page that says whether the ticket is valid. On the organiser's door device it also checks the ticket in, once. Buyers find their tickets again at `tickets.html?mine=1`.
 - **Admin portal**: every customer, order and automated message, plus integrations.
+- **Owner panel** (`owner.html`, private, not linked): orders, messages, customer workspaces and daily briefs from the Google Sheet, unlocked with the owner passphrase.
+- **Languages:** the website switches between English, Latvian, Russian, Ukrainian, German, French and Spanish (`assets/lang-data.js`).
+- **Daily emails** use the site's look: a dark card with an animated aurora header.
 
-Prototype accounts: customer `client` / `client123`, admin `admin` / `admin123`. Accounts and events are stored in the browser; with Google connected they're synced to your sheet and the backend runs the agents every morning (see SETUP.md).
+**Try it:** open `app.html#/demo` (or "Try the demo dashboard" on the log-in page) to see the example event's dashboard. There are no shared demo passwords. The agency admin is created per browser at `app.html#/admin-setup`. Accounts and events are stored in the browser; see [SECURITY.md](SECURITY.md) for what that means.
 
 **Why not Python for the website?** GitHub Pages only serves static files, so Python can't run there. Python *can* run on GitHub Actions, but the agents already run there in Node and share one rule set with the website and the Apps Script backend. For a real launch, the natural next step is a small server (Python with FastAPI is a good choice) plus a payment provider such as Stripe or Montonio.
 

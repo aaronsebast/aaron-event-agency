@@ -14,24 +14,18 @@ const head = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\
 // the template starts with <title>, <meta>, <link> and <style>: keep those in <head>, the rest in <body>
 const cut = t.indexOf("</style>") + "</style>".length;
 let html = head + t.slice(0, cut) + "\n</head>\n<body>\n" + t.slice(cut) + "\n</body>\n</html>\n";
-// light theme to match the website (nowadays-style): map the original dark palette to the new one
+// "Afterglow" theme to match the website: keep the template's dark layout, swap gold for the aurora palette
+// and use the self-hosted fonts (assets/fonts.css), so the dashboard makes no third-party font requests.
 const THEME = [
-  ["color-scheme:dark", "color-scheme:light"],
-  ["family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&", "family=Instrument+Serif:ital@0;1&"],
-  ['"Cormorant Garamond"', '"Instrument Serif"'], ["Cormorant Garamond", "Instrument Serif"], ['"Jost"', '"Satoshi"'], ["font-family=\"Jost\"", "font-family=\"Satoshi\""], ["font-family=\"Jost,", "font-family=\"Satoshi,"],
-  ["#D9B873", "#6B78F2"], ["#B8924B", "#4250D8"], ["#E6C98A", "#5D6AF0"], ["#C49C55", "#3A47CC"], ["#1A140C", "#FFFFFF"],
-  ["#231C13", "#F5F5FD"], ["#15110D", "#FFFFFF"], ["#110E0B", "#FFFFFF"], ["#211A12", "#F7F7FE"], ["#16120E", "#FFFFFF"],
-  ["#0D0B09", "#FBFAFD"], ["#141110", "#FFFFFF"], ["#1A1613", "#FFFFFF"], ["#211C17", "#F5F5FD"], ["#090807", "#FFFFFF"], ["#15110E", "#FFFFFF"],
-  ["#F3EBDD", "#212127"], ["#E9E0D0", "#2E2D38"], ["#CFC5B3", "#4A4858"], ["#A39883", "#6E6B80"], ["#6F6656", "#9A98AA"],
-  ["#C9A45C", "#5261EB"], ["#E6CC92", "#4250D8"], ["#8C7240", "#8B96F5"],
-  ["#7A2433", "#C23B34"], ["#E59AA4", "#C23B34"], ["#D9737E", "#C23B34"], ["#8E3A44", "#F08A84"], ["#8DB59A", "#17875A"], ["#4F7A5D", "#4CC38A"], ["#E0B25E", "#A86A12"],
-  ["rgba(201,164,92,", "rgba(82,97,235,"], ["rgba(243,235,221,", "rgba(33,33,39,"], ["rgba(13,11,9,", "rgba(251,250,253,"], ["rgba(217,115,126,", "rgba(194,59,52,"], ["rgba(141,181,154,", "rgba(23,135,90,"], ["rgba(224,178,94,", "rgba(168,106,18,"],
-  ["rgba(122,36,51,", "rgba(194,59,52,"], ["rgba(0,0,0,.18)", "rgba(82,97,235,.035)"], ["rgba(0,0,0,.2)", "rgba(82,97,235,.04)"], ["rgba(5,4,3,.78)", "rgba(25,24,40,.42)"],
-  ["rgba(120,170,140,", "rgba(255,170,205,"], ["rgba(110,140,170,", "rgba(140,200,180,"],
+  ['"Cormorant Garamond"', '"AaronNum","Syne"'], ["Cormorant Garamond", "Syne"], ['"Jost"', '"Inter"'], ["font-family=\"Jost\"", "font-family=\"Inter\""], ["font-family=\"Jost,", "font-family=\"Inter,"], ['"IBM Plex Mono",', ""],
+  ["#D9B873", "#FF5CC8"], ["#B8924B", "#8B7DFF"], ["#E6C98A", "#3FE6E0"], ["#C49C55", "#7A6BFF"], ["#C9A45C", "#8B7DFF"], ["#E6CC92", "#B9B0FF"], ["#8C7240", "#5B4FD0"],
+  ["#0D0B09", "#07070C"], ["#141110", "#0E0E17"], ["#1A1613", "#11111B"], ["#211C17", "#171725"], ["#090807", "#05050A"], ["#15110E", "#0F0F18"],
+  ["#1A140C", "#0C0B18"], ["#231C13", "#141428"], ["#15110D", "#0E0E1A"], ["#110E0B", "#0B0B14"], ["#211A12", "#16162A"], ["#16120E", "#0F0F1C"],
+  ["#F3EBDD", "#F5F4FB"], ["#E9E0D0", "#E4E2F0"], ["#CFC5B3", "#CFCDE0"], ["#A39883", "#A3A0BA"], ["#6F6656", "#8F8CA8"],
+  ["rgba(201,164,92,", "rgba(139,125,255,"], ["rgba(243,235,221,", "rgba(245,244,251,"], ["rgba(13,11,9,", "rgba(7,7,12,"],
 ];
 for (const [from, to] of THEME) html = html.split(from).join(to);
-html = html.replace('<link href="https://fonts.googleapis.com', '<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap">\n<link href="https://fonts.googleapis.com');
-html = html.replace("</style>", "\n/* light-theme polish */\nbody{font-weight:400}.btn,.tab,.badge{border-radius:12px}.btn.primary{box-shadow:0 8px 18px -8px rgba(82,97,235,.55)}.card,.agent,.dos,.console,.kpis .kpi{box-shadow:0 1px 2px rgba(24,24,48,.04)}.hero canvas{opacity:.65}.log{color:#4A4858}\n</style>");
+html = html.replace("</style>", "\n/* afterglow polish */\n.btn.primary{background:linear-gradient(100deg,#FF5CC8,#8B7DFF 45%,#3FE6E0);color:#0A0A12;border:0}.hero h1 em{background:linear-gradient(100deg,#FF5CC8,#8B7DFF,#3FE6E0);-webkit-background-clip:text;background-clip:text;color:transparent}\n</style>");
 fs.mkdirSync(path.join(ROOT, "docs"), { recursive: true });
 fs.writeFileSync(path.join(ROOT, "docs", "dashboard.html"), html);
 fs.writeFileSync(path.join(ROOT, "docs", ".nojekyll"), "");

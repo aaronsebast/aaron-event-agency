@@ -5,22 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aaron Event Agency</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts.css">
 <style>
 :root{
-  color-scheme:light;
-  --ink:#FBFAFD; --ink2:#FFFFFF; --panel:#FFFFFF; --panel2:#F5F5FD;
-  --line:rgba(82,97,235,.26); --line2:rgba(82,97,235,.5);
-  --gold:#5261EB; --gold2:#4250D8; --goldDim:#8B96F5;
-  --ivory:#212127; --text:#2E2D38; --muted:#6E6B80; --faint:#9A98AA;
-  --ox:#C23B34; --oxText:#C23B34; --ok:#17875A; --warn:#A86A12; --bad:#C23B34;
+  color-scheme:dark;
+  --ink:#07070C; --ink2:#0E0E17; --panel:#11111B; --panel2:#171725;
+  --line:rgba(139,125,255,.26); --line2:rgba(139,125,255,.5);
+  --gold:#8B7DFF; --gold2:#B9B0FF; --goldDim:#5B4FD0;
+  --ivory:#F5F4FB; --text:#E4E2F0; --muted:#A3A0BA; --faint:#8F8CA8;
+  --ox:#7A2433; --oxText:#E59AA4; --ok:#8DB59A; --warn:#E0B25E; --bad:#D9737E;
   --paper:#F6F0E3; --paperInk:#2A231B; --paperLine:#DDD2BD; --paperMuted:#7C705E;
-  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
-  --sans:"Satoshi","Helvetica Neue",Arial,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"AaronNum","Syne",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,Menlo,monospace;
 }
 *{box-sizing:border-box}
 html{background:var(--ink)}
@@ -37,7 +34,7 @@ a{color:var(--gold2)}
 .orn:after{background:linear-gradient(90deg,var(--line2),transparent)}
 
 /* top bar */
-.top{position:sticky;top:0;z-index:20;background:rgba(251,250,253,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:rgba(7,7,12,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:14px;height:62px}
 .mono-mark{width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:var(--gold2);flex:none;position:relative}
 .mono-mark:after{content:"";position:absolute;inset:3px;border:1px solid var(--line);border-radius:50%}
@@ -46,8 +43,8 @@ a{color:var(--gold2)}
 .brand span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .top .sp{flex:1}
 .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);white-space:nowrap}
-.badge i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(82,97,235,.15)}
-.badge.live i{background:var(--ok);box-shadow:0 0 0 3px rgba(23,135,90,.18);animation:pulse 1.6s infinite}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(139,125,255,.15)}
+.badge.live i{background:var(--ok);box-shadow:0 0 0 3px rgba(141,181,154,.18);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
 
 /* hero */
@@ -81,9 +78,9 @@ a{color:var(--gold2)}
 /* controls */
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:28px 0 6px}
 .btn{border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:12px 22px;border-radius:2px;letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:400;cursor:pointer;transition:background .2s,color .2s}
-.btn:hover{background:rgba(82,97,235,.1)}
-.btn.primary{background:linear-gradient(180deg,#6B78F2,#4250D8);color:#FFFFFF;border-color:#6B78F2;font-weight:500}
-.btn.primary:hover{background:linear-gradient(180deg,#5D6AF0,#3A47CC)}
+.btn:hover{background:rgba(139,125,255,.1)}
+.btn.primary{background:linear-gradient(180deg,#FF5CC8,#8B7DFF);color:#0C0B18;border-color:#FF5CC8;font-weight:500}
+.btn.primary:hover{background:linear-gradient(180deg,#3FE6E0,#7A6BFF)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.small{padding:8px 14px;font-size:11px}
 .ctl-note{font-size:13px;color:var(--muted);flex:1;min-width:220px}
@@ -109,19 +106,19 @@ h3{font-family:var(--serif);font-weight:500;font-size:23px;margin:0;color:var(--
 .agent .nm{font-family:var(--serif);font-size:19px;line-height:1.2;color:var(--ivory);margin-top:2px}
 .agent .rl{font-size:12px;color:var(--muted);margin-top:2px;min-height:19px}
 .agent .st{margin-top:10px}
-.agent.working{border-color:var(--gold);box-shadow:0 0 0 1px rgba(82,97,235,.25),0 0 28px rgba(82,97,235,.12)}
-.agent.pm{grid-column:1/-1;background:linear-gradient(120deg,#F5F5FD,#FFFFFF);border-color:var(--line2)}
+.agent.working{border-color:var(--gold);box-shadow:0 0 0 1px rgba(139,125,255,.25),0 0 28px rgba(139,125,255,.12)}
+.agent.pm{grid-column:1/-1;background:linear-gradient(120deg,#141428,#0E0E1A);border-color:var(--line2)}
 .agent.pm .nm{font-size:22px}
 .agent.pm:before{content:"";position:absolute;inset:4px;border:1px solid var(--line);pointer-events:none}
 .pill{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);white-space:nowrap}
 .pill i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .pill.working{color:var(--gold2);border-color:var(--gold)} .pill.working i{background:var(--gold);animation:pulse 1s infinite}
-.pill.done{color:var(--ok);border-color:rgba(23,135,90,.45)} .pill.done i{background:var(--ok)}
-.pill.review{color:var(--warn);border-color:rgba(168,106,18,.5)} .pill.review i{background:var(--warn)}
-.pill.failed{color:var(--bad);border-color:rgba(194,59,52,.5)} .pill.failed i{background:var(--bad)}
-.console{background:#FFFFFF;border:1px solid var(--line);display:flex;flex-direction:column;min-height:520px;min-width:0}
+.pill.done{color:var(--ok);border-color:rgba(141,181,154,.45)} .pill.done i{background:var(--ok)}
+.pill.review{color:var(--warn);border-color:rgba(224,178,94,.5)} .pill.review i{background:var(--warn)}
+.pill.failed{color:var(--bad);border-color:rgba(217,115,126,.5)} .pill.failed i{background:var(--bad)}
+.console{background:#05050A;border:1px solid var(--line);display:flex;flex-direction:column;min-height:520px;min-width:0}
 .console .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
-.log{flex:1;padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.75;overflow-y:auto;max-height:360px;color:#4A4858}
+.log{flex:1;padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.75;overflow-y:auto;max-height:360px;color:#CFCDE0}
 .log div{white-space:pre-wrap;word-break:break-word}
 .log .t{color:var(--goldDim)} .log .a{color:var(--gold2)} .log .ok{color:var(--ok)} .log .w{color:var(--warn)} .log .e{color:var(--bad)}
 .writing{border-top:1px solid var(--line);padding:12px 16px 16px}
@@ -138,16 +135,16 @@ h3{font-family:var(--serif);font-weight:500;font-size:23px;margin:0;color:var(--
 .legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--gold);vertical-align:middle;margin-right:7px}
 .legend i.d{border-top-style:dashed;border-color:var(--gold2)} .legend i.c{border-top:1px dashed var(--muted)}
 .ready{list-style:none;margin:0;padding:0}
-.ready li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(82,97,235,.12);font-size:14px}
+.ready li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(139,125,255,.12);font-size:14px}
 .ready li:last-child{border-bottom:0}
 .ready .mk{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;margin-top:1px;border:1px solid}
-.mk.y{color:var(--ok);border-color:rgba(23,135,90,.6)} .mk.n{color:var(--bad);border-color:rgba(194,59,52,.6)} .mk.p{color:var(--warn);border-color:rgba(168,106,18,.6)}
+.mk.y{color:var(--ok);border-color:rgba(141,181,154,.6)} .mk.n{color:var(--bad);border-color:rgba(217,115,126,.6)} .mk.p{color:var(--warn);border-color:rgba(224,178,94,.6)}
 .ready small{display:block;color:var(--muted);font-size:12.5px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:26px}
-.bar{height:10px;background:rgba(33,33,39,.07);position:relative;margin:8px 0 4px}
+.bar{height:10px;background:rgba(245,244,251,.07);position:relative;margin:8px 0 4px}
 .bar b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--goldDim),var(--gold))}
-.bar b.bad{background:linear-gradient(90deg,#F08A84,var(--bad))}
-.bar b.ok{background:linear-gradient(90deg,#4CC38A,var(--ok))}
+.bar b.bad{background:linear-gradient(90deg,#8E3A44,var(--bad))}
+.bar b.ok{background:linear-gradient(90deg,#4F7A5D,var(--ok))}
 .bar .tgt{position:absolute;top:-5px;bottom:-5px;width:1px;background:var(--ivory)}
 .mrow{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);gap:8px}
 .mrow b{color:var(--ivory);font-weight:400}
@@ -160,31 +157,31 @@ h3{font-family:var(--serif);font-weight:500;font-size:23px;margin:0;color:var(--
 .dos>.hd .t{flex:1;min-width:180px}
 .dos>.hd .t small{display:block;color:var(--muted);font-size:13px}
 .dos .bd{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:0}
-.dos .code{padding:20px 22px;border-right:1px solid var(--line);background:rgba(82,97,235,.035);min-width:0}
+.dos .code{padding:20px 22px;border-right:1px solid var(--line);background:rgba(0,0,0,.18);min-width:0}
 .dos .ai{padding:20px 24px;min-width:0}
 .tag{display:inline-block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
 .tag.ai:before{content:"✦ "} .tag.cd:before{content:"⌗ "}
 .kv{width:100%;border-collapse:collapse;font-size:13px}
-.kv td{padding:6px 0;border-bottom:1px solid rgba(82,97,235,.1);vertical-align:top}
+.kv td{padding:6px 0;border-bottom:1px solid rgba(139,125,255,.1);vertical-align:top}
 .kv td:last-child{text-align:right;font-family:var(--mono);font-size:12px;color:var(--ivory);padding-left:10px}
 .md{font-size:15px;color:var(--text)}
 .md p{margin:0 0 12px} .md ul{margin:0 0 12px;padding-left:18px} .md li{margin:3px 0}
 .md strong{color:var(--ivory);font-weight:500}
 .md h4{font-family:var(--serif);font-size:19px;font-weight:500;margin:14px 0 6px;color:var(--gold2)}
 .drafts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.draft{border:1px solid var(--line);padding:14px;background:rgba(82,97,235,.04);min-width:0}
+.draft{border:1px solid var(--line);padding:14px;background:rgba(0,0,0,.2);min-width:0}
 .draft .h{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;align-items:center}
 .draft p{margin:0;font-family:var(--serif);font-size:16px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.draft.flag{border-color:rgba(194,59,52,.55)}
-.draft mark{background:rgba(194,59,52,.25);color:var(--oxText);padding:0 2px}
+.draft.flag{border-color:rgba(217,115,126,.55)}
+.draft mark{background:rgba(217,115,126,.25);color:var(--oxText);padding:0 2px}
 .tbl{overflow-x:auto}
 .tbl table{width:100%;border-collapse:collapse;font-size:13px}
 .tbl th{text-align:left;font-weight:400;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding:8px 10px 8px 0;border-bottom:1px solid var(--line2);white-space:nowrap}
-.tbl td{padding:8px 10px 8px 0;border-bottom:1px solid rgba(82,97,235,.1);vertical-align:top}
+.tbl td{padding:8px 10px 8px 0;border-bottom:1px solid rgba(139,125,255,.1);vertical-align:top}
 .tbl td.m{font-family:var(--mono);font-size:12px;white-space:nowrap}
 .note{font-size:13px;color:var(--muted);font-style:italic;font-family:var(--serif);font-size:16px}
-.chk{font-size:12.5px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);background:rgba(82,97,235,.04)}
-.chk.bad{border-color:rgba(194,59,52,.5);color:var(--oxText)} .chk.ok{border-color:rgba(23,135,90,.45);color:var(--ok)}
+.chk{font-size:12.5px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);background:rgba(0,0,0,.2)}
+.chk.bad{border-color:rgba(217,115,126,.5);color:var(--oxText)} .chk.ok{border-color:rgba(141,181,154,.45);color:var(--ok)}
 .letter-mini{border:1px solid var(--line);padding:14px;margin-top:12px;font-family:var(--serif);font-size:16px;white-space:pre-wrap;line-height:1.45}
 
 /* ledger (paper) */
@@ -259,12 +256,12 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);f
 .embed .hero .sub,.embed .hero .fict{display:none}
 .embed .count{margin-top:24px}.embed .count b{font-size:clamp(30px,4.5vw,46px)}
 /* live mode: progress + connect panel */
-.prog{height:2px;background:rgba(33,33,39,.08);margin:14px 0 0;position:relative;overflow:hidden;display:none}
+.prog{height:2px;background:rgba(245,244,251,.08);margin:14px 0 0;position:relative;overflow:hidden;display:none}
 .prog.on{display:block}
 .prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--goldDim),var(--gold2));transition:width .6s ease}
 .prog-txt{display:none;font-family:var(--mono);font-size:11.5px;color:var(--gold2);margin-top:8px;letter-spacing:.04em}
 .prog-txt.on{display:block}
-.veil{position:fixed;inset:0;background:rgba(25,24,40,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.veil{position:fixed;inset:0;background:rgba(5,4,3,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
 .veil.on{display:flex}
 .panel{width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#1E1915,#120F0C);border:1px solid var(--line2);padding:30px 28px 24px;position:relative;box-shadow:0 40px 80px -20px rgba(0,0,0,.9)}
 .panel:before{content:"";position:absolute;inset:6px;border:1px solid var(--line);pointer-events:none}
@@ -290,6 +287,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);f
 @media (max-width:560px){
   .brand span{display:none}
   .top .badge{padding:4px 9px;font-size:10px}
+  .top .wrap{gap:8px;height:auto;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px} .top .brand span{display:none} .top .sp{flex-basis:0}
   .kpi{padding:18px 14px} .kpi .v{font-size:30px}
   .roster{grid-template-columns:1fr 1fr;gap:8px} .agent{padding:12px} .agent .nm{font-size:16px} .agent .rl{display:none}
   .drafts{grid-template-columns:1fr}
@@ -302,8 +300,8 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);f
   .btn{padding:11px 16px}
 }
 
-/* light-theme polish */
-body{font-weight:400}.btn,.tab,.badge{border-radius:12px}.btn.primary{box-shadow:0 8px 18px -8px rgba(82,97,235,.55)}.card,.agent,.dos,.console,.kpis .kpi{box-shadow:0 1px 2px rgba(24,24,48,.04)}.hero canvas{opacity:.65}.log{color:#4A4858}
+/* afterglow polish */
+.btn.primary{background:linear-gradient(100deg,#FF5CC8,#8B7DFF 45%,#3FE6E0);color:#0A0A12;border:0}.hero h1 em{background:linear-gradient(100deg,#FF5CC8,#8B7DFF,#3FE6E0);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
 </head>
 <body>
@@ -313,6 +311,8 @@ body{font-weight:400}.btn,.tab,.badge{border-radius:12px}.btn.primary{box-shadow
   <div class="mono-mark">A</div>
   <div class="brand"><b>AARON</b><span>AI Event Production Agency</span></div>
   <div class="sp"></div>
+  <span class="badge" style="border-color:rgba(255,181,71,.5);color:#FFC266" title="The example event is fictional and its daily ticket sales are simulated">Demo · simulated sales</span>
+  <a class="badge" href="index.html" style="text-decoration:none">← Website</a>
   <span class="badge" id="modeBadge"><i></i><span id="modeTxt">Example replay</span></span>
 </div></header>
 
@@ -446,10 +446,9 @@ body{font-weight:400}.btn,.tab,.badge{border-radius:12px}.btn.primary{box-shadow
   <button class="x" id="cClose" aria-label="Close">×</button>
   <div class="sc">Connect the agency</div>
   <h3 class="serif" id="cTitle">Run it live, <em style="color:var(--gold2)">right here</em></h3>
-  <p>Paste your keys once. They are saved only in this browser on this device, never in the website or on GitHub. Anyone else who opens the site sees the latest morning run.</p>
-  <div class="fld"><label for="cKey">Gemini API key</label><input id="cKey" type="password" autocomplete="off" placeholder="AQ.… or AIza…"><small>From aistudio.google.com/apikey. Needed for live AI.</small></div>
-  <div class="fld"><label for="cUrl">Google Sheet web app URL</label><input id="cUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><small>Optional. With it, the run writes the ledger and emails the brief.</small></div>
-  <div class="fld"><label for="cTok">Secret word</label><input id="cTok" type="password" autocomplete="off" placeholder="the TOKEN from Code.gs"></div>
+  <p>Your Gemini key is kept only for this browser tab and forgotten when you close it. The backend's secret word is never entered here: emailing the brief and writing the ledger happen in the daily server run (GitHub Actions).</p>
+  <div class="fld"><label for="cKey">Gemini API key (this tab only)</label><input id="cKey" type="password" autocomplete="off" placeholder="AQ.… or AIza…"><small>From aistudio.google.com/apikey. Needed for live AI.</small></div>
+  <div class="fld"><label for="cUrl">Google Sheet web app URL</label><input id="cUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><small>Optional. Used only to check the backend is up.</small></div>
   <div class="fld"><label for="cSheet">Google Sheet link</label><input id="cSheet" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…"><small>Optional. Shown as a link in the email.</small></div>
   <div class="row"><button class="btn primary" id="cSave">Save &amp; test</button><button class="btn" id="cForget">Forget on this device</button></div>
   <div class="conn" id="cStatus"></div>
@@ -746,35 +745,53 @@ function compose({ D, R, out, ledger, today, mode, dashboardUrl, sheetUrl }) {
     ...(sheetUrl ? ["Ledger: " + sheetUrl] : []), ...(dashboardUrl ? ["Dashboard: " + dashboardUrl] : []), "", "Your Event Producer",
   ].join("\n");
 
+  // Email in the website's "Afterglow" look: dark card, aurora colours, an animated header (GIF works in
+  // Gmail, Outlook and Apple Mail) and a pulsing live dot where the mail app supports CSS animation.
+  const BASE = "https://aaronsebast.github.io/aaron-event-agency/";
+  const C = { bg: "#07070C", card: "#11111B", line: "#24243A", ink: "#F5F4FB", ink2: "#CFCDE0", muted: "#A3A0BA", pink: "#FF5CC8", violet: "#8B7DFF", cyan: "#3FE6E0", lime: "#B6F36A" };
+  const F = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   const S = {
-    wrap: "background:#FBFAFD;padding:28px 12px;font-family:Georgia,'Times New Roman',serif",
-    card: "max-width:640px;margin:0 auto;background:#F6F0E3;color:#2A231B;border:1px solid #CBBE9F",
-    h4: "font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8A6A2E;margin:22px 0 8px",
-    li: "margin:5px 0;font-size:16px;line-height:1.5",
+    h4: `font-family:${F};font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;margin:26px 0 10px`,
+    li: `margin:7px 0;font-size:15px;line-height:1.55;color:${C.ink2}`,
   };
-  const list = items => `<ul style="padding-left:20px;margin:0">${items.map(i => `<li style="${S.li}">${i}</li>`).join("")}</ul>`;
-  const html = `<div style="${S.wrap}"><div style="${S.card}">
-  <div style="text-align:center;padding:30px 24px 14px">
-    <div style="display:inline-block;width:46px;height:46px;line-height:46px;border:1px solid #A8874A;border-radius:50%;font-size:24px;color:#8A6A2E">A</div>
-    <div style="font-size:20px;letter-spacing:5px;margin-top:8px">AARON</div>
-    <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:3px;color:#7C705E;text-transform:uppercase">AI Event Production Agency</div>
-  </div>
-  <div style="padding:6px 32px 32px;font-size:17px;line-height:1.55">
-    <p style="margin:0 0 12px">Good morning Aaron,</p>
-    <p style="margin:0 0 16px;font-size:21px;font-style:italic;line-height:1.35;color:#3A2E20">${esc(pm ? pm.headline : "The Producer's review failed today, so here are the raw numbers only.")}</p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #D9CCB0;border-bottom:1px solid #D9CCB0;margin:6px 0 4px"><tr>
-      ${nums.map(([v, l]) => `<td align="center" style="padding:12px 4px"><div style="font-size:24px">${esc(v)}</div><div style="font-family:Arial,sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#7C705E">${esc(l)}</div></td>`).join("")}
-    </tr></table>
-    ${pm ? `<div style="${S.h4}">How today's findings connect</div>${list((pm.links || []).map(esc))}
-    <div style="${S.h4}">What needs doing</div>${list((pm.next_actions || []).map(a => `<b>${esc(a.due)}</b> · ${esc(a.action)} <i style="color:#7C705E">(${esc(a.owner)})</i>`))}
-    <div style="${S.h4}">Risks I'm watching</div>${list((pm.risks || []).map(esc))}` : ""}
-    ${flagged.length ? `<div style="${S.h4}">Held back for your review</div>${list(flagged.map(f => `${esc(f.agent)}: ${esc(noteFor(f))}`))}` : ""}
-    <p style="margin:24px 0 0;font-family:Arial,sans-serif;font-size:13px">
-      ${sheetUrl ? `<a href="${esc(sheetUrl)}" style="color:#8A6A2E">Open the ledger</a>` : ""}${sheetUrl && dashboardUrl ? " &nbsp;·&nbsp; " : ""}${dashboardUrl ? `<a href="${esc(dashboardUrl)}" style="color:#8A6A2E">Open the dashboard</a>` : ""}
-    </p>
-    <p style="margin:22px 0 0;font-style:italic">With care,<br>Your Event Producer</p>
-  </div></div>
-  <p style="text-align:center;font-family:Arial,sans-serif;font-size:11px;color:#9A98AA;margin:14px 0 0">Sent automatically by the AARON agency · ${esc(E.name)} is a fictional example event</p></div>`;
+  const heads = [["How today's findings connect", C.cyan], ["What needs doing", C.pink], ["Risks I'm watching", C.lime], ["Held back for your review", C.violet]];
+  const head = (t, c) => `<div style="${S.h4};color:${c}"><span style="display:inline-block;width:18px;height:2px;background:${c};vertical-align:middle;margin-right:8px"></span>${t}</div>`;
+  const list = (items, c) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${items.map(i => `<tr><td width="18" valign="top" style="padding-top:13px"><div style="width:6px;height:6px;border-radius:3px;background:${c}"></div></td><td style="${S.li}">${i}</td></tr>`).join("")}</table>`;
+  const numCols = [C.pink, C.violet, C.cyan, C.lime];
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light">
+<style>@keyframes aaronpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}@keyframes aaronrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.aaron-live{animation:aaronpulse 1.6s ease-in-out infinite}.aaron-rise{animation:aaronrise .9s ease-out both}a{color:${C.cyan}}</style></head>
+<body style="margin:0;padding:0;background:${C.bg}">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="${C.bg}" style="background:${C.bg};padding:24px 10px;font-family:${F}"><tr><td align="center">
+  <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:${C.card};border:1px solid ${C.line};border-radius:20px;overflow:hidden">
+    <tr><td style="line-height:0;background:linear-gradient(100deg,${C.pink},${C.violet} 38%,${C.cyan} 72%,${C.lime})" bgcolor="${C.violet}"><img src="${BASE}assets/mail/aurora.gif" width="600" height="120" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
+    <tr><td style="padding:26px 30px 6px">
+      <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+        <td width="38" height="38" align="center" bgcolor="${C.violet}" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,${C.pink},${C.violet},${C.cyan});color:#0A0A12;font-weight:800;font-size:18px">A</td>
+        <td style="padding-left:12px"><div style="color:${C.ink};font-size:17px;font-weight:800;letter-spacing:2px">AARON</div><div style="color:${C.muted};font-size:11px;letter-spacing:.3px">AI event production · Riga</div></td>
+        <td style="padding-left:16px"><span class="aaron-live" style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${C.lime}"></span><span style="color:${C.muted};font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding-left:6px">${esc(dayName)}</span></td>
+      </tr></table>
+    </td></tr>
+    <tr><td class="aaron-rise" style="padding:18px 30px 4px">
+      <div style="color:${C.muted};font-size:14px;margin:0 0 8px">Good morning Aaron,</div>
+      <div style="color:${C.ink};font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.4px;margin:0 0 20px">${esc(pm ? pm.headline : "The Producer's review failed today, so here are the raw numbers only.")}</div>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+        ${nums.map(([v, l], i) => `<td width="25%" style="padding:0 4px 0 ${i ? 4 : 0}px"><div style="background:#171725;border:1px solid ${C.line};border-radius:14px;padding:14px 10px;text-align:center"><div style="color:${numCols[i]};font-size:22px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums">${esc(v)}</div><div style="color:${C.muted};font-size:10px;letter-spacing:1.4px;text-transform:uppercase;margin-top:4px">${esc(l)}</div></div></td>`).join("")}
+      </tr></table>
+    </td></tr>
+    <tr><td style="padding:4px 30px 28px">
+      ${pm ? `${head(...heads[0])}${list((pm.links || []).map(esc), C.cyan)}
+      ${head(...heads[1])}${list((pm.next_actions || []).map(a => `<b style="color:${C.ink}">${esc(a.due)}</b> · ${esc(a.action)} <span style="color:${C.muted}">(${esc(a.owner)})</span>`), C.pink)}
+      ${head(...heads[2])}${list((pm.risks || []).map(esc), C.lime)}` : ""}
+      ${flagged.length ? `${head(...heads[3])}${list(flagged.map(f => `<b style="color:${C.ink}">${esc(f.agent)}</b>: ${esc(noteFor(f))}`), C.violet)}` : ""}
+      <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:28px"><tr>
+        ${dashboardUrl ? `<td style="padding-right:10px"><a href="${esc(dashboardUrl)}" style="display:inline-block;padding:13px 22px;border-radius:999px;background:linear-gradient(100deg,${C.pink},${C.violet},${C.cyan});background-color:${C.violet};color:#0A0A12;font-weight:700;font-size:14px;text-decoration:none">Open the dashboard →</a></td>` : ""}
+        ${sheetUrl ? `<td><a href="${esc(sheetUrl)}" style="display:inline-block;padding:12px 20px;border-radius:999px;border:1px solid ${C.line};color:${C.ink};font-weight:600;font-size:14px;text-decoration:none">Open the ledger</a></td>` : ""}
+      </tr></table>
+      <div style="color:${C.ink2};font-size:14px;margin-top:26px">With care,<br><b style="color:${C.ink}">Your Event Producer</b></div>
+    </td></tr>
+  </table>
+  <div style="color:#6E6B86;font-size:11px;margin-top:14px;font-family:${F}">Sent automatically by the AARON agency · ${esc(E.name)} is a fictional example event</div>
+</td></tr></table></body></html>`;
   return { subject, html, text };
 }
 
@@ -784,7 +801,7 @@ module.exports = { compose };
 })();
 const AG = MODS.agents, BR = MODS.brief;
 
-let DATA0 = {"event":{"name":"Northern Lights Night","fictional":true,"date":"2026-12-19","doors":"21:00","curfew":"03:00","venue":"Hall Saule, Riga","capacity":600,"link":"northernlights.example.com/tickets","producer":"Aaron","tiers":{"Early bird":{"price":22,"limit":150},"Regular":{"price":32,"limit":null},"VIP":{"price":65,"limit":60}},"promo_budget":600,"must_not_say":["free drinks","guaranteed","last tickets"]},"brief":"# Event brief: Northern Lights Night (fictional example)\n\n> A made-up event so the agency has something to work on. Replace it with your own event.\n\n**What it is:** a one-night electronic and live music event in Riga, Latvia, on Saturday 19 December 2026. Doors 21:00, music must stop at 02:45, venue closes at 03:00.\n\n**Venue:** Hall Saule, a restored 1930s concert hall with a balcony. Capacity 600 people including the balcony.\n\n**Line-up:** DJ Kalns (headliner, from Berlin), Mira Vale (live set), Ostra Duo, and Lina K (opening).\n\n**Audience:** students and young professionals aged 20 to 35 in Riga, plus visitors in town for the holidays.\n\n**Tickets:** Early bird 22 EUR (150 tickets, sold out), Regular 32 EUR, VIP 65 EUR (60 tickets, balcony access and fast entry). Sold online only.\n\n**Goal:** sell out the 600 places, break even at least a week before the event, and run a safe night with no entry queue longer than 30 minutes.\n\n**Promo budget:** 600 EUR of paid promotion in total.\n\n**Tone:** elegant and exciting, a little mysterious. Never cheap or pushy.\n\n**Facts the team can use:** the venue is fully seated on the balcony and standing downstairs; there is a cloakroom; no re-entry after 01:00; ID is checked at the door (18+).\n\n**Things we must never say:** \"free drinks\", \"guaranteed\", \"last tickets\" (until fewer than 30 remain), or any attendance or sales number that has not been measured.","tickets_csv":"date,channel,tier,qty\n2026-10-20,Website,Early bird,5\n2026-10-20,Instagram link,Early bird,3\n2026-10-20,Student union,Early bird,2\n2026-10-21,Website,Early bird,4\n2026-10-21,Instagram link,Early bird,2\n2026-10-21,Student union,Early bird,3\n2026-10-22,Website,Early bird,3\n2026-10-22,Instagram link,Early bird,2\n2026-10-22,Student union,Early bird,2\n2026-10-23,Website,Early bird,3\n2026-10-23,Instagram link,Early bird,2\n2026-10-23,Student union,Early bird,2\n2026-10-24,Website,Early bird,3\n2026-10-24,Instagram link,Early bird,2\n2026-10-24,Student union,Early bird,2\n2026-10-25,Website,Early bird,5\n2026-10-25,Instagram link,Early bird,2\n2026-10-25,Student union,Early bird,1\n2026-10-26,Website,Early bird,3\n2026-10-26,Instagram link,Early bird,3\n2026-10-26,Student union,Early bird,2\n2026-10-27,Website,Early bird,5\n2026-10-27,Instagram link,Early bird,3\n2026-10-27,Student union,Early bird,2\n2026-10-28,Website,Early bird,3\n2026-10-28,Instagram link,Early bird,3\n2026-10-28,Student union,Early bird,3\n2026-10-29,Website,Early bird,4\n2026-10-29,Instagram link,Early bird,3\n2026-10-29,Student union,Early bird,2\n2026-10-30,Website,Early bird,6\n2026-10-30,Instagram link,Early bird,3\n2026-10-30,Student union,Early bird,3\n2026-10-31,Website,Early bird,6\n2026-10-31,Instagram link,Early bird,2\n2026-10-31,Student union,Early bird,2\n2026-11-01,Website,Early bird,6\n2026-11-01,Instagram link,Early bird,3\n2026-11-01,Student union,Early bird,2\n2026-11-02,Website,Early bird,3\n2026-11-02,Instagram link,Early bird,3\n2026-11-02,Student union,Early bird,1\n2026-11-03,Website,Early bird,6\n2026-11-03,Instagram link,Early bird,2\n2026-11-03,Student union,Early bird,2\n2026-11-04,Website,Early bird,5\n2026-11-04,Instagram link,Early bird,2\n2026-11-04,Student union,Early bird,2\n2026-11-05,Website,Early bird,5\n2026-11-05,Instagram link,Early bird,2\n2026-11-05,Instagram link,Regular,1\n2026-11-05,Student union,Regular,3\n2026-11-06,Website,Regular,6\n2026-11-06,Instagram link,Regular,2\n2026-11-06,Student union,Regular,1\n2026-11-07,Website,VIP,1\n2026-11-07,Website,Regular,3\n2026-11-07,Instagram link,Regular,3\n2026-11-07,Student union,Regular,2\n2026-11-08,Website,VIP,1\n2026-11-08,Website,Regular,2\n2026-11-08,Instagram link,Regular,3\n2026-11-08,Student union,Regular,3\n2026-11-09,Website,VIP,1\n2026-11-09,Website,Regular,4\n2026-11-09,Instagram link,Regular,3\n2026-11-09,Student union,Regular,1\n2026-11-10,Website,Regular,4\n2026-11-10,Instagram link,Regular,4\n2026-11-10,Student union,Regular,2\n2026-11-11,Website,VIP,1\n2026-11-11,Website,Regular,2\n2026-11-11,Instagram link,Regular,3\n2026-11-11,Student union,Regular,1\n2026-11-12,Website,VIP,1\n2026-11-12,Website,Regular,4\n2026-11-12,Instagram link,Regular,2\n2026-11-12,Student union,Regular,2\n2026-11-13,Website,VIP,1\n2026-11-13,Website,Regular,3\n2026-11-13,Instagram link,Regular,2\n2026-11-13,Student union,Regular,3\n2026-11-14,Website,Regular,7\n2026-11-14,Instagram link,Regular,2\n2026-11-14,Student union,Regular,3\n2026-11-15,Website,VIP,1\n2026-11-15,Website,Regular,12\n2026-11-15,Instagram link,Regular,6\n2026-11-15,Student union,Regular,7\n2026-11-16,Website,Regular,16\n2026-11-16,Instagram link,Regular,7\n2026-11-16,Student union,Regular,6\n2026-11-17,Website,VIP,1\n2026-11-17,Website,Regular,16\n2026-11-17,Instagram link,Regular,7\n2026-11-17,Student union,Regular,4\n2026-11-18,Website,Regular,15\n2026-11-18,Instagram link,Regular,5\n2026-11-18,Student union,Regular,4\n2026-11-19,Website,Regular,6\n2026-11-19,Instagram link,Regular,2\n2026-11-19,Student union,Regular,2\n2026-11-20,Website,VIP,1\n2026-11-20,Website,Regular,5\n2026-11-20,Instagram link,Regular,4\n2026-11-20,Student union,Regular,3\n2026-11-21,Website,Regular,8\n2026-11-21,Instagram link,Regular,4\n2026-11-21,Student union,Regular,2\n2026-11-22,Website,VIP,1\n2026-11-22,Website,Regular,5\n2026-11-22,Instagram link,Regular,3\n2026-11-22,Student union,Regular,2\n2026-11-23,Website,VIP,1\n2026-11-23,Website,Regular,6\n2026-11-23,Instagram link,Regular,3\n2026-11-23,Student union,Regular,4\n2026-11-24,Website,Regular,6\n2026-11-24,Instagram link,Regular,3\n2026-11-24,Student union,Regular,3\n2026-11-25,Website,VIP,1\n2026-11-25,Website,Regular,4\n2026-11-25,Instagram link,Regular,3\n2026-11-25,Student union,Regular,3\n2026-11-26,Website,Regular,8\n2026-11-26,Instagram link,Regular,2\n2026-11-26,Student union,Regular,3\n2026-11-27,Website,VIP,1\n2026-11-27,Website,Regular,5\n2026-11-27,Instagram link,Regular,2\n2026-11-27,Student union,Regular,3\n2026-11-28,Website,Regular,7\n2026-11-28,Instagram link,Regular,4\n2026-11-28,Student union,Regular,3\n2026-11-29,Website,VIP,1\n2026-11-29,Website,Regular,6\n2026-11-29,Instagram link,Regular,3\n2026-11-29,Student union,Regular,3\n","bookings":[{"act":"DJ Kalns","role":"Headliner","fee_eur":2500,"contract_signed":true,"rider_received":true,"travel":"Flight from Berlin not booked yet","deposit_paid_eur":1250,"set":["01:30","03:00"]},{"act":"Mira Vale","role":"Live set","fee_eur":1200,"contract_signed":false,"contract_sent":"2026-11-10","rider_received":false,"travel":"Local","deposit_paid_eur":0,"set":["00:30","01:45"]},{"act":"Ostra Duo","role":"Support","fee_eur":600,"contract_signed":true,"rider_received":true,"travel":"Local","deposit_paid_eur":300,"set":["23:00","00:30"]},{"act":"Lina K","role":"Opener","fee_eur":250,"contract_signed":true,"rider_received":false,"travel":"Local","deposit_paid_eur":0,"set":["22:00","23:00"]}],"venue":{"capacity":600,"entrances":2,"guests_per_lane_per_min":2,"peak_arrival_share":0.7,"peak_window":"22:00-23:00","guard_ratio":100,"extra_guards_entrances":2,"guards_booked":6,"guard_hours":8,"guard_rate_eur":25,"music_end":"02:45","load_in":"14:00","doors":"21:00","lane_staff_cost_eur":150},"budget":{"costs":[["Venue hire",3000],["Production and stage design",2200],["Sound and light",1800],["Bar, door and cloakroom staff",900],["Promotion",600],["Insurance",350],["Other",300]],"sponsors_confirmed":[["Vilnis Craft Soda",500]]},"sponsors_csv":"company,contact,email,category,audience,past_events,note\nVilnis Craft Soda,Elina Ozola,elina@vilnis.example.com,Drinks,students and young professionals,3 club nights in 2026,Already confirmed for 500 EUR\nBaltic Board Co,Daniel Kim,daniel@balticboard.example.com,Skate and streetwear shop,18 to 30 urban,Sponsored a skate contest,Asked for logo on screens\nNordlight Energy,  marta liepa ,MARTA@NORDLIGHT.EXAMPLE.COM,Energy drink,students,Festivals in Lithuania,Interested in sampling at the door\nNordlight Energy,Marta Liepa,marta@nordlight.example.com,Energy drink,students,Festivals in Lithuania,(sent twice)\nRitums Coffee,Arjun Menon,arjun@ritums.example.com,Coffee roaster,professionals 25 to 40,Pop-up at a design week,Could run an after-midnight coffee bar\nEastside Barbers,Laura Berzina,laura@eastside.example.com,Barber shop,men 20 to 35,None,Small budget\nTest,Test,not-an-email,,,,\nSaule Cinema Club,Matiss Kalnins,matiss@saulecinema.example.com,Independent cinema,students and film fans,Partnered with a music festival,Could cross-promote to 4000 members\n"};
+let DATA0 = {"event":{"name":"Northern Lights Night","fictional":true,"date":"2026-12-19","doors":"21:00","curfew":"03:00","venue":"Hall Saule, Riga","capacity":600,"link":"northernlights.example.com/tickets","producer":"Aaron","tiers":{"Early bird":{"price":22,"limit":150},"Regular":{"price":32,"limit":null},"VIP":{"price":65,"limit":60}},"promo_budget":600,"must_not_say":["free drinks","guaranteed","last tickets"]},"brief":"# Event brief: Northern Lights Night (fictional example)\n\n> A made-up event so the agency has something to work on. Replace it with your own event.\n\n**What it is:** a one-night electronic and live music event in Riga, Latvia, on Saturday 19 December 2026. Doors 21:00, music must stop at 02:45, venue closes at 03:00.\n\n**Venue:** Hall Saule, a restored 1930s concert hall with a balcony. Capacity 600 people including the balcony.\n\n**Line-up:** DJ Kalns (headliner, from Berlin), Mira Vale (live set), Ostra Duo, and Lina K (opening).\n\n**Audience:** students and young professionals aged 20 to 35 in Riga, plus visitors in town for the holidays.\n\n**Tickets:** Early bird 22 EUR (150 tickets, sold out), Regular 32 EUR, VIP 65 EUR (60 tickets, balcony access and fast entry). Sold online only.\n\n**Goal:** sell out the 600 places, break even at least a week before the event, and run a safe night with no entry queue longer than 30 minutes.\n\n**Promo budget:** 600 EUR of paid promotion in total.\n\n**Tone:** elegant and exciting, a little mysterious. Never cheap or pushy.\n\n**Facts the team can use:** the venue is fully seated on the balcony and standing downstairs; there is a cloakroom; no re-entry after 01:00; ID is checked at the door (18+).\n\n**Things we must never say:** \"free drinks\", \"guaranteed\", \"last tickets\" (until fewer than 30 remain), or any attendance or sales number that has not been measured.","tickets_csv":"date,channel,tier,qty\n2026-10-20,Website,Early bird,5\n2026-10-20,Instagram link,Early bird,3\n2026-10-20,Student union,Early bird,2\n2026-10-21,Website,Early bird,4\n2026-10-21,Instagram link,Early bird,2\n2026-10-21,Student union,Early bird,3\n2026-10-22,Website,Early bird,3\n2026-10-22,Instagram link,Early bird,2\n2026-10-22,Student union,Early bird,2\n2026-10-23,Website,Early bird,3\n2026-10-23,Instagram link,Early bird,2\n2026-10-23,Student union,Early bird,2\n2026-10-24,Website,Early bird,3\n2026-10-24,Instagram link,Early bird,2\n2026-10-24,Student union,Early bird,2\n2026-10-25,Website,Early bird,5\n2026-10-25,Instagram link,Early bird,2\n2026-10-25,Student union,Early bird,1\n2026-10-26,Website,Early bird,3\n2026-10-26,Instagram link,Early bird,3\n2026-10-26,Student union,Early bird,2\n2026-10-27,Website,Early bird,5\n2026-10-27,Instagram link,Early bird,3\n2026-10-27,Student union,Early bird,2\n2026-10-28,Website,Early bird,3\n2026-10-28,Instagram link,Early bird,3\n2026-10-28,Student union,Early bird,3\n2026-10-29,Website,Early bird,4\n2026-10-29,Instagram link,Early bird,3\n2026-10-29,Student union,Early bird,2\n2026-10-30,Website,Early bird,6\n2026-10-30,Instagram link,Early bird,3\n2026-10-30,Student union,Early bird,3\n2026-10-31,Website,Early bird,6\n2026-10-31,Instagram link,Early bird,2\n2026-10-31,Student union,Early bird,2\n2026-11-01,Website,Early bird,6\n2026-11-01,Instagram link,Early bird,3\n2026-11-01,Student union,Early bird,2\n2026-11-02,Website,Early bird,3\n2026-11-02,Instagram link,Early bird,3\n2026-11-02,Student union,Early bird,1\n2026-11-03,Website,Early bird,6\n2026-11-03,Instagram link,Early bird,2\n2026-11-03,Student union,Early bird,2\n2026-11-04,Website,Early bird,5\n2026-11-04,Instagram link,Early bird,2\n2026-11-04,Student union,Early bird,2\n2026-11-05,Website,Early bird,5\n2026-11-05,Instagram link,Early bird,2\n2026-11-05,Instagram link,Regular,1\n2026-11-05,Student union,Regular,3\n2026-11-06,Website,Regular,6\n2026-11-06,Instagram link,Regular,2\n2026-11-06,Student union,Regular,1\n2026-11-07,Website,VIP,1\n2026-11-07,Website,Regular,3\n2026-11-07,Instagram link,Regular,3\n2026-11-07,Student union,Regular,2\n2026-11-08,Website,VIP,1\n2026-11-08,Website,Regular,2\n2026-11-08,Instagram link,Regular,3\n2026-11-08,Student union,Regular,3\n2026-11-09,Website,VIP,1\n2026-11-09,Website,Regular,4\n2026-11-09,Instagram link,Regular,3\n2026-11-09,Student union,Regular,1\n2026-11-10,Website,Regular,4\n2026-11-10,Instagram link,Regular,4\n2026-11-10,Student union,Regular,2\n2026-11-11,Website,VIP,1\n2026-11-11,Website,Regular,2\n2026-11-11,Instagram link,Regular,3\n2026-11-11,Student union,Regular,1\n2026-11-12,Website,VIP,1\n2026-11-12,Website,Regular,4\n2026-11-12,Instagram link,Regular,2\n2026-11-12,Student union,Regular,2\n2026-11-13,Website,VIP,1\n2026-11-13,Website,Regular,3\n2026-11-13,Instagram link,Regular,2\n2026-11-13,Student union,Regular,3\n2026-11-14,Website,Regular,7\n2026-11-14,Instagram link,Regular,2\n2026-11-14,Student union,Regular,3\n2026-11-15,Website,VIP,1\n2026-11-15,Website,Regular,12\n2026-11-15,Instagram link,Regular,6\n2026-11-15,Student union,Regular,7\n2026-11-16,Website,Regular,16\n2026-11-16,Instagram link,Regular,7\n2026-11-16,Student union,Regular,6\n2026-11-17,Website,VIP,1\n2026-11-17,Website,Regular,16\n2026-11-17,Instagram link,Regular,7\n2026-11-17,Student union,Regular,4\n2026-11-18,Website,Regular,15\n2026-11-18,Instagram link,Regular,5\n2026-11-18,Student union,Regular,4\n2026-11-19,Website,Regular,6\n2026-11-19,Instagram link,Regular,2\n2026-11-19,Student union,Regular,2\n2026-11-20,Website,VIP,1\n2026-11-20,Website,Regular,5\n2026-11-20,Instagram link,Regular,4\n2026-11-20,Student union,Regular,3\n2026-11-21,Website,Regular,8\n2026-11-21,Instagram link,Regular,4\n2026-11-21,Student union,Regular,2\n2026-11-22,Website,VIP,1\n2026-11-22,Website,Regular,5\n2026-11-22,Instagram link,Regular,3\n2026-11-22,Student union,Regular,2\n2026-11-23,Website,VIP,1\n2026-11-23,Website,Regular,6\n2026-11-23,Instagram link,Regular,3\n2026-11-23,Student union,Regular,4\n2026-11-24,Website,Regular,6\n2026-11-24,Instagram link,Regular,3\n2026-11-24,Student union,Regular,3\n2026-11-25,Website,VIP,1\n2026-11-25,Website,Regular,4\n2026-11-25,Instagram link,Regular,3\n2026-11-25,Student union,Regular,3\n2026-11-26,Website,Regular,8\n2026-11-26,Instagram link,Regular,2\n2026-11-26,Student union,Regular,3\n2026-11-27,Website,VIP,1\n2026-11-27,Website,Regular,5\n2026-11-27,Instagram link,Regular,2\n2026-11-27,Student union,Regular,3\n2026-11-28,Website,Regular,7\n2026-11-28,Instagram link,Regular,4\n2026-11-28,Student union,Regular,3\n2026-11-29,Website,VIP,1\n2026-11-29,Website,Regular,6\n2026-11-29,Instagram link,Regular,3\n2026-11-29,Student union,Regular,3\n2026-11-30,Website,VIP,1\n2026-11-30,Website,Regular,6\n2026-11-30,Instagram link,Regular,3\n2026-11-30,Student union,Regular,2\n2026-12-01,Website,Regular,5\n2026-12-01,Instagram link,Regular,4\n2026-12-01,Student union,Regular,3\n","bookings":[{"act":"DJ Kalns","role":"Headliner","fee_eur":2500,"contract_signed":true,"rider_received":true,"travel":"Flight from Berlin not booked yet","deposit_paid_eur":1250,"set":["01:30","03:00"]},{"act":"Mira Vale","role":"Live set","fee_eur":1200,"contract_signed":false,"contract_sent":"2026-11-10","rider_received":false,"travel":"Local","deposit_paid_eur":0,"set":["00:30","01:45"]},{"act":"Ostra Duo","role":"Support","fee_eur":600,"contract_signed":true,"rider_received":true,"travel":"Local","deposit_paid_eur":300,"set":["23:00","00:30"]},{"act":"Lina K","role":"Opener","fee_eur":250,"contract_signed":true,"rider_received":false,"travel":"Local","deposit_paid_eur":0,"set":["22:00","23:00"]}],"venue":{"capacity":600,"entrances":2,"guests_per_lane_per_min":2,"peak_arrival_share":0.7,"peak_window":"22:00-23:00","guard_ratio":100,"extra_guards_entrances":2,"guards_booked":6,"guard_hours":8,"guard_rate_eur":25,"music_end":"02:45","load_in":"14:00","doors":"21:00","lane_staff_cost_eur":150},"budget":{"costs":[["Venue hire",3000],["Production and stage design",2200],["Sound and light",1800],["Bar, door and cloakroom staff",900],["Promotion",600],["Insurance",350],["Other",300]],"sponsors_confirmed":[["Vilnis Craft Soda",500]]},"sponsors_csv":"company,contact,email,category,audience,past_events,note\nVilnis Craft Soda,Elina Ozola,elina@vilnis.example.com,Drinks,students and young professionals,3 club nights in 2026,Already confirmed for 500 EUR\nBaltic Board Co,Daniel Kim,daniel@balticboard.example.com,Skate and streetwear shop,18 to 30 urban,Sponsored a skate contest,Asked for logo on screens\nNordlight Energy,  marta liepa ,MARTA@NORDLIGHT.EXAMPLE.COM,Energy drink,students,Festivals in Lithuania,Interested in sampling at the door\nNordlight Energy,Marta Liepa,marta@nordlight.example.com,Energy drink,students,Festivals in Lithuania,(sent twice)\nRitums Coffee,Arjun Menon,arjun@ritums.example.com,Coffee roaster,professionals 25 to 40,Pop-up at a design week,Could run an after-midnight coffee bar\nEastside Barbers,Laura Berzina,laura@eastside.example.com,Barber shop,men 20 to 35,None,Small budget\nTest,Test,not-an-email,,,,\nSaule Cinema Club,Matiss Kalnins,matiss@saulecinema.example.com,Independent cinema,students and film fans,Partnered with a music festival,Could cross-promote to 4000 members\n"};
 let EXAMPLE = {"ticket":"**453 of 600 places are sold (75.5%)** and we have taken **€13,425** so far.\n\nSales have picked up a lot. Over the last 14 days we sold 228 tickets, about 16 a day, against 129 in the two weeks before. At this pace the last 147 places go by **7 December**, twelve days before the night.\n\nThe jump came straight after the line-up announcement: 107 tickets between 15 and 18 November, roughly 2.3 times a normal four days. Worth remembering for the next event.\n\nWhere people buy: the website brings half of all sales (52%), the Instagram link 26% and the student union 22%.\n\n**VIP is the weak spot.** Only 13 of the 60 VIP tickets are gone, about one every two days. If nothing changes we finish near 24 and leave 36 balcony places empty.\n\nWhat I'd do:\n- One VIP push this week. The balcony and fast entry are the selling points, not the price.\n- Decide by 5 December whether unsold VIP places go back on sale as Regular.","booking":"Three of the four acts are signed. The one that worries me is **Mira Vale**: we sent her contract on 10 November, 18 days ago, and it still isn't signed. We also don't have her technical rider.\n\nOther open items:\n- **Lina K** has signed but hasn't sent her rider yet.\n- **DJ Kalns'** flight from Berlin isn't booked. Prices only go up from here.\n\nThe set times as booked don't work:\n- Mira Vale (00:30–01:45) and DJ Kalns (01:30–03:00) **overlap by 15 minutes**.\n- Kalns finishes at 03:00, **15 minutes after the 02:45 music cut-off**. The venue closes at 03:00, so this isn't optional.\n\nMoney: fees are €4,550 in total, €1,550 is paid as deposits and **€3,000 is still to pay**.\n\nNext steps: call Mira's manager today and agree a signing date, book Kalns' flight this week, and ask the Venue planner for a running order that ends at 02:45.","promo":{"drafts":[{"channel":"Instagram post","text":"One night. Four artists. A 1930s concert hall lit like the northern sky.\n\nNorthern Lights Night, Saturday 19 December at Hall Saule, Riga. DJ Kalns, Mira Vale, Ostra Duo and Lina K. Doors at 21:00.\n\nRegular tickets are still available. Watch the night from the balcony with VIP: balcony access and fast entry.\n\nTickets: northernlights.example.com/tickets"},{"channel":"Instagram story","text":"19.12 · Hall Saule · Riga\nDJ Kalns, Mira Vale, Ostra Duo, Lina K\nVIP = the balcony + no queue\nnorthernlights.example.com/tickets"},{"channel":"Facebook event update","text":"Three weeks to go. Thank you to everyone who has already got a ticket. The hall is filling up faster than we expected.\n\nA few practical things: doors open at 21:00, there is a cloakroom, and ID is checked at the door (18+). There is no re-entry after 01:00.\n\nIf you'd like the balcony view, VIP includes balcony access and fast entry. northernlights.example.com/tickets"},{"channel":"Email newsletter","text":"Subject: The balcony is waiting\n\nHi,\n\nNorthern Lights Night is three weeks away: Saturday 19 December at Hall Saule in Riga. DJ Kalns closes the night after live sets from Mira Vale, Ostra Duo and Lina K.\n\nThe balcony at Hall Saule has the best view of the stage and the light design, and it is only open to VIP guests. VIP also gets its own fast entry lane, so you skip the main queue.\n\nRegular and VIP tickets are on sale now at northernlights.example.com/tickets\n\nSee you under the lights."},{"channel":"Student union post","text":"Northern Lights Night is on Saturday 19 December at Hall Saule. Four acts, one restored concert hall, doors at 21:00. Student union members have already bought over a fifth of all tickets, so bring your group. Tickets at northernlights.example.com/tickets (ID checked, 18+)."},{"channel":"SMS reminder","text":"Northern Lights Night, 19 Dec, Hall Saule. Last tickets for the balcony! VIP with fast entry: northernlights.example.com/tickets"}]},"sponsor":{"scores":[{"company":"Saule Cinema Club","score":9,"why":"Same students and film fans we sell to, 4,000 members, and they have partnered with a music festival before. Cross-promotion costs them little."},{"company":"Ritums Coffee","score":8,"why":"An after-midnight coffee bar is a real service for guests and fits the elegant tone. Their audience skews slightly older, which helps VIP."},{"company":"Nordlight Energy","score":7,"why":"Wants sampling at the door and knows festivals. Check it doesn't clash with Vilnis Craft Soda, who are already confirmed as the drinks partner."},{"company":"Baltic Board Co","score":6,"why":"Good fit with the 18 to 30 crowd, but they only asked for a logo on screens. Low effort, likely a small amount."},{"company":"Eastside Barbers","score":4,"why":"Narrow audience and a small budget. Better as a ticket giveaway partner than a paying sponsor."}],"pitch":{"to":"matiss@saulecinema.example.com","subject":"Northern Lights Night x Saule Cinema Club","body":"Hi Matiss,\n\nI'm producing Northern Lights Night, an evening of electronic and live music at Hall Saule in Riga on 19 December. Most of our guests are students and young professionals, which I think overlaps a lot with your members.\n\nI'd like to suggest a simple swap: we feature Saule Cinema Club on the screens between sets and in our newsletter, and you share the event with your members, perhaps with a small members' discount code. If you'd like to go a step further, we could show a short film loop of your choosing during the opening hour.\n\nWould a 15-minute call next week work for you?\n\nBest regards,\nAaron\nNorthern Lights Night"}},"venue":{"run_of_show":[{"start":"14:00","end":"16:00","item":"Load-in: stage, sound and light","owner":"Production","music":false},{"start":"16:00","end":"18:30","item":"Sound checks (Kalns, Mira Vale, Ostra Duo, Lina K)","owner":"Sound and light","music":false},{"start":"19:30","end":"20:00","item":"Staff and bar briefing","owner":"Producer","music":false},{"start":"20:15","end":"20:45","item":"Security briefing and door walk-through","owner":"Security lead","music":false},{"start":"21:00","end":"22:00","item":"Doors open, ambient music","owner":"Door team","music":false},{"start":"22:00","end":"23:00","item":"Lina K","owner":"Stage manager","music":true},{"start":"23:00","end":"00:15","item":"Ostra Duo","owner":"Stage manager","music":true},{"start":"00:15","end":"01:15","item":"Mira Vale (live)","owner":"Stage manager","music":true},{"start":"01:00","end":"01:00","item":"Last entry, no re-entry from now","owner":"Door team","music":false},{"start":"01:15","end":"02:45","item":"DJ Kalns","owner":"Stage manager","music":true},{"start":"02:45","end":"03:00","item":"House lights up, guests leave","owner":"Security lead","music":false},{"start":"03:00","end":"04:30","item":"Load-out","owner":"Production","music":false}],"notes":"To finish at 02:45 I took 15 minutes off Ostra Duo and 15 off Mira Vale, and moved Kalns to 01:15 so he still plays a full 90 minutes. The changeovers happen with the next act starting on the same booth, so there's no gap. Mira's shorter set should go into her contract before she signs. Doors ambient music is house playlist, not a live act."},"safety":"We are heading for a full house, so I planned for **600 people**.\n\n**Security.** The rule we use is one guard per 100 guests plus two for the entrances, so we need **8 guards**. Only 6 are booked. Two more for 8 hours at €25 an hour adds **€400**.\n\n**Entry queue.** About 70% of guests arrive between 22:00 and 23:00, which is roughly 420 people in one hour. With 2 lanes checking ID and bags at 2 people per minute each, we let in 240 an hour. By 23:00 about 180 people would still be outside and the last ones would wait around **45 minutes**, in December, in Riga. That breaks our 30-minute goal.\n\nWith a **third lane** the wait drops to about **10 minutes** and the queue is gone by 23:10. It needs one more door staff member, about €150. VIP can use the third lane as their fast entry, which is what we promised them anyway.\n\nOther points:\n- The door count must stop at 600, guest list included.\n- Put \"no re-entry after 01:00\" on the tickets and at the door so nobody is surprised.\n- Keep the cloakroom away from the entry lanes or both queues block each other.","budget":"**Costs.** The current plan costs **€14,900**. With the two safety fixes (2 more guards and a third entry lane) it becomes **€15,450**, so €550 more.\n\n**Income so far.** €13,425 from tickets plus €500 from Vilnis Craft Soda makes €13,925.\n\n**Break-even.** We need another **€1,525**, which is 48 Regular tickets. At the current pace of about 16 a day we get there around **30 November**, well before our target of 12 December. So yes, we can afford the safety fixes without worrying.\n\n**Forecast.** If VIP keeps selling slowly and the rest of the hall fills with Regular tickets, ticket income ends near €18,490 and we make about **€3,540**. If all 60 VIP places sell, it's about €4,730.\n\nTwo things to watch:\n- Every VIP place that goes to a Regular buyer is €33 less. Worth one proper VIP push.\n- €3,000 of artist fees is still to be paid. Keep that cash aside before spending anything new.","pm":{"headline":"We'll sell out around 7 December, but the night itself isn't ready yet: the set times break the curfew, we're two guards short and the entry queue would be 45 minutes.","agent_reviews":[{"agent":"ticket","verdict":"Approved","note":"Clear and the numbers match the code. Good catch on VIP."},{"agent":"booking","verdict":"Approved","note":"Found the overlap and the curfew problem. Mira Vale's contract is today's most important call."},{"agent":"promo","verdict":"Needs review","note":"The SMS says \"last tickets\" while 147 are left. That's on our never-say list. Rewrite it before anything goes out; the other five are fine."},{"agent":"sponsor","verdict":"Approved","note":"Sensible ranking. Check Nordlight doesn't clash with Vilnis before we reply to them."},{"agent":"venue","verdict":"Approved","note":"New running order passes the check and ends at 02:45. Needs Mira and Ostra to agree to shorter sets."},{"agent":"safety","verdict":"Approved","note":"Both fixes are clearly explained and costed. Using the third lane as VIP fast entry is a nice touch."},{"agent":"budget","verdict":"Approved","note":"Confirms we can afford the safety fixes and still break even by 30 November."}],"links":["Tickets say we sell out by 7 December, so Safety planned for a full house of 600. That's why we need 8 guards and a third lane.","Those two fixes cost €550. Budget shows we still break even around 30 November, so there's no reason to wait.","Booking found Kalns playing past the 02:45 cut-off and overlapping Mira Vale. Venue's new running order fixes both, but it shortens Mira's set, so it has to go into her contract before she signs.","VIP is selling slowly (13 of 60). Promo already leads with the balcony and fast entry, and the third entry lane is what makes \"fast entry\" true."],"risks":["Mira Vale still unsigned after 18 days. If she drops out we need a replacement by 5 December.","DJ Kalns' flight is not booked yet.","If extra guards aren't booked this week, the security company may not have people free in mid-December."],"next_actions":[{"owner":"Producer","action":"Call Mira Vale's manager, agree the 00:15–01:15 set and a signing date","due":"Today"},{"owner":"Crowd Safety Planner","action":"Book 2 more guards and 1 extra door staff for a third lane","due":"2 Dec"},{"owner":"Artist Liaison","action":"Book DJ Kalns' flight from Berlin and chase both missing riders","due":"2 Dec"},{"owner":"Promo Writer","action":"Rewrite the SMS without \"last tickets\", then schedule the VIP push","due":"30 Nov"},{"owner":"Sponsorship Lead","action":"Send the pitch to Saule Cinema Club","due":"1 Dec"},{"owner":"Producer","action":"Decide whether unsold VIP places go on sale as Regular","due":"5 Dec"}]}};
 let REPORT_DATE = "2026-11-28";
 const HOST = "pages";
@@ -844,9 +861,9 @@ function md(src) {
   function size(){ const r = c.getBoundingClientRect(); w = c.width = Math.max(1, r.width * devicePixelRatio); h = c.height = Math.max(1, r.height * devicePixelRatio); }
   function draw(){
     x.clearRect(0,0,w,h);
-    const g = x.createRadialGradient(w*.5,h*1.1,0,w*.5,h*1.1,h*1.3); g.addColorStop(0,"rgba(82,97,235,.10)"); g.addColorStop(1,"rgba(251,250,253,0)");
+    const g = x.createRadialGradient(w*.5,h*1.1,0,w*.5,h*1.1,h*1.3); g.addColorStop(0,"rgba(139,125,255,.10)"); g.addColorStop(1,"rgba(7,7,12,0)");
     x.fillStyle = g; x.fillRect(0,0,w,h);
-    const bands = [[.28,"rgba(255,170,205,"],[.36,"rgba(82,97,235,"],[.44,"rgba(140,200,180,"]];
+    const bands = [[.28,"rgba(120,170,140,"],[.36,"rgba(139,125,255,"],[.44,"rgba(110,140,170,"]];
     bands.forEach(([y0,col],k)=>{
       for (let j=0;j<26;j++){
         x.beginPath();
@@ -859,7 +876,7 @@ function md(src) {
       }
     });
     // stars
-    for (let i=0;i<70;i++){ const sx=(i*137.5%100)/100*w, sy=(i*61.8%100)/100*h*.75; const a=.15+.25*Math.abs(Math.sin(t*.001+i)); x.fillStyle=`rgba(33,33,39,${a})`; x.fillRect(sx,sy,1.2*devicePixelRatio,1.2*devicePixelRatio); }
+    for (let i=0;i<70;i++){ const sx=(i*137.5%100)/100*w, sy=(i*61.8%100)/100*h*.75; const a=.15+.25*Math.abs(Math.sin(t*.001+i)); x.fillStyle=`rgba(245,244,251,${a})`; x.fillRect(sx,sy,1.2*devicePixelRatio,1.2*devicePixelRatio); }
   }
   function loop(ts){ t = ts; draw(); if (!still) requestAnimationFrame(loop); }
   size(); addEventListener("resize", ()=>{ size(); draw(); }); requestAnimationFrame(loop);
@@ -894,7 +911,7 @@ function renderHeader(){
 
 function ring(p){
   const r = 34, c = 2*Math.PI*r, off = c*(1-Math.min(1,p));
-  return `<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="${r}" fill="none" stroke="rgba(33,33,39,.08)" stroke-width="5"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="url(#gg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 44 44)"/><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#8B96F5"/><stop offset="1" stop-color="#4250D8"/></linearGradient></defs><text x="44" y="49" text-anchor="middle" font-family="Instrument Serif,serif" font-size="20" fill="#212127">${Math.round(p*100)}%</text></svg>`;
+  return `<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="${r}" fill="none" stroke="rgba(245,244,251,.08)" stroke-width="5"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="url(#gg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 44 44)"/><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#5B4FD0"/><stop offset="1" stop-color="#B9B0FF"/></linearGradient></defs><text x="44" y="49" text-anchor="middle" font-family="Syne,serif" font-size="20" fill="#F5F4FB">${Math.round(p*100)}%</text></svg>`;
 }
 function renderKPIs(){
   const { T, Bu, S:Sf, B } = S.R;
@@ -917,19 +934,19 @@ function salesChart(){
   const area = line + `L${pts.at(-1)[0]} ${Y(0)}L${pts[0][0]} ${Y(0)}Z`;
   const endD = T.selloutDate && T.selloutDate < dN ? T.selloutDate : dN;
   const endV = T.selloutDate && T.selloutDate < dN ? E.capacity : Math.min(E.capacity, T.sold + T.pace * CORE.daysBetween(T.last, dN));
-  let grid = ""; for (let v = 0; v <= ymax; v += 100) grid += `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(33,33,39,.06)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="#9A98AA" font-family="IBM Plex Mono">${v}</text>`;
-  let months = ""; ["2026-11-01", "2026-12-01"].forEach(m => { if (m > d0 && m < dN) months += `<line x1="${X(m)}" x2="${X(m)}" y1="${Tp}" y2="${Y(0)}" stroke="rgba(33,33,39,.05)"/>`; });
-  const lab = (dt, txt, anchor = "middle") => `<text x="${X(dt)}" y="${H - 12}" text-anchor="${anchor}" font-size="10.5" fill="#6E6B80" font-family="Satoshi" letter-spacing="1.2">${txt}</text>`;
+  let grid = ""; for (let v = 0; v <= ymax; v += 100) grid += `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(245,244,251,.06)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="#8F8CA8" font-family="IBM Plex Mono">${v}</text>`;
+  let months = ""; ["2026-11-01", "2026-12-01"].forEach(m => { if (m > d0 && m < dN) months += `<line x1="${X(m)}" x2="${X(m)}" y1="${Tp}" y2="${Y(0)}" stroke="rgba(245,244,251,.05)"/>`; });
+  const lab = (dt, txt, anchor = "middle") => `<text x="${X(dt)}" y="${H - 12}" text-anchor="${anchor}" font-size="10.5" fill="#A3A0BA" font-family="Inter" letter-spacing="1.2">${txt}</text>`;
   const sp = T.spike;
-  const ann = `<g><line x1="${X(sp.start)}" x2="${X(sp.start)}" y1="${Y(T.series.find(s => s.date === sp.start).cum) - 6}" y2="${Tp + 40}" stroke="#8B96F5" stroke-dasharray="2 3"/><text x="${X(sp.start) - 6}" y="${Tp + 34}" text-anchor="end" font-size="13" fill="#4250D8" font-family="Instrument Serif" font-style="italic">Line-up announced · ${sp.qty} in four days</text></g>`;
-  const pr = `<line x1="${pts.at(-1)[0]}" y1="${pts.at(-1)[1]}" x2="${X(endD)}" y2="${Y(endV)}" stroke="#4250D8" stroke-width="1.6" stroke-dasharray="5 5"/>`
-    + (T.sellsOut ? `<circle cx="${X(endD)}" cy="${Y(endV)}" r="4" fill="#FBFAFD" stroke="#4250D8" stroke-width="1.5"/><text x="${X(endD)}" y="${Y(endV) - 12}" text-anchor="middle" font-size="12" fill="#4250D8" font-family="Satoshi" letter-spacing="1">SELL-OUT ${nice(endD).toUpperCase()}</text>` : "");
-  const cap = `<line x1="${L}" x2="${W - Rr}" y1="${Y(E.capacity)}" y2="${Y(E.capacity)}" stroke="#6E6B80" stroke-dasharray="1 4"/><text x="${L + 6}" y="${Y(E.capacity) - 6}" font-size="10.5" fill="#6E6B80" font-family="Satoshi" letter-spacing="1">CAPACITY ${E.capacity}</text>`;
-  const today = `<line x1="${pts.at(-1)[0]}" x2="${pts.at(-1)[0]}" y1="${Y(0)}" y2="${pts.at(-1)[1]}" stroke="rgba(82,97,235,.35)"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="5" fill="#5261EB"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="10" fill="none" stroke="rgba(82,97,235,.35)"/>`;
-  const night = `<line x1="${X(dN)}" x2="${X(dN)}" y1="${Tp}" y2="${Y(0)}" stroke="#C23B34" stroke-width="1.5"/>`;
+  const ann = `<g><line x1="${X(sp.start)}" x2="${X(sp.start)}" y1="${Y(T.series.find(s => s.date === sp.start).cum) - 6}" y2="${Tp + 40}" stroke="#5B4FD0" stroke-dasharray="2 3"/><text x="${X(sp.start) - 6}" y="${Tp + 34}" text-anchor="end" font-size="13" fill="#B9B0FF" font-family="AaronNum","Syne" font-style="italic">Line-up announced · ${sp.qty} in four days</text></g>`;
+  const pr = `<line x1="${pts.at(-1)[0]}" y1="${pts.at(-1)[1]}" x2="${X(endD)}" y2="${Y(endV)}" stroke="#B9B0FF" stroke-width="1.6" stroke-dasharray="5 5"/>`
+    + (T.sellsOut ? `<circle cx="${X(endD)}" cy="${Y(endV)}" r="4" fill="#07070C" stroke="#B9B0FF" stroke-width="1.5"/><text x="${X(endD)}" y="${Y(endV) - 12}" text-anchor="middle" font-size="12" fill="#B9B0FF" font-family="Inter" letter-spacing="1">SELL-OUT ${nice(endD).toUpperCase()}</text>` : "");
+  const cap = `<line x1="${L}" x2="${W - Rr}" y1="${Y(E.capacity)}" y2="${Y(E.capacity)}" stroke="#A3A0BA" stroke-dasharray="1 4"/><text x="${L + 6}" y="${Y(E.capacity) - 6}" font-size="10.5" fill="#A3A0BA" font-family="Inter" letter-spacing="1">CAPACITY ${E.capacity}</text>`;
+  const today = `<line x1="${pts.at(-1)[0]}" x2="${pts.at(-1)[0]}" y1="${Y(0)}" y2="${pts.at(-1)[1]}" stroke="rgba(139,125,255,.35)"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="5" fill="#8B7DFF"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="10" fill="none" stroke="rgba(139,125,255,.35)"/>`;
+  const night = `<line x1="${X(dN)}" x2="${X(dN)}" y1="${Tp}" y2="${Y(0)}" stroke="#7A2433" stroke-width="1.5"/>`;
   $("#salesChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative ticket sales with projection">
-    <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(82,97,235,.32)"/><stop offset="1" stop-color="rgba(82,97,235,0)"/></linearGradient></defs>
-    ${grid}${months}${cap}<path d="${area}" fill="url(#ar)"/><path d="${line}" fill="none" stroke="#5261EB" stroke-width="2"/>${pr}${today}${night}${ann}
+    <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(139,125,255,.32)"/><stop offset="1" stop-color="rgba(139,125,255,0)"/></linearGradient></defs>
+    ${grid}${months}${cap}<path d="${area}" fill="url(#ar)"/><path d="${line}" fill="none" stroke="#8B7DFF" stroke-width="2"/>${pr}${today}${night}${ann}
     ${lab(d0, nice(d0).toUpperCase(), "start")}${lab(T.last, "TODAY")}${lab(dN, "THE NIGHT", "end")}</svg>`;
   $("#chartCap").textContent = `${T.sold} sold · ${T.left} left`;
 }
@@ -942,15 +959,15 @@ function rosChart(){
   if (ex) rows.push(["Fixed plan", ex.filter(i => i.music).map(i => ({ act: i.item.replace(/\s*\(.*\)/, ""), s: CORE.toMin(i.start), e: CORE.toMin(i.end) }))]);
   const H = 40 + rows.length * 58;
   let g = "";
-  for (let m = t0; m <= t1; m += 60) g += `<line x1="${X(m)}" x2="${X(m)}" y1="22" y2="${H - 8}" stroke="rgba(33,33,39,.06)"/><text x="${X(m)}" y="14" text-anchor="middle" font-size="10" fill="#9A98AA" font-family="IBM Plex Mono">${CORE.fmtMin(m)}</text>`;
-  g += `<rect x="${X(end)}" y="22" width="${X(t1) - X(end)}" height="${H - 30}" fill="rgba(194,59,52,.22)"/><line x1="${X(end)}" x2="${X(end)}" y1="22" y2="${H - 8}" stroke="#C23B34" stroke-dasharray="3 3"/><text x="${X(end) - 4}" y="${H - 12}" text-anchor="end" font-size="10" fill="#C23B34" font-family="Satoshi" letter-spacing="1">MUSIC OFF ${V.music_end}</text>`;
+  for (let m = t0; m <= t1; m += 60) g += `<line x1="${X(m)}" x2="${X(m)}" y1="22" y2="${H - 8}" stroke="rgba(245,244,251,.06)"/><text x="${X(m)}" y="14" text-anchor="middle" font-size="10" fill="#8F8CA8" font-family="IBM Plex Mono">${CORE.fmtMin(m)}</text>`;
+  g += `<rect x="${X(end)}" y="22" width="${X(t1) - X(end)}" height="${H - 30}" fill="rgba(122,36,51,.22)"/><line x1="${X(end)}" x2="${X(end)}" y1="22" y2="${H - 8}" stroke="#D9737E" stroke-dasharray="3 3"/><text x="${X(end) - 4}" y="${H - 12}" text-anchor="end" font-size="10" fill="#D9737E" font-family="Inter" letter-spacing="1">MUSIC OFF ${V.music_end}</text>`;
   rows.forEach(([label, sets], r) => {
     const y = 34 + r * 58;
-    g += `<text x="0" y="${y + 21}" font-size="15" fill="#2E2D38" font-family="Instrument Serif" font-style="italic">${label}</text>`;
+    g += `<text x="0" y="${y + 21}" font-size="15" fill="#E4E2F0" font-family="AaronNum","Syne" font-style="italic">${label}</text>`;
     sets.sort((a, b) => a.s - b.s).forEach((s, i) => {
       const prev = sets[i - 1], clash = (prev && s.s < prev.e) || s.e > end, h = 30, yy = y + (i % 2 ? 4 : 0);
-      g += `<rect x="${X(s.s) + 1}" y="${yy}" width="${Math.max(2, X(s.e) - X(s.s) - 2)}" height="${h - 6}" fill="${clash ? "rgba(194,59,52,.22)" : "rgba(82,97,235,.16)"}" stroke="${clash ? "#C23B34" : "#5261EB"}" stroke-width="1"/>`
-        + `<text x="${X(s.s) + 7}" y="${yy + 16}" font-size="11" fill="${clash ? "#C23B34" : "#4250D8"}" font-family="Satoshi">${esc(s.act)}</text>`;
+      g += `<rect x="${X(s.s) + 1}" y="${yy}" width="${Math.max(2, X(s.e) - X(s.s) - 2)}" height="${h - 6}" fill="${clash ? "rgba(217,115,126,.22)" : "rgba(139,125,255,.16)"}" stroke="${clash ? "#D9737E" : "#8B7DFF"}" stroke-width="1"/>`
+        + `<text x="${X(s.s) + 7}" y="${yy + 16}" font-size="11" fill="${clash ? "#E59AA4" : "#B9B0FF"}" font-family="Inter">${esc(s.act)}</text>`;
     });
   });
   $("#ros").innerHTML = `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running order">${g}</svg></div>`
@@ -976,7 +993,7 @@ function renderDash(){
   const qrow = (e, label) => `<div class="mrow"><span>${label}</span><b>${e.wait} min</b></div><div class="bar"><b class="${e.wait > 30 ? "bad" : "ok"}" style="width:${Math.min(100, e.wait / qmax * 100)}%"></b><span class="tgt" style="left:${30 / qmax * 100}%"></span></div>`;
   $("#queue").innerHTML = qrow(Sf.entry, `${Sf.entry.lanes} lanes (as planned)`) + (Sf.extraLanes ? qrow(Sf.fix, `${Sf.fix.lanes} lanes (+${eur(Sf.laneCost)})`) : "")
     + `<p class="note" style="margin:10px 0 0">${Sf.entry.arrivals} guests expected between 22:00 and 23:00; each lane checks ${V.guests_per_lane_per_min} a minute.</p>`;
-  let dots = ""; for (let i = 0; i < Math.max(Sf.need, Sf.booked); i++) dots += `<span style="display:inline-block;width:26px;height:26px;border-radius:50%;margin:0 6px 6px 0;border:1px solid ${i < Sf.booked ? "#5261EB" : "#C23B34"};background:${i < Sf.booked ? "rgba(82,97,235,.25)" : "repeating-linear-gradient(45deg,rgba(194,59,52,.25) 0 3px,transparent 3px 6px)"}"></span>`;
+  let dots = ""; for (let i = 0; i < Math.max(Sf.need, Sf.booked); i++) dots += `<span style="display:inline-block;width:26px;height:26px;border-radius:50%;margin:0 6px 6px 0;border:1px solid ${i < Sf.booked ? "#8B7DFF" : "#D9737E"};background:${i < Sf.booked ? "rgba(139,125,255,.25)" : "repeating-linear-gradient(45deg,rgba(217,115,126,.25) 0 3px,transparent 3px 6px)"}"></span>`;
   $("#guards").innerHTML = `<div style="margin:4px 0 10px">${dots}</div><div class="mrow"><span>Needed for ${Sf.attendance} guests</span><b>${Sf.need}</b></div><div class="mrow"><span>Booked</span><b>${Sf.booked}</b></div><div class="mrow"><span>Extra cost</span><b>${eur(Sf.extraCost)}</b></div>`;
   const income = Bu.ticketRevenue + Bu.sponsor, p = Math.min(1, income / Bu.totalFix);
   $("#beCap").textContent = Bu.gapToBreakEven <= 0 ? "Covered" : nice(Bu.beDate);
@@ -1012,9 +1029,11 @@ async function ask(id, prompt, { json = false, onText = () => {}, instant = fals
 }
 
 /* ---------- browser live mode (GitHub Pages): Gemini + Apps Script bridge ---------- */
-const CFG = { key: "", url: "", token: "", sheet: "" };
-try { Object.assign(CFG, JSON.parse(localStorage.getItem("aaron-agency-connect") || "{}")); } catch (e) {}
-const saveCfg = () => { try { localStorage.setItem("aaron-agency-connect", JSON.stringify(CFG)); } catch (e) {} };
+// The Gemini key lives in sessionStorage (this tab only). The backend master token is never stored in a browser.
+const CFG = { key: "", url: "", sheet: "" };
+try { const c = JSON.parse(localStorage.getItem("aaron-agency-connect") || "{}"); CFG.url = c.url || ""; CFG.sheet = c.sheet || ""; if (c.key || c.token) { delete c.key; delete c.token; localStorage.setItem("aaron-agency-connect", JSON.stringify(c)); } } catch (e) {}
+try { CFG.key = sessionStorage.getItem("aaron-gemini-key") || ""; } catch (e) {}
+const saveCfg = () => { try { const c = JSON.parse(localStorage.getItem("aaron-agency-connect") || "{}"); c.url = CFG.url; c.sheet = CFG.sheet; localStorage.setItem("aaron-agency-connect", JSON.stringify(c)); CFG.key ? sessionStorage.setItem("aaron-gemini-key", CFG.key) : sessionStorage.removeItem("aaron-gemini-key"); } catch (e) {} };
 const GM = { model: null };
 function parseJSON(text){
   const t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
@@ -1068,15 +1087,15 @@ async function geminiAsk(prompt, { json = false, onText = () => {} } = {}){
   throw last || new Error("Gemini did not answer");
 }
 async function bridge(body){
-  const res = await fetch(CFG.url, { method: "POST", body: JSON.stringify({ token: CFG.token, ...body }) });
+  const res = await fetch(CFG.url, { method: "POST", body: JSON.stringify(body) });
   const txt = await res.text(); try { return JSON.parse(txt); } catch (e) { return { ok: false, error: "the web app did not answer with JSON" }; }
 }
 const ctxAG = () => ({ D: S.D, R: S.R, out: S.out, checks: S.checks, today: REPORT_DATE });
 async function deliver(){
-  const live = HOST === "pages" && S.mode === "live" && CFG.url && CFG.token;
+  const live = false;   // the brief email and ledger need the backend token, which only the server run (GitHub Actions) has
   let b = null;
   try { b = BR.compose({ D: S.D, R: S.R, out: S.out, ledger: S.ledger, today: REPORT_DATE, mode: "gemini", dashboardUrl: location.origin + location.pathname + "?event=" + EVENT_ID, sheetUrl: CFG.sheet || "" }); S.briefSubject = b.subject; S.briefText = b.text; } catch (e) {}
-  if (!live) { S.ledger.push({ ts: stamp(), agent: "Event Producer", task: "Producer's brief emailed (preview)", status: "Sent (prototype preview)", id: "pm" }); return; }
+  if (!live) { S.ledger.push({ ts: stamp(), agent: "Event Producer", task: "Producer's brief composed (the daily server run emails it)", status: "Preview", id: "pm" }); return; }
   progress(8, "Emailing the brief and writing the Google Sheet");
   log(`<span class="a">Event Producer</span> · emailing the brief and writing the Google Sheet`);
   let st = "Failed", to = "";
@@ -1346,22 +1365,22 @@ $("#dlBrief").addEventListener("click", () => save("producers-brief.txt", briefT
 function setLiveLabel(){ if (HOST !== "pages") return; $("#btnLive").textContent = CFG.key ? "Run live with AI" : "Connect & run live"; connStatus(); }
 function connStatus(extra = {}){
   const s = (on, txt) => `<span class="${on === true ? "y" : on === false ? "n" : ""}">${txt}</span>`;
-  $("#cStatus").innerHTML = s(extra.ai ?? (CFG.key ? null : false), "Gemini " + (extra.ai === true ? "answers" : CFG.key ? "key saved" : "no key")) + s(extra.sheet ?? (CFG.url && CFG.token ? null : undefined), "Google Sheet " + (extra.sheet === true ? "connected" + (extra.to ? " · email to " + esc(extra.to) : "") : extra.sheet === false ? "not reachable" : CFG.url ? "saved" : "optional"));
+  $("#cStatus").innerHTML = s(extra.ai ?? (CFG.key ? null : false), "Gemini " + (extra.ai === true ? "answers" : CFG.key ? "key saved" : "no key")) + s(extra.sheet ?? (CFG.url ? null : undefined), "Google Sheet " + (extra.sheet === true ? "connected" + (extra.to ? " · email to " + esc(extra.to) : "") : extra.sheet === false ? "not reachable" : CFG.url ? "saved" : "optional"));
 }
-function openConnect(){ $("#cKey").value = CFG.key; $("#cUrl").value = CFG.url; $("#cTok").value = CFG.token; $("#cSheet").value = CFG.sheet; $("#cMsg").textContent = ""; connStatus(); $("#veil").classList.add("on"); setTimeout(() => $("#cKey").focus(), 50); }
+function openConnect(){ $("#cKey").value = CFG.key; $("#cUrl").value = CFG.url; $("#cSheet").value = CFG.sheet; $("#cMsg").textContent = ""; connStatus(); $("#veil").classList.add("on"); setTimeout(() => $("#cKey").focus(), 50); }
 function closeConnect(){ $("#veil").classList.remove("on"); }
 $("#btnConnect").addEventListener("click", openConnect);
 $("#cClose").addEventListener("click", closeConnect);
 $("#veil").addEventListener("click", e => { if (e.target.id === "veil") closeConnect(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeConnect(); });
-$("#cForget").addEventListener("click", () => { Object.assign(CFG, { key: "", url: "", token: "", sheet: "" }); try { localStorage.removeItem("aaron-agency-connect"); } catch (e) {} openConnect(); setLiveLabel(); $("#cMsg").textContent = "Forgotten on this device."; });
+$("#cForget").addEventListener("click", () => { Object.assign(CFG, { key: "", url: "", sheet: "" }); try { localStorage.removeItem("aaron-agency-connect"); sessionStorage.removeItem("aaron-gemini-key"); } catch (e) {} openConnect(); setLiveLabel(); $("#cMsg").textContent = "Forgotten on this device."; });
 $("#cSave").addEventListener("click", async () => {
-  CFG.key = $("#cKey").value.trim(); CFG.url = $("#cUrl").value.trim(); CFG.token = $("#cTok").value.trim(); CFG.sheet = $("#cSheet").value.trim();
+  CFG.key = $("#cKey").value.trim(); CFG.url = $("#cUrl").value.trim(); CFG.sheet = $("#cSheet").value.trim();
   if (CFG.url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(CFG.url)) { $("#cMsg").textContent = "The web app URL should start with https://script.google.com/macros/s/ and end with /exec"; return; }
   saveCfg(); setLiveLabel(); $("#cMsg").textContent = "Saved. Testing…";
   const st = {};
   if (CFG.key) { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": CFG.key } }); st.ai = r.ok; } catch (e) { st.ai = false; } }
-  if (CFG.url && CFG.token) { try { const r = await bridge({ action: "ping" }); st.sheet = !!r.ok; st.to = r.to; if (!r.ok) $("#cMsg").textContent = "Sheet: " + r.error; } catch (e) { st.sheet = false; } }
+  if (CFG.url) { try { const r = await bridge({ action: "ping" }); st.sheet = !!r.ok; st.to = r.to; if (!r.ok) $("#cMsg").textContent = "Sheet: " + r.error; } catch (e) { st.sheet = false; } }
   connStatus(st);
   if (st.ai !== false && st.sheet !== false) { $("#cMsg").textContent = "All set. Close this and press Run live with AI."; $("#ctlNote").textContent = "Connected. Press Run live with AI to run the whole agency again, right here."; }
   else if (st.ai === false) $("#cMsg").textContent = "Gemini did not accept that key.";

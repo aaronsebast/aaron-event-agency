@@ -1,7 +1,12 @@
 /* AARON · shared engine for the portal, the ticket shop and the admin.
    Data lives in this browser (localStorage) and, when Google is connected, is synced to the
    Apps Script backend, which also runs the same automation rules every morning.
-   Needs: core.js (CORE), automation.js (AUTO), seed.js (AARON_SEED). */
+   Needs: core.js (CORE), automation.js (AUTO), seed.js (AARON_SEED), ticketing.js (TICKETS).
+
+   SECURITY, honestly: this is a front-end demo. Passwords are stretched with PBKDF2 and salted,
+   sessions are random and expire, failed logins are throttled and the browser never holds the
+   backend's master token. But anything kept in one browser can be changed by whoever controls
+   that browser, so none of this replaces server-side accounts. See SECURITY.md. */
 (function () {
   "use strict";
   const A = window.A = {};
@@ -13,7 +18,8 @@
   A.eur = n => "€" + Math.round(Number(n) || 0).toLocaleString("en-US");
   A.eur2 = n => "€" + (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   A.clone = o => JSON.parse(JSON.stringify(o));
-  A.uid = (p = "id") => p + "-" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+  A.rand = (n = 8) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return [...b].map(x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join(""); };
+  A.uid = (p = "id") => p + "-" + A.rand(10);
   A.isoToday = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
   A.addDays = (iso, n) => new Date(Date.parse(iso + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   A.days = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
@@ -26,12 +32,37 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { A.toast("Couldn't save", "Your browser's storage is full or blocked."); return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
+  /* sessions: the browser only keeps a random session id; who it belongs to lives in a registry
+     with an expiry, so editing the stored session object alone no longer makes you admin. */
+  const SESS = "aaron-sessions", HOUR = 36e5;
+  const reg = () => { const r = A.store.get(SESS, {}); const now = Date.now(); for (const k in r) if (!(r[k].exp > now)) delete r[k]; return r; };
   A.session = {
-    get() { try { return JSON.parse(sessionStorage.getItem("aaron-session") || localStorage.getItem("aaron-session-keep") || "null"); } catch (e) { return null; } },
-    set(v, keep) { try { sessionStorage.setItem("aaron-session", JSON.stringify(v)); if (keep) localStorage.setItem("aaron-session-keep", JSON.stringify(v)); } catch (e) {} },
-    clear() { try { sessionStorage.removeItem("aaron-session"); localStorage.removeItem("aaron-session-keep"); } catch (e) {} },
+    get() {
+      let sid = null; try { sid = sessionStorage.getItem("aaron-sid") || localStorage.getItem("aaron-sid-keep"); } catch (e) {}
+      if (!sid) return null; const r = reg(), s = r[sid]; if (!s) { A.session.clear(); return null; }
+      return { ...s.who, viewAs: s.viewAs || null };
+    },
+    set(who, keep) {
+      const sid = A.rand(24), r = reg(); r[sid] = { who: { role: who.role, customerId: who.customerId, name: who.name, user: who.user }, exp: Date.now() + (keep ? 14 * 24 : 8) * HOUR };
+      A.store.set(SESS, r); try { sessionStorage.setItem("aaron-sid", sid); if (keep) localStorage.setItem("aaron-sid-keep", sid); else localStorage.removeItem("aaron-sid-keep"); } catch (e) {}
+    },
+    viewAs(cid) { let sid = null; try { sid = sessionStorage.getItem("aaron-sid") || localStorage.getItem("aaron-sid-keep"); } catch (e) {} const r = reg(); if (sid && r[sid] && r[sid].who.role === "admin") { r[sid].viewAs = cid; A.store.set(SESS, r); } },
+    clear() { try { const sid = sessionStorage.getItem("aaron-sid") || localStorage.getItem("aaron-sid-keep"); const r = reg(); if (sid) delete r[sid]; A.store.set(SESS, r); sessionStorage.removeItem("aaron-sid"); localStorage.removeItem("aaron-sid-keep"); localStorage.removeItem("aaron-session-keep"); sessionStorage.removeItem("aaron-session"); } catch (e) {} },
   };
-  A.sha = async s => { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch (e) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return "h" + h; } };
+  A.sha = async s => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); };
+  /* password hashing: PBKDF2-SHA256, 210,000 rounds, random salt per account */
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  A.hashPass = async (pass, salt = A.rand(16), iter = 210000) => {
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pass)), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: iter }, k, 256);
+    return `pbkdf2$${iter}$${salt}$${hex(bits)}`;
+  };
+  A.checkPass = async (pass, stored, legacyPrefix) => {
+    if (!stored) return false;
+    if (stored.startsWith("pbkdf2$")) { const [, iter, salt] = stored.split("$"); return (await A.hashPass(pass, salt, Number(iter))) === stored; }
+    return legacyPrefix != null && (await A.sha(legacyPrefix + ":" + pass)) === stored;   // accounts made before v3
+  };
+  A.passIssue = p => String(p || "").length < 10 ? "Use at least 10 characters." : /^(.)\1+$/.test(p) || /^(password|1234567890|qwerty)/i.test(p) ? "That password is too easy to guess." : "";
 
   /* ---------- toasts and modals ---------- */
   A.toast = (title, text = "", ms = 4200) => {
@@ -39,30 +70,34 @@
     const t = document.createElement("div"); t.className = "toast"; t.innerHTML = `<b>${A.esc(title)}</b>${A.esc(text)}`; box.appendChild(t);
     setTimeout(() => t.remove(), ms);
   };
+  /* modals use the native <dialog>: focus is trapped inside and returns to the button that opened it */
+  let lastFocus = null;
   A.modal = (title, html, { actions = "", wide = false, onOpen } = {}) => {
     A.closeModal();
-    const v = document.createElement("div"); v.className = "modal-veil"; v.id = "modalVeil";
-    v.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${A.esc(title)}" style="${wide ? "max-width:860px" : ""}"><div class="modal-head"><h3>${A.esc(title)}</h3><button class="icon-btn" data-close aria-label="Close">✕</button></div><div class="modal-body">${html}</div>${actions ? `<div class="row" style="margin-top:20px;justify-content:flex-end">${actions}</div>` : ""}</div>`;
+    lastFocus = document.activeElement;
+    const v = document.createElement("dialog"); v.className = "modal-veil"; v.id = "modalVeil"; v.setAttribute("aria-label", title);
+    v.innerHTML = `<div class="modal" style="${wide ? "max-width:900px" : ""}"><div class="modal-head"><h3>${A.esc(title)}</h3><button class="icon-btn" data-close aria-label="Close">✕</button></div><div class="modal-body">${html}</div>${actions ? `<div class="row" style="margin-top:20px;justify-content:flex-end">${actions}</div>` : ""}</div>`;
     v.addEventListener("click", e => { if (e.target === v || e.target.closest("[data-close]")) A.closeModal(); });
+    v.addEventListener("cancel", e => { e.preventDefault(); A.closeModal(); });
     document.body.appendChild(v); document.body.style.overflow = "hidden";
+    if (v.showModal) v.showModal(); else v.setAttribute("open", "");
     const f = v.querySelector("input,textarea,select,button:not([data-close])"); if (f) setTimeout(() => f.focus(), 30);
     if (onOpen) onOpen(v);
     return v;
   };
-  A.closeModal = () => { const v = A.$("#modalVeil"); if (v) v.remove(); document.body.style.overflow = ""; };
-  addEventListener("keydown", e => { if (e.key === "Escape") A.closeModal(); });
+  A.closeModal = () => { const v = A.$("#modalVeil"); if (v) { try { v.close && v.open && v.close(); } catch (e) {} v.remove(); } document.body.style.overflow = ""; if (lastFocus && lastFocus.focus && document.contains(lastFocus)) { lastFocus.focus(); } lastFocus = null; };
   A.copy = async (text, what = "Copied") => { try { await navigator.clipboard.writeText(text); A.toast(what, "It's on your clipboard."); } catch (e) { A.modal("Copy this", `<textarea class="input" style="min-height:200px">${A.esc(text)}</textarea>`); } };
   A.download = (name, text, type = "text/plain") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-  A.ring = (p, size = 64, stroke = 6) => { const r = size / 2 - stroke, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, p || 0))); return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#EEEDF5" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#5261EB" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Satoshi,sans-serif" font-weight="600" font-size="${size / 4.2}" fill="#212127">${Math.round((p || 0) * 100)}%</text></svg>`; };
+  A.ring = (p, size = 64, stroke = 6) => { const r = size / 2 - stroke, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, p || 0))), gid = "rg" + A.rand(4); return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5CC8"/><stop offset=".5" stop-color="#8B7DFF"/><stop offset="1" stop-color="#3FE6E0"/></linearGradient></defs><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#${gid})" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif" font-weight="700" font-size="${size / 4.2}" fill="#F5F4FB">${Math.round((p || 0) * 100)}%</text></svg>`; };
 
   /* ---------- plans and modes ---------- */
   A.PLANS = {
-    essentials: { name: "Essentials", price: 290, per: "per event", up: 300, blurb: "For club nights and smaller shows up to 300 guests.",
-      features: ["All 8 AI agents", "Your own ticket shop", "Contract and rider reminders", "Promo studio in EN, LV and RU", "Manual, semi or fully automated"] },
-    studio: { name: "Studio", price: 590, per: "per event", up: 1500, blurb: "For concerts and festivals-in-a-night up to 1,500 guests.", featured: true,
-      features: ["Everything in Essentials", "Sponsor pipeline with AI pitches", "Daily report and event-day final report", "Google Sheet ledger and Gmail sending", "Priority help during show week"] },
-    signature: { name: "Signature", price: 1190, per: "per event", up: 6000, blurb: "For large venues and multi-room events.",
-      features: ["Everything in Studio", "Up to 6,000 guests", "Several stages and run-of-shows", "Dedicated producer in Riga on call", "Custom agents for your workflow"] },
+    essentials: { name: "Essentials", price: 99, per: "per event", up: 300, blurb: "For club nights and smaller shows up to 300 guests.",
+      features: ["All 8 AI agents", "Your own ticket shop with a QR code per ticket", "Riga venue directory and AI booking request", "Contract and rider reminders", "Manual, semi or fully automated"] },
+    studio: { name: "Studio", price: 199, per: "per event", up: 1500, blurb: "For concerts and festivals-in-a-night up to 1,500 guests.",
+      features: ["Everything in Essentials", "Sponsor pipeline with AI pitches", "Daily report and event-day final report", "Google Sheet ledger and Gmail sending", "Promo drafts in English (Latvian and Russian coming soon)"] },
+    signature: { name: "Signature", price: 399, per: "per event", up: 6000, blurb: "For large venues and multi-room events.",
+      features: ["Everything in Studio", "Up to 6,000 guests", "Several stages and run-of-shows", "Direct WhatsApp line to the founder", "Custom agents (coming soon)"] },
   };
   A.VAT = 0.21;  // Latvian standard VAT rate (PVN)
   A.MODES = (window.AUTO && AUTO.MODES) || {};
@@ -70,19 +105,30 @@
   /* ---------- connection (Gemini + Google Apps Script) ---------- */
   A.cfg = () => A.store.get("aaron-agency-connect", {});
   A.setCfg = c => A.store.set("aaron-agency-connect", c);
-  A.bridgeReady = () => { const c = A.cfg(); return !!(c.url && c.token); };
+  // The browser only knows the web app URL. It never holds the backend's master token: the
+  // Apps Script only accepts limited public actions from browsers (see apps_script/src/bridge.gs).
+  A.bridgeReady = () => { const c = A.cfg(); return !!c.url; };
   A.bridge = async body => {
-    const c = A.cfg(); if (!c.url || !c.token) return { ok: false, skipped: true, error: "Google isn't connected" };
-    try { const r = await fetch(c.url, { method: "POST", body: JSON.stringify({ token: c.token, ...body }) }); const t = await r.text(); try { return JSON.parse(t); } catch (e) { return { ok: false, error: "The web app didn't answer with JSON" }; } }
+    const c = A.cfg(); if (!c.url) return { ok: false, skipped: true, error: "Google isn't connected" };
+    try { const r = await fetch(c.url, { method: "POST", body: JSON.stringify(body) }); const t = await r.text(); try { return JSON.parse(t); } catch (e) { return { ok: false, error: "The web app didn't answer with JSON" }; } }
     catch (e) { return { ok: false, error: "Couldn't reach Google (" + e.message + ")" }; }
   };
+  // optional Gemini key for local demos: kept for this browser tab only (sessionStorage), never saved
+  A.sessionKey = { get() { try { return sessionStorage.getItem("aaron-gemini-key") || ""; } catch (e) { return ""; } }, set(k) { try { k ? sessionStorage.setItem("aaron-gemini-key", k) : sessionStorage.removeItem("aaron-gemini-key"); } catch (e) {} } };
+  try { const old = A.cfg(); if (old.key || old.token) { delete old.key; delete old.token; A.setCfg(old); } } catch (e) {}   // forget secrets saved by older versions
 
   /* ---------- AI writer: Gemini when a key is saved, a good template otherwise ---------- */
-  const MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-lite-latest"];
+  const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];   // one list; "latest" aliases don't go stale
   let goodModel = null;
+  A.aiMode = () => A.sessionKey.get() ? "gemini" : A.bridgeReady() ? "backend" : "template";
   A.ai = async (prompt, fallback, { json = false } = {}) => {
-    const key = A.cfg().key;
+    const key = A.sessionKey.get();
     const fb = () => ({ text: typeof fallback === "function" ? fallback() : fallback, source: "template" });
+    if (!key && A.bridgeReady()) {   // Gemini through the Apps Script, which keeps the key as a script property
+      const r = await A.bridge({ action: "ai", prompt: String(prompt).slice(0, 12000), json });
+      if (r.ok && r.text) { const text = A.plain(r.text); if (!json) return { text, source: "ai", model: r.model }; try { return { data: JSON.parse(text.replace(/^```(?:json)?\s*|```\s*$/g, "")), source: "ai", model: r.model }; } catch (e) {} }
+      return fb();
+    }
     if (!key) return fb();
     for (const model of goodModel ? [goodModel] : MODELS) {
       for (let attempt = 1; attempt <= 2; attempt++) {
@@ -105,17 +151,33 @@
   A.HOUSE = "You work for AARON, an AI event production agency in Riga, Latvia. Write like a capable, warm human colleague: plain natural language, short sentences, no hype, no emoji unless the channel needs it, no markdown. Never invent facts that aren't given.";
 
   /* ---------- accounts ---------- */
-  const ADMIN_HASH_INPUT = "admin:admin123";
+  // No built-in admin password any more: the first person to open #/admin-setup in a browser
+  // chooses the admin passphrase for that browser (stored only as a PBKDF2 hash).
   A.customers = () => A.store.get("aaron-customers", []);
   A.saveCustomers = list => A.store.set("aaron-customers", list);
   A.findCustomer = id => A.customers().find(c => c.id === id);
+  A.adminExists = () => !!A.store.get("aaron-admin", null);
+  A.setAdmin = async pass => A.store.set("aaron-admin", { hash: await A.hashPass(pass), at: new Date().toISOString() });
+  const LOCK = "aaron-login-guard";
+  A.loginLocked = () => { const g = A.store.get(LOCK, { n: 0, until: 0 }); return g.until > Date.now() ? Math.ceil((g.until - Date.now()) / 1000) : 0; };
   A.login = async (user, pass) => {
-    const u = String(user || "").trim().toLowerCase();
-    if (u === "admin" && (await A.sha("admin:" + pass)) === (await A.sha(ADMIN_HASH_INPUT))) return { role: "admin", name: "Agency admin", user: "admin" };
-    const c = A.customers().find(c => c.username === u || (c.email || "").toLowerCase() === u);
-    if (c && c.passHash === await A.sha(c.id + ":" + pass)) return { role: "customer", customerId: c.id, name: c.name, user: c.username || c.email };
-    return null;
+    if (A.loginLocked()) return null;
+    const u = String(user || "").trim().toLowerCase(); let who = null;
+    const adm = A.store.get("aaron-admin", null);
+    if (u === "admin" && adm && await A.checkPass(pass, adm.hash)) who = { role: "admin", name: "Agency admin", user: "admin" };
+    else {
+      const list = A.customers(), c = list.find(c => c.username === u || (c.email || "").toLowerCase() === u);
+      if (c && await A.checkPass(pass, c.passHash, c.id)) {
+        if (!c.passHash.startsWith("pbkdf2$")) { c.passHash = await A.hashPass(pass); A.saveCustomers(list); }   // upgrade old hashes
+        who = { role: "customer", customerId: c.id, name: c.name, user: c.username || c.email };
+      }
+    }
+    const g = A.store.get(LOCK, { n: 0, until: 0 });
+    if (who) A.store.set(LOCK, { n: 0, until: 0 });
+    else { g.n++; if (g.n >= 5) { g.until = Date.now() + Math.min(15 * 60e3, 30e3 * Math.pow(2, g.n - 5)); } A.store.set(LOCK, g); }
+    return who;
   };
+  A.demoLogin = () => { const c = A.findCustomer("c-demo"); if (!c) return false; A.session.set({ role: "customer", customerId: c.id, name: c.name, user: c.username }); return true; };
 
   /* ---------- workspaces (one per customer event) ---------- */
   A.wsKey = id => "aaron-ws-" + id;
@@ -155,7 +217,7 @@
     order.items.forEach(it => { ws.event.tickets_csv = ws.event.tickets_csv.replace(/\s*$/, "\n") + [day, "Ticket shop", it.tier, it.qty].join(",") + "\n"; });
     A.log(ws, "Box Office Analyst", `New order ${order.code}: ${order.items.map(i => i.qty + " × " + i.tier).join(", ")} for ${A.eur(order.total)} (${order.method}).`);
   };
-  A.orderCode = () => "AR-" + Math.random().toString(36).slice(2, 6).toUpperCase() + Math.floor(Math.random() * 90 + 10);
+  A.orderCode = () => TICKETS.orderCode();   // e.g. AR-7KQM-X3PD from crypto.getRandomValues
 
   /* ---------- automation runner ---------- */
   // Sends what the rules decided. With Google connected, mail really goes out through Gmail;
@@ -163,8 +225,8 @@
   A.deliver = async (ws, item) => {
     let status = "simulated", note = "Google isn't connected, so this was simulated.";
     if (A.bridgeReady() && item.to) {
-      const r = await A.bridge({ action: "message", to: item.to, subject: item.subject, body: item.body, replyTo: ws.customer.email, kind: item.kind, event: ws.id });
-      status = r.ok ? "sent" : "failed"; note = r.ok ? "Sent with Gmail." : (r.error || "failed");
+      const r = await A.bridge({ action: "message", to: item.to, subject: item.subject, body: item.body, replyTo: ws.customer.email, kind: item.kind, event: ws.id, wsKey: ws.cloudKey || "" });
+      status = r.ok ? (r.demoRouted ? "demo-inbox" : "sent") : "failed"; note = r.ok ? (r.demoRouted ? "Demo mode: delivered to the agency's own inbox, not to " + item.to + "." : "Sent with Gmail.") : (r.error || "failed");
       if (!r.ok && /unknown action/.test(r.error || "")) note = "Your Apps Script is the old version. Paste the new Code.gs and deploy a new version.";
     }
     ws.outbox.unshift({ id: A.uid("msg"), at: A.stamp(), day: A.today(ws), kind: item.kind, to: item.to, subject: item.subject, body: item.body, ref: item.ref, status, note });
@@ -219,71 +281,17 @@
     return ws;
   };
 
-  /* ---------- payment UI (front end only: nothing is charged, card data never leaves the page) ---------- */
-  const ICONS = {
-    card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
-    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
-    bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg>',
-    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h12v3"/><rect x="3.5" y="8" width="17" height="11" rx="2.5"/><circle cx="16.5" cy="13.5" r="1.2" fill="currentColor"/></svg>',
-    split: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12h9"/></svg>',
-  };
-  A.ICONS = ICONS;
-  const luhn = n => { let s = 0, alt = false; for (let i = n.length - 1; i >= 0; i--) { let d = +n[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } s += d; alt = !alt; } return n.length >= 12 && s % 10 === 0; };
-  const brandOf = n => /^3[47]/.test(n) ? "American Express" : /^4/.test(n) ? "Visa" : /^(5[1-5]|2[2-7])/.test(n) ? "Mastercard" : /^(5018|5020|5038|6304|6759|676[1-3]|67)/.test(n) ? "Maestro" : /^6(011|5)/.test(n) ? "Discover" : n ? "Card" : "";
-  A.paymentForm = (el, { amount, label = "Pay", onPaid, payer }) => {
-    const methods = [["card", "Card", "Visa · Mastercard · Amex · debit", ICONS.card], ["apple", "Apple Pay", "Touch ID or Face ID", ICONS.phone], ["google", "Google Pay", "Saved Google cards", ICONS.phone],
-      ["paypal", "PayPal", "Pay with your PayPal account", ICONS.wallet], ["bank", "Bank link", "Swedbank · SEB · Citadele · Luminor", ICONS.bank], ["klarna", "Pay later", "Split into 3 payments", ICONS.split]];
-    let m = "card";
-    const draw = () => {
-      el.innerHTML = `<div class="paymethods" role="radiogroup" aria-label="Payment method">${methods.map(([k, t, s, ic]) => `<button type="button" class="pm ${k === m ? "on" : ""}" role="radio" aria-checked="${k === m}" data-m="${k}"><span style="color:var(--primary)">${ic}</span><span style="text-align:left;line-height:1.2">${t}<small class="tiny muted" style="display:block;font-weight:400">${s}</small></span></button>`).join("")}</div>
-        <div style="margin-top:16px" id="pmBody"></div>
-        <div class="demo-note" style="margin-top:14px"><span>⚠</span><span><b>Prototype checkout.</b> No money is taken and card details never leave this page. A real launch would connect a payment provider such as Stripe or Montonio.</span></div>`;
-      A.$$(".pm", el).forEach(b => b.addEventListener("click", () => { m = b.dataset.m; draw(); }));
-      const body = A.$("#pmBody", el);
-      if (m === "card") {
-        body.innerHTML = `<div class="form-grid"><div class="field full"><label for="ccn">Card number</label><input id="ccn" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23"><span class="hint" id="ccBrand">Visa, Mastercard, American Express, Maestro and debit cards</span></div>
-          <div class="field"><label for="cce">Expiry (MM/YY)</label><input id="cce" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"></div>
-          <div class="field"><label for="ccc">Security code</label><input id="ccc" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" maxlength="4"></div>
-          <div class="field full"><label for="cch">Name on card</label><input id="cch" autocomplete="cc-name" value="${A.esc(payer || "")}"></div></div>
-          <div class="msg bad" id="ccMsg"></div><button type="button" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px" id="payBtn">${label} ${A.eur2(amount)}</button>`;
-        const num = A.$("#ccn", el);
-        num.addEventListener("input", () => { const d = num.value.replace(/\D/g, "").slice(0, 19); const amex = /^3[47]/.test(d); num.value = amex ? d.replace(/^(\d{0,4})(\d{0,6})(\d{0,5}).*/, (x, a, b, c) => [a, b, c].filter(Boolean).join(" ")) : d.replace(/(\d{4})(?=\d)/g, "$1 "); A.$("#ccBrand", el).textContent = brandOf(d) ? brandOf(d) + (amex ? " · 4-digit security code" : "") : "Visa, Mastercard, American Express, Maestro and debit cards"; });
-        A.$("#cce", el).addEventListener("input", e => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); e.target.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d; });
-        A.$("#payBtn", el).addEventListener("click", () => {
-          const d = num.value.replace(/\D/g, ""), [mm, yy] = A.$("#cce", el).value.split("/").map(Number), cvc = A.$("#ccc", el).value.replace(/\D/g, ""), amex = /^3[47]/.test(d);
-          const now = new Date(), exp = new Date(2000 + (yy || 0), mm || 0, 1);
-          const err = !luhn(d) ? "That card number doesn't look right." : !(mm >= 1 && mm <= 12) || exp <= now ? "Check the expiry date." : cvc.length !== (amex ? 4 : 3) ? `The security code should be ${amex ? 4 : 3} digits.` : !A.$("#cch", el).value.trim() ? "Add the name on the card." : "";
-          if (err) { A.$("#ccMsg", el).textContent = err; return; }
-          finish({ method: brandOf(d) + " •••• " + d.slice(-4), brand: brandOf(d), last4: d.slice(-4) });
-        });
-      } else if (m === "bank") {
-        body.innerHTML = `<div class="field"><label for="bk">Your bank</label><select id="bk"><option>Swedbank</option><option>SEB</option><option>Citadele</option><option>Luminor</option><option>Revolut</option></select><span class="hint">You'd be sent to your bank to confirm, then straight back here.</span></div><button type="button" class="btn btn-primary btn-lg" style="width:100%;margin-top:14px" id="payBtn">Continue to bank · ${A.eur2(amount)}</button>`;
-        A.$("#payBtn", el).addEventListener("click", () => finish({ method: "Bank link (" + A.$("#bk", el).value + ")" }));
-      } else if (m === "klarna") {
-        body.innerHTML = `<div class="callout">3 interest-free payments of <b>${A.eur2(amount / 3)}</b>: today, in 30 days and in 60 days.</div><button type="button" class="btn btn-primary btn-lg" style="width:100%;margin-top:14px" id="payBtn">Pay ${A.eur2(amount / 3)} today</button>`;
-        A.$("#payBtn", el).addEventListener("click", () => finish({ method: "Pay later (3 instalments)" }));
-      } else {
-        const name = { apple: "Apple Pay", google: "Google Pay", paypal: "PayPal" }[m];
-        body.innerHTML = `<button type="button" class="wallet-btn ${m}" id="payBtn">Pay with ${name}</button><p class="tiny muted center" style="margin:10px 0 0">${A.eur2(amount)} · you'd confirm on your ${m === "paypal" ? "PayPal account" : "phone or computer"}</p>`;
-        A.$("#payBtn", el).addEventListener("click", () => finish({ method: name }));
-      }
-    };
-    const finish = async info => {
-      const b = A.$("#payBtn", el); b.disabled = true; b.innerHTML = '<span class="loader" style="border-color:rgba(255,255,255,.35);border-top-color:#fff"></span> Processing…';
-      await new Promise(r => setTimeout(r, 1300));
-      onPaid({ ...info, paidAt: new Date().toISOString(), demo: true });
-    };
-    draw();
-  };
+  /* ---------- payment UI: see assets/pay.js (simulated; nothing is charged) ---------- */
+  A.paymentForm = (el, opts) => PAY.mount(el, opts);
 
-  /* ---------- QR codes (qrcodejs from cdnjs) ---------- */
-  A.qr = (el, text, size = 148) => { el.innerHTML = ""; if (window.QRCode) { new QRCode(el, { text, width: size, height: size, colorDark: "#212127", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M }); } else { el.textContent = text; } };
-  A.place = E => { const s = [E.venue, E.address].filter(Boolean).join(", "); return /riga|rīga/i.test(s) ? s : s + ", Riga"; };
+  /* ---------- QR codes (self-hosted generator, crisp SVG) ---------- */
+  A.qr = (el, text, size = 148) => { if (!el) return; el.innerHTML = TICKETS.qrSvg(text, { size, label: "QR code: " + text }) || A.esc(text); };
+  A.place = E => { const s = [E.venue, E.address].filter(Boolean).join(", "), city = E.city || "Riga"; return new RegExp(city.replace(/[^a-zā-ž ]/gi, ""), "i").test(s) || /rīga/i.test(s) && city === "Riga" ? s : s + ", " + city; };
   A.shopUrl = id => new URL("tickets.html?e=" + encodeURIComponent(id), location.href).href;
 
   /* ---------- demo data: the example customer and event ---------- */
   A.ensureSeed = async () => {
-    if (A.store.get("aaron-seeded-v2", false) && A.customers().length) return;
+    if (A.store.get("aaron-seeded-v4", false) && A.customers().length) return;
     const D = A.clone(window.AARON_SEED);
     const contacts = { "DJ Kalns": ["Jonas Berg (manager)", "bookings@djkalns.example.com"], "Mira Vale": ["Mira Vale", "mira@miravale.example.com"], "Ostra Duo": ["Ilze Ostra", "hello@ostraduo.example.com"], "Lina K": ["Lina Krūmiņa", "lina@linak.example.com"] };
     D.bookings.forEach(b => { const c = contacts[b.act] || []; b.contact_name = c[0] || b.act; b.email = c[1] || ""; b.phone = ""; b.travel = /not booked/i.test(b.travel) ? "Flight from Berlin needed" : b.travel;
@@ -291,7 +299,7 @@
     const mira = D.bookings.find(b => b.act === "Mira Vale"); if (mira) { mira.reminders = ["2026-11-15", "2026-11-20"]; mira.escalated = "2026-11-25"; }
     const id = "northern-lights", cid = "c-demo";
     const ws = { id, customerId: cid, plan: "studio", mode: "semi", cloud: false, created: "2026-10-20", clockOffset: 0,
-      customer: { name: "Aaron Sebastian", email: "aaron.producer@example.com", phone: "", company: "Northern Lights Productions SIA" },
+      customer: { name: "Aaron Sebastian", email: "aaron.producer@example.com", phone: "", company: "Northern Lights Productions (example)" },
       event: D, audience: { ages: "20 to 35", segments: ["Students", "Young professionals", "Holiday visitors"], languages: ["English", "Latvian"], areas: "Riga, Jūrmala", interests: "Electronic music, live sets, design" },
       automation: { contracts: { auto: true, everyDays: 5, maxReminders: 2 }, sponsors: { auto: true, everyDays: 7, minScore: 8, maxFollowups: 2 }, dailyReport: true, finalReport: true },
       sponsors: [
@@ -321,7 +329,8 @@
     A.migrate(ws);
     // a few recent shop orders so the box office isn't empty
     [["2026-11-28", "Regular", 2, "Card", "Elza B."], ["2026-11-29", "VIP", 2, "Apple Pay", "Toms K."], ["2026-11-29", "Regular", 4, "Bank link (Swedbank)", "Anna L."], ["2026-11-30", "Regular", 1, "Google Pay", "Marks P."], ["2026-11-30", "VIP", 1, "Card", "Sofija R."]].forEach(([d, tier, qty, method, name]) => {
-      const price = ws.event.event.tiers[tier].price; A.addOrder(ws, { id: A.uid("ord"), code: A.orderCode(), at: d + " 18:20", items: [{ tier, qty, price }], subtotal: price * qty, discount: 0, total: price * qty, buyer: { name, email: name.split(" ")[0].toLowerCase() + "@example.com" }, method, status: "paid", checkedIn: 0, demo: true });
+      const price = ws.event.event.tiers[tier].price, o = { id: A.uid("ord"), code: A.orderCode(), at: d + " 18:20", items: [{ tier, qty, price }], subtotal: price * qty, discount: 0, total: price * qty, buyer: { name, email: name.split(" ")[0].toLowerCase() + "@example.com" }, method, status: "paid", checkedIn: 0, demo: true };
+      o.tickets = TICKETS.makeTickets(o); A.addOrder(ws, o);
     });
     ws.activity = [];
     A.log(ws, "Artist Liaison", "Mira Vale: no signature after 2 reminders. Escalated to you.", "urgent");
@@ -329,36 +338,21 @@
     ws.approvals.push({ id: A.uid("ap"), at: "2026-11-30 09:00", day: "2026-11-30", status: "pending", kind: "pitch", title: "Send the pitch to Saule Cinema Club", to: "matiss@saulecinema.example.com", ref: "Saule Cinema Club",
       subject: "Northern Lights Night x Saule Cinema Club", body: "Hi Matiss,\n\nI'm producing Northern Lights Night at Hall Saule in Riga on 19 December. Most of our guests are students and young professionals, which overlaps a lot with your members.\n\nA simple idea: we feature Saule Cinema Club on the screens between sets and in our newsletter, and you share the event with your members with a small discount code (SAULE15). Would a short call next week work?\n\nBest regards,\nAaron\nNorthern Lights Night" });
     A.store.set(A.wsKey(id), ws);
-    const hash = await A.sha(cid + ":client123");
+    const hash = await A.hashPass(A.rand(24));   // demo account opens with the "Try the demo" button; no shared password
     const list = A.customers().filter(c => c.id !== cid);
-    list.unshift({ id: cid, username: "client", name: "Aaron Sebastian", email: "aaron.producer@example.com", company: "Northern Lights Productions SIA", phone: "", plan: "studio", wsId: id, passHash: hash, created: "2026-10-20", paid: { method: "Visa •••• 4242", amount: 590 * 1.21, at: "2026-10-20" }, demo: true });
+    list.unshift({ id: cid, username: "client", name: "Aaron Sebastian", email: "aaron.producer@example.com", company: "Northern Lights Productions (example)", phone: "", plan: "studio", wsId: id, passHash: hash, created: "2026-10-20", paid: { method: "Visa •••• 4242", amount: A.PLANS.studio.price * (1 + A.VAT), at: "2026-10-20" }, demo: true });
     A.saveCustomers(list);
-    A.store.set("aaron-seeded-v2", true);
+    A.store.set("aaron-seeded-v4", true);
   };
 
   /* ---------- new customer: build a full workspace from the onboarding answers ---------- */
-  function seeded(seed) { let x = 0; for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
-  A.salesCsv = (id, sold, earlyLimit, vipLimit, days) => {
-    const r = seeded(id), today = A.isoToday(), rows = [];
-    if (!sold) return "date,channel,tier,qty\n" + [A.addDays(today, -1), "Ticket shop", "Regular", 0].join(",") + "\n";
-    const w = Array.from({ length: days }, (_, i) => 0.6 + i / days * 1.4 + r() * 0.5), tot = w.reduce((a, b) => a + b, 0);
-    let left = sold, early = earlyLimit, vip = 0;
-    for (let i = 0; i < days && left > 0; i++) {
-      const q = i === days - 1 ? left : Math.min(left, Math.round(sold * w[i] / tot)); if (q <= 0) continue; left -= q;
-      const d = A.addDays(today, i - days), web = Math.round(q * .55), ig = Math.round(q * .25);
-      for (const [ch, n0] of [["Website", web], ["Instagram link", ig], ["Partners", q - web - ig]]) {
-        let n = n0; if (n <= 0) continue;
-        const e = Math.min(n, early); if (e) { rows.push([d, ch, "Early bird", e]); early -= e; n -= e; }
-        if (n > 1 && vip < vipLimit && ch === "Website" && r() < .45) { rows.push([d, ch, "VIP", 1]); vip++; n--; }
-        if (n > 0) rows.push([d, ch, "Regular", n]);
-      }
-    }
-    return "date,channel,tier,qty\n" + rows.map(x => x.join(",")).join("\n") + "\n";
-  };
+  /* New events start from real numbers only. Tickets already sold on another platform are
+     recorded as one honest line dated yesterday; no invented day-by-day history (audit 4.1). */
+  A.salesCsv = (sold, tier = "Regular") => "date,channel,tier,qty\n" + [A.addDays(A.isoToday(), -1), sold ? "Other platforms (imported)" : "Ticket shop", tier, Math.max(0, sold | 0)].join(",") + "\n";
   A.buildWorkspace = (f, customer) => {
     const id = (f.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28) || "event") + "-" + Date.now().toString(36).slice(-4);
     const cap = f.capacity;
-    const event = { name: f.name, date: f.date, doors: f.doors, curfew: f.curfew, venue: f.venue, address: f.address, city: "Riga", capacity: cap, link: "", producer: customer.name.split(" ")[0], tagline: f.tagline, genre: f.genre,
+    const event = { name: f.name, date: f.date, doors: f.doors, curfew: f.curfew, venue: f.venue, venueId: f.venueId || "", address: f.address, city: f.city || "Riga", tz: "Europe/Riga", capacity: cap, link: "", producer: customer.name.split(" ")[0], tagline: f.tagline, genre: f.genre,
       tiers: { "Early bird": { price: f.earlyPrice, limit: Math.min(f.earlyLimit, cap) }, "Regular": { price: f.regularPrice, limit: null }, "VIP": { price: f.vipPrice, limit: Math.min(f.vipLimit, cap) } },
       promo_budget: f.promo, must_not_say: ["free drinks", "guaranteed", "last tickets"] };
     const acts = f.acts.filter(a => a.act);
@@ -367,7 +361,7 @@
       contract_status: a.status, contract_signed: a.status === "signed", contract_sent: a.status === "sent" ? A.isoToday() : undefined, rider_received: a.status === "signed", travel: "Local", deposit_paid_eur: 0, set: [a.start, a.end], reminders: [] }));
     const venue = { capacity: cap, entrances: f.lanes, guests_per_lane_per_min: 2, peak_arrival_share: 0.7, peak_window: "first hour after doors", guard_ratio: 100, extra_guards_entrances: 2, guards_booked: f.guards, guard_hours: 8, guard_rate_eur: 25, music_end: f.musicEnd, load_in: "14:00", doors: f.doors, lane_staff_cost_eur: 150 };
     const budget = { costs: [["Venue hire", f.venueHire], ["Production and stage design", f.production], ["Sound and light", f.sound], ["Bar, door and cloakroom staff", f.staff], ["Promotion", f.promo], ["Insurance", f.insurance], ["Other", f.other]], sponsors_confirmed: [] };
-    const D = { event, brief, tickets_csv: A.salesCsv(id, Math.min(f.soldElsewhere, cap), event.tiers["Early bird"].limit, event.tiers.VIP.limit, 21), bookings, venue, budget, sponsors_csv: "company,contact,email,category,audience,past_events,note\n" };
+    const D = { event, brief, tickets_csv: A.salesCsv(Math.min(f.soldElsewhere, cap)), bookings, venue, budget, sponsors_csv: "company,contact,email,category,audience,past_events,note\n" };
     const ws = { id, customerId: customer.id, plan: f.plan, mode: f.mode, cloud: false, created: A.isoToday(), clockOffset: 0,
       customer: { name: customer.name, email: customer.email, phone: customer.phone, company: customer.company },
       event: D, audience: { ages: f.ages, segments: f.segments, languages: f.languages, areas: f.areas, interests: f.interests },
@@ -383,6 +377,46 @@
     A.migrate(ws);
     A.log(ws, "Event Producer", `Welcome aboard. The agency set up ${f.name}: ticket shop, ${bookings.length} acts, budget and safety plan. Mode: ${A.MODES[f.mode]?.label}.`);
     return ws;
+  };
+
+  /* ---------- venue booking requests (directory in venues.js) ----------
+     The AI drafts a request to the venue; it carries one-click Approve / Decline links to
+     venue-reply.html. In the demo the email is never sent to a real venue: with Google connected
+     it lands in the agency's own inbox, otherwise it's simulated. */
+  A.venueInbox = () => A.store.get("aaron-venue-inbox", []);
+  A.requestVenue = async (ws, venueId, { quiet = false } = {}) => {
+    const v = VENUES.byId(venueId); if (!v) return null;
+    const token = A.rand(20), base = TICKETS.base(location);
+    const links = { approve: base + "venue-reply.html#" + token + ".yes", decline: base + "venue-reply.html#" + token + ".no", open: base + "venue-reply.html#" + token };
+    const draft = VENUES.bookingDraft(ws, v, links), E = ws.event.event;
+    const ai = await A.ai(`${A.HOUSE}\nWrite a short, polite booking request email to the venue "${v.name}" in Riga (${VENUES.TYPES[v.type]}, about ${v.capacity} guests). Event: ${E.name}, ${E.genre || "live event"}, on ${E.date}, doors ${E.doors}, music until ${ws.event.venue.music_end}, out by ${E.curfew}, up to ${Math.min(E.capacity, v.capacity)} guests. Organiser: ${ws.customer.name}${ws.customer.company ? ", " + ws.customer.company : ""}. Ask if the date is free and for their terms. Keep these two lines exactly, each on its own line:\nApprove: ${links.approve}\nDecline: ${links.decline}\nSign as "AARON Event Producer, on behalf of ${ws.customer.name}". Return only the email body.`, draft.body);
+    let body = ai.text || draft.body; if (!body.includes(links.approve)) body += `\n\nApprove: ${links.approve}\nDecline: ${links.decline}`;
+    const to = v.contact.email || "venue booking contact";
+    const bk = { id: A.uid("vb"), token, venueId: v.id, venueName: v.name, kind: v.kind, status: "pending", at: A.stamp(), subject: draft.subject, body, ai: ai.source === "ai", to, history: [{ at: A.stamp(), text: "Request sent" + (ai.source === "ai" ? " (written by AI)" : "") }] };
+    ws.venueBooking = bk; ws.venueRequests = [bk, ...(ws.venueRequests || []).filter(x => x.id !== bk.id)].slice(0, 20);
+    Object.assign(E, { venue: v.name.replace(/ \(sample\)$/, ""), venueId: v.id, address: v.address || E.address || v.area });
+    // never email a real venue from the demo: listed venues are always simulated, sample venues go to the agency inbox
+    let status = "simulated", note = "Demo: shown in the venue inbox. Real venues are never emailed from the prototype.";
+    if (v.kind === "sample" && A.bridgeReady()) { const r = await A.bridge({ action: "venueRequest", subject: "[Demo venue request] " + bk.subject, body: "Intended for: " + v.name + " <" + to + ">\n\n" + body, event: ws.id }); if (r.ok) { status = "demo-inbox"; note = "Delivered to the agency's own inbox (demo mode)."; } }
+    ws.outbox.unshift({ id: A.uid("msg"), at: A.stamp(), day: A.today(ws), kind: "venue", to: v.name + (v.contact.email ? " <" + v.contact.email + ">" : ""), subject: bk.subject, body, ref: v.id, status, note });
+    const inbox = A.venueInbox().filter(x => x.token !== token); inbox.unshift({ token, wsId: ws.id, venueId: v.id, venueName: v.name, event: E.name, date: E.date, organiser: ws.customer.name, subject: bk.subject, body, status: "pending", at: bk.at }); A.store.set("aaron-venue-inbox", inbox.slice(0, 100));
+    const ck = ws.checklist.find(c => /venue booking/i.test(c.task)); if (ck) ck.task = "Confirm the venue booking with " + v.name.replace(/ \(sample\)$/, "");
+    A.log(ws, "Venue & Logistics Planner", `Booking request sent to ${v.name}${ai.source === "ai" ? " (AI-written)" : ""}. Waiting for the venue to approve.`);
+    A.saveWs(ws); if (!quiet) A.toast("Booking request sent", v.name + " · waiting for approval");
+    return bk;
+  };
+  A.answerVenue = (token, yes, note = "") => {
+    const inbox = A.venueInbox(), it = inbox.find(x => x.token === token); if (!it) return { ok: false, error: "not-found" };
+    const ws = A.getWs(it.wsId); if (!ws) return { ok: false, error: "no-ws" };
+    if (it.status !== "pending") return { ok: true, already: true, item: it };
+    it.status = yes ? "approved" : "declined"; it.answeredAt = A.stamp(); it.note = note; A.store.set("aaron-venue-inbox", inbox);
+    const bk = (ws.venueRequests || []).find(x => x.token === token) || ws.venueBooking;
+    if (bk) { bk.status = it.status; bk.answeredAt = it.answeredAt; bk.note = note; bk.history.push({ at: it.answeredAt, text: (yes ? "Approved by the venue" : "Declined by the venue") + (note ? ": " + note : "") }); }
+    if (ws.venueBooking && ws.venueBooking.token === token) ws.venueBooking = bk;
+    const ck = ws.checklist.find(c => /venue booking/i.test(c.task)); if (ck && yes) ck.done = true;
+    A.log(ws, "Venue & Logistics Planner", yes ? `${it.venueName} approved the booking for ${it.date}.${note ? " Note: " + note : ""}` : `${it.venueName} declined the booking.${note ? " Reason: " + note : ""} Pick another venue from the directory.`, yes ? "info" : "urgent");
+    A.saveWs(ws, { sync: true });
+    return { ok: true, item: it };
   };
 
   /* ---------- reveal-on-scroll for the public pages ---------- */

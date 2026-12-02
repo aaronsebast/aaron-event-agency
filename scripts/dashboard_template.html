@@ -1,8 +1,6 @@
 <title>Aaron Event Agency</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts.css">
 <style>
 :root{
   color-scheme:dark;
@@ -284,6 +282,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);f
 @media (max-width:560px){
   .brand span{display:none}
   .top .badge{padding:4px 9px;font-size:10px}
+  .top .wrap{gap:8px;height:auto;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px} .top .brand span{display:none} .top .sp{flex-basis:0}
   .kpi{padding:18px 14px} .kpi .v{font-size:30px}
   .roster{grid-template-columns:1fr 1fr;gap:8px} .agent{padding:12px} .agent .nm{font-size:16px} .agent .rl{display:none}
   .drafts{grid-template-columns:1fr}
@@ -301,6 +300,8 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);f
   <div class="mono-mark">A</div>
   <div class="brand"><b>AARON</b><span>AI Event Production Agency</span></div>
   <div class="sp"></div>
+  <span class="badge" style="border-color:rgba(255,181,71,.5);color:#FFC266" title="The example event is fictional and its daily ticket sales are simulated">Demo · simulated sales</span>
+  <a class="badge" href="index.html" style="text-decoration:none">← Website</a>
   <span class="badge" id="modeBadge"><i></i><span id="modeTxt">Example replay</span></span>
 </div></header>
 
@@ -434,10 +435,9 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);f
   <button class="x" id="cClose" aria-label="Close">×</button>
   <div class="sc">Connect the agency</div>
   <h3 class="serif" id="cTitle">Run it live, <em style="color:var(--gold2)">right here</em></h3>
-  <p>Paste your keys once. They are saved only in this browser on this device, never in the website or on GitHub. Anyone else who opens the site sees the latest morning run.</p>
-  <div class="fld"><label for="cKey">Gemini API key</label><input id="cKey" type="password" autocomplete="off" placeholder="AQ.… or AIza…"><small>From aistudio.google.com/apikey. Needed for live AI.</small></div>
-  <div class="fld"><label for="cUrl">Google Sheet web app URL</label><input id="cUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><small>Optional. With it, the run writes the ledger and emails the brief.</small></div>
-  <div class="fld"><label for="cTok">Secret word</label><input id="cTok" type="password" autocomplete="off" placeholder="the TOKEN from Code.gs"></div>
+  <p>Your Gemini key is kept only for this browser tab and forgotten when you close it. The backend's secret word is never entered here: emailing the brief and writing the ledger happen in the daily server run (GitHub Actions).</p>
+  <div class="fld"><label for="cKey">Gemini API key (this tab only)</label><input id="cKey" type="password" autocomplete="off" placeholder="AQ.… or AIza…"><small>From aistudio.google.com/apikey. Needed for live AI.</small></div>
+  <div class="fld"><label for="cUrl">Google Sheet web app URL</label><input id="cUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><small>Optional. Used only to check the backend is up.</small></div>
   <div class="fld"><label for="cSheet">Google Sheet link</label><input id="cSheet" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…"><small>Optional. Shown as a link in the email.</small></div>
   <div class="row"><button class="btn primary" id="cSave">Save &amp; test</button><button class="btn" id="cForget">Forget on this device</button></div>
   <div class="conn" id="cStatus"></div>
@@ -675,9 +675,11 @@ async function ask(id, prompt, { json = false, onText = () => {}, instant = fals
 }
 
 /* ---------- browser live mode (GitHub Pages): Gemini + Apps Script bridge ---------- */
-const CFG = { key: "", url: "", token: "", sheet: "" };
-try { Object.assign(CFG, JSON.parse(localStorage.getItem("aaron-agency-connect") || "{}")); } catch (e) {}
-const saveCfg = () => { try { localStorage.setItem("aaron-agency-connect", JSON.stringify(CFG)); } catch (e) {} };
+// The Gemini key lives in sessionStorage (this tab only). The backend master token is never stored in a browser.
+const CFG = { key: "", url: "", sheet: "" };
+try { const c = JSON.parse(localStorage.getItem("aaron-agency-connect") || "{}"); CFG.url = c.url || ""; CFG.sheet = c.sheet || ""; if (c.key || c.token) { delete c.key; delete c.token; localStorage.setItem("aaron-agency-connect", JSON.stringify(c)); } } catch (e) {}
+try { CFG.key = sessionStorage.getItem("aaron-gemini-key") || ""; } catch (e) {}
+const saveCfg = () => { try { const c = JSON.parse(localStorage.getItem("aaron-agency-connect") || "{}"); c.url = CFG.url; c.sheet = CFG.sheet; localStorage.setItem("aaron-agency-connect", JSON.stringify(c)); CFG.key ? sessionStorage.setItem("aaron-gemini-key", CFG.key) : sessionStorage.removeItem("aaron-gemini-key"); } catch (e) {} };
 const GM = { model: null };
 function parseJSON(text){
   const t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
@@ -731,15 +733,15 @@ async function geminiAsk(prompt, { json = false, onText = () => {} } = {}){
   throw last || new Error("Gemini did not answer");
 }
 async function bridge(body){
-  const res = await fetch(CFG.url, { method: "POST", body: JSON.stringify({ token: CFG.token, ...body }) });
+  const res = await fetch(CFG.url, { method: "POST", body: JSON.stringify(body) });
   const txt = await res.text(); try { return JSON.parse(txt); } catch (e) { return { ok: false, error: "the web app did not answer with JSON" }; }
 }
 const ctxAG = () => ({ D: S.D, R: S.R, out: S.out, checks: S.checks, today: REPORT_DATE });
 async function deliver(){
-  const live = HOST === "pages" && S.mode === "live" && CFG.url && CFG.token;
+  const live = false;   // the brief email and ledger need the backend token, which only the server run (GitHub Actions) has
   let b = null;
   try { b = BR.compose({ D: S.D, R: S.R, out: S.out, ledger: S.ledger, today: REPORT_DATE, mode: "gemini", dashboardUrl: location.origin + location.pathname + "?event=" + EVENT_ID, sheetUrl: CFG.sheet || "" }); S.briefSubject = b.subject; S.briefText = b.text; } catch (e) {}
-  if (!live) { S.ledger.push({ ts: stamp(), agent: "Event Producer", task: "Producer's brief emailed (preview)", status: "Sent (prototype preview)", id: "pm" }); return; }
+  if (!live) { S.ledger.push({ ts: stamp(), agent: "Event Producer", task: "Producer's brief composed (the daily server run emails it)", status: "Preview", id: "pm" }); return; }
   progress(8, "Emailing the brief and writing the Google Sheet");
   log(`<span class="a">Event Producer</span> · emailing the brief and writing the Google Sheet`);
   let st = "Failed", to = "";
@@ -1009,22 +1011,22 @@ $("#dlBrief").addEventListener("click", () => save("producers-brief.txt", briefT
 function setLiveLabel(){ if (HOST !== "pages") return; $("#btnLive").textContent = CFG.key ? "Run live with AI" : "Connect & run live"; connStatus(); }
 function connStatus(extra = {}){
   const s = (on, txt) => `<span class="${on === true ? "y" : on === false ? "n" : ""}">${txt}</span>`;
-  $("#cStatus").innerHTML = s(extra.ai ?? (CFG.key ? null : false), "Gemini " + (extra.ai === true ? "answers" : CFG.key ? "key saved" : "no key")) + s(extra.sheet ?? (CFG.url && CFG.token ? null : undefined), "Google Sheet " + (extra.sheet === true ? "connected" + (extra.to ? " · email to " + esc(extra.to) : "") : extra.sheet === false ? "not reachable" : CFG.url ? "saved" : "optional"));
+  $("#cStatus").innerHTML = s(extra.ai ?? (CFG.key ? null : false), "Gemini " + (extra.ai === true ? "answers" : CFG.key ? "key saved" : "no key")) + s(extra.sheet ?? (CFG.url ? null : undefined), "Google Sheet " + (extra.sheet === true ? "connected" + (extra.to ? " · email to " + esc(extra.to) : "") : extra.sheet === false ? "not reachable" : CFG.url ? "saved" : "optional"));
 }
-function openConnect(){ $("#cKey").value = CFG.key; $("#cUrl").value = CFG.url; $("#cTok").value = CFG.token; $("#cSheet").value = CFG.sheet; $("#cMsg").textContent = ""; connStatus(); $("#veil").classList.add("on"); setTimeout(() => $("#cKey").focus(), 50); }
+function openConnect(){ $("#cKey").value = CFG.key; $("#cUrl").value = CFG.url; $("#cSheet").value = CFG.sheet; $("#cMsg").textContent = ""; connStatus(); $("#veil").classList.add("on"); setTimeout(() => $("#cKey").focus(), 50); }
 function closeConnect(){ $("#veil").classList.remove("on"); }
 $("#btnConnect").addEventListener("click", openConnect);
 $("#cClose").addEventListener("click", closeConnect);
 $("#veil").addEventListener("click", e => { if (e.target.id === "veil") closeConnect(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeConnect(); });
-$("#cForget").addEventListener("click", () => { Object.assign(CFG, { key: "", url: "", token: "", sheet: "" }); try { localStorage.removeItem("aaron-agency-connect"); } catch (e) {} openConnect(); setLiveLabel(); $("#cMsg").textContent = "Forgotten on this device."; });
+$("#cForget").addEventListener("click", () => { Object.assign(CFG, { key: "", url: "", sheet: "" }); try { localStorage.removeItem("aaron-agency-connect"); sessionStorage.removeItem("aaron-gemini-key"); } catch (e) {} openConnect(); setLiveLabel(); $("#cMsg").textContent = "Forgotten on this device."; });
 $("#cSave").addEventListener("click", async () => {
-  CFG.key = $("#cKey").value.trim(); CFG.url = $("#cUrl").value.trim(); CFG.token = $("#cTok").value.trim(); CFG.sheet = $("#cSheet").value.trim();
+  CFG.key = $("#cKey").value.trim(); CFG.url = $("#cUrl").value.trim(); CFG.sheet = $("#cSheet").value.trim();
   if (CFG.url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(CFG.url)) { $("#cMsg").textContent = "The web app URL should start with https://script.google.com/macros/s/ and end with /exec"; return; }
   saveCfg(); setLiveLabel(); $("#cMsg").textContent = "Saved. Testing…";
   const st = {};
   if (CFG.key) { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": CFG.key } }); st.ai = r.ok; } catch (e) { st.ai = false; } }
-  if (CFG.url && CFG.token) { try { const r = await bridge({ action: "ping" }); st.sheet = !!r.ok; st.to = r.to; if (!r.ok) $("#cMsg").textContent = "Sheet: " + r.error; } catch (e) { st.sheet = false; } }
+  if (CFG.url) { try { const r = await bridge({ action: "ping" }); st.sheet = !!r.ok; st.to = r.to; if (!r.ok) $("#cMsg").textContent = "Sheet: " + r.error; } catch (e) { st.sheet = false; } }
   connStatus(st);
   if (st.ai !== false && st.sheet !== false) { $("#cMsg").textContent = "All set. Close this and press Run live with AI."; $("#ctlNote").textContent = "Connected. Press Run live with AI to run the whole agency again, right here."; }
   else if (st.ai === false) $("#cMsg").textContent = "Gemini did not accept that key.";
