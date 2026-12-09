@@ -103,7 +103,7 @@
   A.MODES = (window.AUTO && AUTO.MODES) || {};
 
   /* ---------- connection (Gemini + Google Apps Script) ---------- */
-  A.cfg = () => A.store.get("aaron-agency-connect", {});
+  A.cfg = () => { const c = A.store.get("aaron-agency-connect", {}); if (!c.url && window.AARON_BACKEND) return { ...c, url: window.AARON_BACKEND, site: true }; return c; };
   A.setCfg = c => A.store.set("aaron-agency-connect", c);
   // The browser only knows the web app URL. It never holds the backend's master token: the
   // Apps Script only accepts limited public actions from browsers (see apps_script/src/bridge.gs).
@@ -163,11 +163,10 @@
   A.login = async (user, pass) => {
     if (A.loginLocked()) return null;
     const u = String(user || "").trim().toLowerCase(); let who = null;
-    const adm = A.store.get("aaron-admin", null);
-    if (u === "admin" && adm && await A.checkPass(pass, adm.hash)) who = { role: "admin", name: "Agency admin", user: "admin" };
-    else {
+    // customers only: the owner signs in on the private owner page (owner.html → A.ownerLogin)
+    {
       const list = A.customers(), c = list.find(c => c.username === u || (c.email || "").toLowerCase() === u);
-      if (c && await A.checkPass(pass, c.passHash, c.id)) {
+      if (c && !c.suspended && await A.checkPass(pass, c.passHash, c.id)) {
         if (!c.passHash.startsWith("pbkdf2$")) { c.passHash = await A.hashPass(pass); A.saveCustomers(list); }   // upgrade old hashes
         who = { role: "customer", customerId: c.id, name: c.name, user: c.username || c.email };
       }

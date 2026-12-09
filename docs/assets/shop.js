@@ -94,7 +94,14 @@
           : promo ? `<div class="row" style="justify-content:space-between;color:var(--ok)"><span>${esc(t("code"))} ${esc(promo.code)}</span><span>−${eur2(tt.disc)}</span></div>` : ""}
         <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:14px;font-size:19px;font-weight:700"><span>${esc(t("total"))}</span><span>${eur2(tt.total)}</span></div><div class="tiny muted">${esc(t("vat"))} ${eur2(tt.total - tt.total / 1.21)}</div>${extra}</aside>`;
     }
+    const evStatus = () => (ws && ws.status && ws.status !== "active" ? ws.status : A.eventStatus ? A.eventStatus(id) : "active");
     function draw() {
+      const st = evStatus();
+      if ((st === "cancelled" || st === "deleted") && step !== "done") {
+        killHero(); root.innerHTML = `<div class="wrap"><div class="card shop-closed" role="status"><span class="badge bad"><i></i>${st === "deleted" ? "Removed" : "Cancelled"}</span><h1 style="margin-top:14px;font-size:clamp(32px,5vw,54px)">${esc(E.name)} ${st === "deleted" ? "is no longer available" : "has been cancelled"}</h1>
+          <p class="lead">${ws && ws.statusReason ? esc(ws.statusReason.replace(/[.\s]+$/, "")) + ". " : ""}If you bought a ticket, you'll get your money back in full, and we've emailed you about it. Tickets for this event no longer work at the door.</p><div class="row" style="justify-content:center;margin-top:18px"><a class="btn btn-secondary" href="tickets.html?mine=1">My tickets</a><a class="btn btn-ghost" href="./">AARON home</a></div></div></div>`;
+        return;
+      }
       const tt = totals();
       const b = BR(), cover = window.BRAND ? BRAND.safeCover(b.cover) : "", tag = b.tagline || E.tagline || "", still = document.documentElement.dataset.motion === "off";
       const heroBg = b.hero === "image" && cover ? `<div class="cover" style="background-image:url('${cover}')"></div>` : b.hero === "plain" ? '<div class="plain"></div>' : '<canvas id="poster"></canvas>';
@@ -126,9 +133,11 @@
         step = "pay"; draw(); });
       if (step === "pay") PAY.mount($("#pay"), { amount: tt.total, payer: buyer.name, t: t("pay"), onPaid: info => place(tt, info) });
       if (step === "done") paintTickets();
+      if (st === "paused") { root.querySelectorAll("[data-q], #toPay, #next, .pay-go").forEach(b => { b.disabled = true; }); const n = document.createElement("div"); n.className = "note-bar warn"; n.setAttribute("role", "status"); n.style.margin = "16px 0"; n.innerHTML = "<b>Ticket sales are paused for a moment.</b> Please check back soon."; const h = root.querySelector(".shop-hero"); (h ? h.parentElement : root).insertBefore(n, h ? h.nextSibling : root.firstChild); }
     }
     async function place(tt, info) {
       ws = A.getWs(id);   // re-read in case the organiser changed anything
+      if (!ws || evStatus() !== "active") { A.toast("Sales are closed", "This event isn't selling tickets right now. Nothing was charged.", 6000); step = "pick"; draw(); return; }
       const order = { id: A.uid("ord"), code: A.orderCode(), at: A.stamp(), items: tt.items, subtotal: tt.sub, discount: tt.disc, promo: promo?.code || "", total: tt.total, buyer, method: info.method, status: "paid", checkedIn: 0, demo: true };
       order.tickets = TICKETS.makeTickets(order);
       for (const tk of order.tickets) { tk.url = await TICKETS.verifyUrl(TICKETS.payloadFor(ws, order, tk), location); TICKETS.remember({ t: tk.id, url: tk.url, event: E.name, date: E.date, tier: tk.tier, i: tk.n + "/" + tk.of, holder: buyer.name, o: order.code, email: buyer.email }); }
@@ -155,6 +164,14 @@
       });
     }
     drawLang(draw); draw(); setInterval(countdown, 30000);
+    // live: the owner or organiser changed this event (another tab, or another device through Google)
+    if (window.LIVE) { LIVE.watching = [id]; LIVE.on(({ keys }) => {
+      if (!keys.some(k => k === A.wsKey(id) || k === "aaron-site")) return;
+      const fresh = A.getWs(id);
+      if (!fresh) { ws = { ...ws, status: "deleted" }; step = "pick"; draw(); return; }
+      if (step === "pick" || evStatus() !== "active" || (fresh.status && fresh.status !== "active")) { location.reload(); return; }
+      A.toast("This event was just updated", "Prices or details may have changed. Your order is checked again before payment.", 5000);
+    }); }
     if (!preview && window.BRAND && BR().loader) BRAND.shopIntro(ws.id, E.name);
   });
 })();

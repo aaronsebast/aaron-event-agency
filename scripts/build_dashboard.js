@@ -35,12 +35,14 @@ console.log("docs/dashboard.html written,", html.length, "bytes");
 fs.mkdirSync(path.join(ROOT, "docs", "assets"), { recursive: true });
 fs.copyFileSync(path.join(ROOT, "agency", "core.js"), path.join(ROOT, "docs", "assets", "core.js"));
 fs.copyFileSync(path.join(ROOT, "agency", "automation.js"), path.join(ROOT, "docs", "assets", "automation.js"));
+fs.copyFileSync(path.join(ROOT, "agency", "report.js"), path.join(ROOT, "docs", "assets", "report.js"));
 fs.writeFileSync(path.join(ROOT, "docs", "assets", "seed.js"), "// The example event (fictional), built from data/ by scripts/build_dashboard.js\nwindow.AARON_SEED = " + j(loadData(ROOT)) + ";\n");
 console.log("docs/assets: core.js, automation.js, seed.js");
 
 // Apps Script backend: one file = bridge + the same core maths and automation rules
 const gs = fs.readFileSync(path.join(ROOT, "apps_script", "src", "bridge.gs"), "utf8")
   + "\n// ---- agency/core.js ----\n" + core
-  + "\n// ---- agency/automation.js ----\n" + fs.readFileSync(path.join(ROOT, "agency", "automation.js"), "utf8");
+  + "\n// ---- agency/automation.js ----\n" + fs.readFileSync(path.join(ROOT, "agency", "automation.js"), "utf8")
+  + "\n// ---- agency/report.js ----\n" + fs.readFileSync(path.join(ROOT, "agency", "report.js"), "utf8");
 fs.writeFileSync(path.join(ROOT, "apps_script", "Code.gs"), gs);
 console.log("apps_script/Code.gs written,", gs.length, "bytes");

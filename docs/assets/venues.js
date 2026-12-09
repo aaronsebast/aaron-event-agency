@@ -93,7 +93,35 @@
       && (!s || [v.name, v.area, v.address, TYPES[v.type], v.note].join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(s)));
   }
   const rateText = v => "€" + v.rate.lo.toLocaleString("en-US") + "–" + v.rate.hi.toLocaleString("en-US");
-  const rateLabel = v => v.rate.basis === "sample" ? "sample rate" : "AARON estimate · confirm with venue";
+  const rateLabel = v => v.rate.basis === "sample" ? "sample rate" : v.rate.basis === "owner" ? "rate set by AARON" : "AARON estimate · confirm with venue";
+
+  /* The owner can add, edit and hide venues (Owner console → Venues). Those changes are kept as
+     overrides on top of the list above, so the original sourced data is never lost:
+     { added: [venue], removed: [id], edits: { id: {field: value} } }. The list is updated in place,
+     so every page that holds VENUES.list sees the change. */
+  const ORIGINAL = list.slice();
+  const num = (v, d) => { const n = Number(v); return isFinite(n) && n > 0 ? Math.round(n) : d; };
+  function shape(a, base) {
+    base = base || { kind: "owner", source: "AARON (owner)", capSource: "set by AARON", rate: { lo: 0, hi: 0, basis: "owner" }, contact: { person: "", email: "", phone: "", how: "" }, website: "", note: "" };
+    const lo = num(a.rateLo, base.rate.lo), hi = Math.max(lo, num(a.rateHi, base.rate.hi || lo));
+    const rateSet = a.rateLo != null || a.rateHi != null;
+    return Object.assign({}, base, {
+      id: a.id || base.id, name: String(a.name || base.name || "Venue").slice(0, 80), type: TYPES[a.type] ? a.type : (base.type || "hall"),
+      area: String(a.area ?? base.area ?? "").slice(0, 60), address: String(a.address ?? base.address ?? "").slice(0, 120), website: String(a.website ?? base.website ?? "").slice(0, 120),
+      capacity: num(a.capacity, base.capacity || 100), note: String(a.note ?? base.note ?? "").slice(0, 400),
+      capSource: a.capacity != null && base.kind !== "owner" ? "set by AARON" : base.capSource,
+      rate: rateSet ? { lo, hi, basis: "owner" } : base.rate,
+      contact: Object.assign({}, base.contact, a.email != null ? { email: String(a.email).slice(0, 120), how: a.email ? "Booking requests go to " + a.email : base.contact.how } : {}),
+      ownerEdited: !!base.id });
+  }
+  function applyOverrides(o) {
+    o = o || {}; const removed = new Set(o.removed || []), edits = o.edits || {};
+    const out = ORIGINAL.filter(v => !removed.has(v.id)).map(v => edits[v.id] ? shape(edits[v.id], v) : v);
+    (o.added || []).forEach(a => { if (a && a.id && !removed.has(a.id)) out.push(shape(edits[a.id] ? Object.assign({}, a, edits[a.id]) : a)); });
+    list.length = 0; out.forEach(v => list.push(v));
+    return list;
+  }
+  try { if (typeof localStorage !== "undefined") applyOverrides((JSON.parse(localStorage.getItem("aaron-site") || "{}") || {}).venues); } catch (e) {}
 
   /* ---------- booking request text (template; the AI version uses this as its fallback) ---------- */
   function bookingDraft(ws, v, links) {
@@ -106,5 +134,5 @@
     };
   }
 
-  return { TYPES, list, byId, search, estimate, rateText, rateLabel, bookingDraft };
+  return { TYPES, list, base: ORIGINAL, byId, search, estimate, rateText, rateLabel, bookingDraft, applyOverrides };
 });

@@ -16,13 +16,14 @@
         return;
       }
       const d = res.data, ws = A.getWs(d.e), order = ws && ws.orders.find(o => o.code === d.o), tk = order && (order.tickets || []).find(x => x.id === d.t);
-      const state = !ws || !order ? "sig" : order.status !== "paid" ? "refunded" : tk && tk.used ? "used" : "ok";
+      const evSt = A.eventStatus ? A.eventStatus(d.e) : "active", off = evSt === "cancelled" || evSt === "deleted" || (ws && ws.status === "cancelled");
+      const state = off ? "refunded" : !ws || !order ? "sig" : order.status !== "paid" ? "refunded" : tk && tk.used ? "used" : "ok";
       const col = { ok: "var(--ok)", sig: "var(--ok)", used: "var(--warn)", refunded: "var(--bad)" }[state];
       const head = { ok: t("vOk"), sig: t("vOk"), used: t("vUsed"), refunded: t("vRefunded") }[state];
       const when = new Date(d.d + "T12:00:00Z").toLocaleDateString({ en: "en-GB", lv: "lv-LV", ru: "ru-RU" }[I18N.lang], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
       root.innerHTML = `<div class="ticket"><div class="top" style="text-align:center;padding:36px 24px">
           <div style="width:96px;height:96px;margin:0 auto;border-radius:50%;background:${col};display:grid;place-items:center;box-shadow:0 0 60px -6px ${col}" aria-hidden="true">${state === "refunded" ? '<span style="font-size:44px;color:#0A0A12">✕</span>' : state === "used" ? '<span style="font-size:44px;color:#0A0A12">!</span>' : '<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0A0A12" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>'}</div>
-          <h1 style="font-size:clamp(34px,7vw,60px);margin-top:18px" role="status">${esc(head)}</h1><p style="margin:8px 0 0;color:var(--ink2)">${esc(d.n)}</p></div>
+          <h1 style="font-size:clamp(34px,7vw,60px);margin-top:18px" role="status">${esc(head)}</h1>${off ? `<p style="margin:8px 0 0;color:var(--bad)"><b>${esc(evSt === "deleted" ? "This event was removed." : "This event was cancelled.")}</b></p>` : ""}<p style="margin:8px 0 0;color:var(--ink2)">${esc(d.n)}</p></div>
         <div class="perf"></div>
         <div style="padding:22px 26px"><table class="t"><tbody>
           <tr><td class="muted">${esc(t("vHolder"))}</td><td><b>${esc(d.h)}</b></td></tr>

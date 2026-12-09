@@ -43,6 +43,24 @@ AARON is set up as an AI event production agency based in **Riga, Latvia**. The 
 
 A live preview updates as they click. The same page sets up their dashboard: dark, light or high-contrast theme, accent, density, motion and which home cards show.
 
+**Owner console (for AARON only).** Sign in on the private page `owner.html`. The default login is `admin123` / `admin123`; change it straight away in *Login & security*, because the default stops working the moment you set your own. From the console the owner can change anything:
+- **Events:** edit any detail and ticket price, pause sales, cancel (buyers are emailed and refunded, tickets stop working at the door), or delete. Deleted events go to Trash for 30 days.
+- **Customers:** add a customer together with their event, edit them, reset a password, pause an account (signs them out), or delete them.
+- **Orders:** refund (the places go back on sale) or email the buyer.
+- **Venues:** add, edit or hide venues in the directory everyone sees.
+- **Reports:** download or email any event's reports, or download one workbook for the whole agency.
+- **Trash, audit log and login:** restore deleted events, see every change made, and change the owner login.
+
+Every change shows up at once in every open tab: the ticket shop closes when an event is cancelled, and the organiser's dashboard shows a notice. With the Google backend connected and the owner passphrase entered, changes also reach other devices within about two minutes.
+
+**Reports for every organiser.** *Reports & Excel* in each dashboard has:
+- the financial report as a real Excel file (summary with VAT split out, ticket tiers, sales channels, every order, costs, income, artists);
+- the daily report and the to-do list.
+
+Organisers can download any of them, have them emailed, or switch on a weekly Excel and to-do email. They can also reply **REPORT** (or **TODO**) to any AARON email and get it back within about 15 minutes. On the day of the event, the final report arrives with the workbook attached.
+
+**Finding things.** Press **Ctrl+K** (or *Find* at the top) to jump to any page, event, customer or action. The assistant ("Ask AARON AI") knows the signed-in organiser's numbers. It answers questions like "how are sales?" or "what should I do next?", links straight to the right page, and can download or email the Excel report from the chat.
+
 **Try it:** open `app.html#/demo` (or "Try the demo dashboard" on the log-in page) to see the example event's dashboard. There are no shared demo passwords. The agency admin is created per browser at `app.html#/admin-setup`. Accounts and events are stored in the browser; see [SECURITY.md](SECURITY.md) for what that means.
 
 **Why not Python for the website?** GitHub Pages only serves static files, so Python can't run there. Python *can* run on GitHub Actions, but the agents already run there in Node and share one rule set with the website and the Apps Script backend. For a real launch, the natural next step is a small server (Python with FastAPI is a good choice) plus a payment provider such as Stripe or Montonio.

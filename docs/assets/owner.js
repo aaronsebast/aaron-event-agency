@@ -10,7 +10,7 @@
   document.addEventListener("DOMContentLoaded", async () => {
     const { $, esc, eur, eur2 } = A; const root = $("#oroot");
     await A.ensureSeed();
-    let tab = "cloud", data = null, err = "";
+    let tab = "browser", data = null, err = "";
     const table = (head, rows, empty) => `<div class="table-wrap"><table class="t"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${head.length}" class="empty">${esc(empty)}</td></tr>`}</tbody></table></div>`;
     const kpi = (k, v, n, cls = "") => `<div class="kpi ${cls}"><div class="k">${esc(k)}</div><div class="v">${v}</div>${n ? `<div class="n">${esc(n)}</div>` : ""}</div>`;
 
@@ -35,20 +35,29 @@
         <div class="card" style="margin-top:20px"><div class="card-head"><h3>Messages</h3></div>${table(["When", "Event", "Type", "To", "Subject", "Status"], d.messages.slice(0, 80), "No messages yet.")}</div>
         <div class="card" style="margin-top:20px"><div class="card-head"><h3>Agent ledger</h3></div>${table(["When", "Agent", "Task", "Status"], d.ledger.slice(0, 40), "Nothing logged yet.")}</div>`;
     };
-    const browserView = () => {
-      const s = A.session.get(), isAdmin = s && s.role === "admin";
-      if (!A.adminExists()) return `<div class="card" style="max-width:620px"><h3>No admin in this browser yet</h3><p class="muted">Create the admin passphrase for this browser once. Only its salted hash is stored.</p><a class="btn btn-primary" href="app.html#/admin-setup">Create admin passphrase</a></div>`;
-      if (!isAdmin) return `<form class="card" id="ob" style="max-width:560px" novalidate><h3>Unlock this browser's admin portal</h3><p class="small muted">Customers, events, orders and messages saved in this browser, plus every customer's dashboard.</p><div class="stack" style="margin-top:14px"><div class="field"><label for="obp">Admin passphrase</label><input id="obp" type="password" autocomplete="current-password"></div><div class="msg bad" id="obm" role="alert"></div><button class="btn btn-primary btn-lg" type="submit">Unlock</button></div></form>`;
-      const list = A.customers().map(c => ({ c, ws: A.getWs(c.wsId) })).filter(x => x.ws), orders = list.flatMap(x => x.ws.orders), gmv = orders.filter(o => o.status === "paid").reduce((a, o) => a + o.total, 0);
-      const pend = A.venueInbox().filter(x => x.status === "pending").length;
-      return `<div class="grid g4">${kpi("Customers", list.length, list.filter(x => !x.c.demo).length + " signed up here", "accent")}${kpi("Ticket sales", eur(gmv), orders.length + " orders")}${kpi("Plan revenue (demo)", eur(list.reduce((a, x) => a + (x.c.paid?.amount || 0), 0)), "incl. VAT")}${kpi("Venue requests waiting", pend, "")}</div>
-        <div class="row" style="margin-top:18px"><a class="btn btn-primary" href="app.html#/a">Open the full admin portal</a><a class="btn btn-secondary" href="app.html#/a/orders">Orders</a><a class="btn btn-secondary" href="app.html#/a/automation">Automation log</a><a class="btn btn-ghost" href="app.html#/logout">Sign out of admin</a></div>`;
-    };
+    const loginView = () => `<form class="card" id="ol" style="max-width:520px" novalidate><h3>Owner sign-in</h3>
+      <p class="small muted">For AARON only. Customers sign in on the normal login page.</p>
+      <div class="stack" style="margin-top:14px"><div class="field"><label for="olu">Username</label><input id="olu" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="olp">Password</label><input id="olp" type="password" autocomplete="current-password"></div>
+      <label class="switch"><input type="checkbox" id="olk"><span class="track"></span>Keep me signed in on this device</label>
+      <div class="msg bad" id="olm" role="alert"></div><button class="btn btn-primary btn-lg" type="submit">Sign in</button></div></form>`;
+    const browserView = () => `<div class="card" style="max-width:640px"><h3>Owner console</h3><p class="muted">Events, customers, orders, venues, reports, Trash and your login: everything is editable there.</p>
+      <div class="row" style="margin-top:14px"><a class="btn btn-primary btn-lg" href="app.html#/a">Open the owner console</a><a class="btn btn-ghost" href="app.html#/logout">Sign out</a></div></div>`;
     const draw = () => {
       $("#oOut").hidden = !(data || (A.session.get() || {}).role === "admin");
+      if (!A.isOwner()) {
+        root.innerHTML = `<span class="eyebrow">Private</span><h1 style="font-size:clamp(34px,5vw,64px);margin-top:12px">Owner <span class="it">sign-in</span></h1><p class="lead" style="margin:10px 0 22px">This page isn't linked anywhere on the website.</p>${loginView()}`;
+        $("#ol").addEventListener("submit", async e => {
+          e.preventDefault(); const lock = A.loginLocked(); if (lock) { $("#olm").textContent = `Too many tries. Wait ${lock} seconds.`; return; }
+          const who = await A.ownerLogin($("#olu").value, $("#olp").value);
+          if (!who) { $("#olm").textContent = A.loginLocked() ? "Too many tries. Wait a little and try again." : "That username or password isn't right."; return; }
+          A.session.set(who, $("#olk").checked); A.audit("Signed in to the owner console."); location.href = "app.html#/a";
+        });
+        return;
+      }
       root.innerHTML = `<span class="eyebrow">Private</span><h1 style="font-size:clamp(34px,5vw,64px);margin-top:12px">Owner <span class="it">panel</span></h1>
         <p class="lead" style="margin:10px 0 22px">Only for you. Nothing here is linked from the website, and every number sits behind a passphrase.</p>
-        <div class="seg" role="tablist" style="margin-bottom:20px">${[["cloud", "All devices (Google Sheet)"], ["browser", "This browser"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
+        <div class="seg" role="tablist" style="margin-bottom:20px">${[["browser", "Owner console"], ["cloud", "All devices (Google Sheet)"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
         <div id="obody">${tab === "cloud" ? (data ? cloudView(data) : cloudGate()) : browserView()}</div>`;
       root.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; draw(); }));
       $("#og")?.addEventListener("submit", async e => {
@@ -58,12 +67,6 @@
         await load($("#op").value); draw();
       });
       $("#oRe")?.addEventListener("click", async () => { await load(ss.get()); draw(); });
-      $("#ob")?.addEventListener("submit", async e => {
-        e.preventDefault(); const lock = A.loginLocked(); if (lock) { $("#obm").textContent = `Too many tries. Wait ${lock} seconds.`; return; }
-        const who = await A.login("admin", $("#obp").value);
-        if (!who) { $("#obm").textContent = A.loginLocked() ? "Too many tries. Wait a little and try again." : "That passphrase isn't right."; return; }
-        A.session.set(who, false); draw();
-      });
     };
     $("#oOut").addEventListener("click", e => { e.preventDefault(); ss.set(""); data = null; if ((A.session.get() || {}).role === "admin") A.session.clear(); draw(); });
     if (ss.get() && A.cfg().url) await load(ss.get());

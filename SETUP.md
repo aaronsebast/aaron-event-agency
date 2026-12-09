@@ -126,3 +126,18 @@ Version 3 of the Apps Script changes how the website talks to it. **The website 
 If you typed the secret word into the website before v3, change `TOKEN` in Code.gs and `SHEET_TOKEN` on GitHub to a new value: anything that was in a browser should be treated as seen.
 
 Without step 8, everything still works in the browser: messages are marked *Simulated* instead of being sent.
+
+---
+
+## Backend v5: owner console sync, Excel reports, "reply REPORT"
+
+1. Paste the new `apps_script/Code.gs` over the old one, put your `TOKEN` and `EMAIL_TO` back in, and save.
+2. In Apps Script go to **Project Settings → Script properties** and add `OWNER_PASSPHRASE`, a long phrase of 12+ characters that only you know. It's separate from your console password.
+3. Run **setup** once. It adds the **Config** tab and a trigger that answers REPORT emails every 15 minutes. Google asks for one new permission: reading your Gmail inbox. The script only looks at unread emails with "report", "todo" or "to-do" in the subject from the last 3 days, and only answers organisers' registered addresses.
+4. Go to **Deploy → Manage deployments → ✏️ → New version → Deploy**.
+5. On the website, open `owner.html`, sign in, and go to **Login & security**:
+   - change the default `admin123` login;
+   - type your `OWNER_PASSPHRASE` and press **Save & test**. From then on, your edits, cancellations and venue changes are saved to the Sheet, and other devices pick them up.
+6. Optional: put your web app URL in `docs/assets/site-config.js` (`window.AARON_BACKEND = "https://script.google.com/macros/s/…/exec"`). Then every visitor's browser can read cancelled events and venue changes, not just browsers where someone pressed *Save & test*.
+
+**How live updates work.** In the same browser, every open tab updates the moment something is saved. Other devices check Google every 2 minutes and whenever the tab comes back into view. It isn't instant there, because a free Google Apps Script has a daily run-time limit, and checking every few seconds from every open page would use it up. For instant updates on every device, a real launch would move to a server with a database and websockets.

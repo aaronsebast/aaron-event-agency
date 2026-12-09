@@ -13,20 +13,22 @@
     if (!area) { location.replace(P.s ? (P.s.role === "admin" && !P.s.viewAs ? "#/a" : "#/c") : "#/login"); return; }
     if (area === "login") return P.s ? (location.hash = P.s.role === "admin" ? "#/a" : "#/c") : viewLogin();
     if (area === "demo") { if (A.demoLogin()) { P.ws = null; location.replace("#/c"); } else location.replace("#/login"); return; }
-    if (area === "admin-setup") return viewAdminSetup();
+    if (area === "admin-setup") { location.replace("owner.html"); return; }
     if (area === "forgot") return viewForgot();
     if (area === "buy") { if (page === "v" && arg) { const st = B.get(); st.ev.venueId = arg; const v = window.VENUES && VENUES.byId(arg); if (v) prefillVenue(st, v); B.set(st); location.replace("#/buy"); return; } return viewBuy(page); }
     if (area === "logout") { A.session.clear(); location.hash = "#/login"; return; }
     if (window.BRAND && !/^#\/c(\/|$)/.test(location.hash)) BRAND.reset();
     if (!P.s) { location.hash = "#/login"; return; }
-    if (area === "a") { if (P.s.role !== "admin") { location.hash = "#/c"; return; } return viewAdmin(page || "", arg); }
+    if (area === "a") { if (P.s.role !== "admin") { location.hash = "#/c"; return; } return window.OWNERUI ? OWNERUI.view(page || "", arg, viewAdmin) : viewAdmin(page || "", arg); }
     if (area === "c") {
       const cid = P.s.role === "admin" ? P.s.viewAs : P.s.customerId;
       const cust = cid && A.findCustomer(cid);
       if (!cust) { if (P.s.role === "admin") { location.hash = "#/a/customers"; return; } A.session.clear(); location.hash = "#/login"; return; }
-      let ws = A.getWs(cust.wsId); if (!ws) { $("#view").innerHTML = `<div class="empty">This workspace isn't in this browser.</div>`; return; }
+      if (cust.suspended && P.s.role !== "admin") { A.session.clear(); A.toast("Account paused", "Your account has been paused by AARON. Please get in touch.", 7000); location.hash = "#/login"; return; }
+      let ws = A.getWs(cust.wsId);
+      if (!ws) { $("#view").innerHTML = `<div class="wrap" style="padding:80px 0;max-width:640px"><span class="eyebrow">Your event</span><h1 style="margin-top:12px">${cust.removedEvent ? esc(cust.removedEvent) + " was removed" : "No event here yet"}</h1><p class="lead">${cust.removedEvent ? "AARON has removed this event, so its ticket shop is closed and the details are no longer available. If you think this is a mistake, get in touch and we'll sort it out." : "This workspace isn't in this browser."}</p><div class="row" style="margin-top:20px"><a class="btn btn-primary" href="https://wa.me/37125449941" target="_blank" rel="noopener">Contact AARON</a><a class="btn btn-ghost" href="#/logout">Sign out</a></div></div>`; return; }
       if (!P.ws || P.ws.id !== ws.id) { ws = await A.pullCloud(ws); }   // first open: take Google's newer copy if there is one
-      P.ws = ws; P.cust = cust; P.R = A.compute(ws);
+      P.ws = ws; P.cust = cust; P.R = A.compute(ws); if (window.LIVE) LIVE.watching = [ws.id];
       if (!P.autoRanFor || P.autoRanFor !== ws.id + A.today(ws)) { P.autoRanFor = ws.id + A.today(ws); if (P.s.role !== "admin") { await A.runAutomation(ws, { quiet: true }); P.R = A.compute(ws); } }
       const pg = page || "home";
       if (pg === "home") return viewHome();
@@ -37,13 +39,22 @@
     location.hash = "#/login";
   }
   addEventListener("hashchange", route);
+  // live: when the owner or another tab changes something, show it here straight away
+  if (window.LIVE) LIVE.on(({ keys, remote }) => {
+    const mine = P.ws ? A.wsKey(P.ws.id) : "", hit = keys.some(k => k === mine || k === "aaron-customers" || k === "aaron-site" || (location.hash.startsWith("#/a") && /^aaron-(ws-|trash|customers)/.test(k)));
+    if (!hit) return;
+    const busy = document.querySelector(".modal-backdrop, dialog[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    const apply = () => { P.ws = null; route(); };
+    if (busy) A.toast("Updated", (remote ? "Changes came in from AARON." : "This was changed in another tab.") + " It will refresh when you're done here.", 5000);
+    else { apply(); if (!location.hash.startsWith("#/a")) A.toast("Updated just now", remote ? "AARON changed something on your event." : "Changed in another tab.", 3500); }
+  });
   document.addEventListener("DOMContentLoaded", async () => { await A.ensureSeed(); route(); });
   P.save = (rerender = true) => { A.saveWs(P.ws); P.R = A.compute(P.ws); if (rerender) route(); };
   P.go = h => { location.hash = h; };
 
   /* ---------- customer shell ---------- */
   const NAV = [["home", "◆", "Home"], ["tickets", "1", "Tickets & box office"], ["contracts", "2", "Contracts & riders"], ["promo", "3", "Promo studio"], ["sponsors", "4", "Sponsors"],
-    ["venue", "5", "Venue & run-of-show"], ["safety", "6", "Crowd safety"], ["budget", "7", "Budget & finance"], ["producer", "8", "Producer & reports"], ["brand", "✦", "Brand & look"], ["settings", "⚙", "Settings"]];
+    ["venue", "5", "Venue & run-of-show"], ["safety", "6", "Crowd safety"], ["budget", "7", "Budget & finance"], ["producer", "8", "Producer & reports"], ["reports", "▤", "Reports & Excel"], ["brand", "✦", "Brand & look"], ["settings", "⚙", "Settings"]];
   P.attention = () => (window.AUTO ? AUTO.attention(P.ws, P.R, A.today(P.ws)) : []);
   P.shell = (active, title, intro, body, { actions = "" } = {}) => {
     const ws = P.ws, E = ws.event.event, att = P.attention();
@@ -53,6 +64,7 @@
     const daysTo = A.days(A.today(ws), E.date);
     const adminView = P.s.role === "admin";
     $("#view").innerHTML = `
+    ${ws.status === "cancelled" || ws.status === "paused" ? `<div class="note-bar ${ws.status === "cancelled" ? "bad" : "warn"}" role="status" style="margin:0 0 16px"><b>${ws.status === "cancelled" ? "This event has been cancelled by AARON." : "Ticket sales are paused by AARON."}</b> ${ws.statusReason ? esc(ws.statusReason.replace(/[.\s]+$/, "")) + "." : ""} ${ws.status === "cancelled" ? "The ticket shop is closed and buyers have been told." : "The shop shows the event but nobody can buy until sales resume."}</div>` : ""}
     ${adminView ? `<div class="demo-ribbon" style="position:static"><span>Admin view of <b>${esc(P.cust.name)}</b>'s dashboard</span><span class="spacer"></span><a class="btn btn-xs btn-secondary" href="#/a/customers">Back to admin</a></div>` : ""}
     <div class="app">
       <aside class="side"><div class="top"><a class="brand" href="#/c"><span class="mark">A</span><span>AARON<small>${esc(A.PLANS[ws.plan]?.name || "")} plan</small></span></a></div>
@@ -412,12 +424,12 @@
 
   /* ---------- admin ---------- */
   function adminShell(active, title, intro, body) {
-    const NAVA = [["", "◆", "Overview"], ["customers", "☺", "Customers"], ["orders", "€", "Orders"], ["automation", "✉", "Automation log"], ["integrations", "⚙", "Integrations"], ["how", "◇", "How it works"]];
-    $("#view").innerHTML = `<div class="app"><aside class="side"><div class="top"><a class="brand" href="#/a"><span class="mark">A</span><span>AARON<small>Admin</small></span></a></div>
+    const NAVA = window.OWNERUI ? OWNERUI.NAV : [["", "◆", "Overview"], ["customers", "☺", "Customers"], ["orders", "€", "Orders"], ["automation", "✉", "Automation log"], ["integrations", "⚙", "Integrations"], ["how", "◇", "How it works"]];
+    $("#view").innerHTML = `<div class="app"><aside class="side"><div class="top"><a class="brand" href="#/a"><span class="mark">A</span><span>AARON<small>Owner console</small></span></a></div>
       <nav aria-label="Admin">${NAVA.map(([k, n, l]) => `<a href="#/a${k ? "/" + k : ""}" class="${k === active ? "on" : ""}"><span class="n">${n}</span>${l}</a>`).join("")}<div class="grp">Public</div><a href="index.html"><span class="n">↗</span>Website</a><a href="https://github.com/aaronsebast/aaron-event-agency" target="_blank" rel="noopener"><span class="n">↗</span>GitHub</a></nav>
-      <div class="me"><div class="av">A</div><div><b>Agency admin</b><small>Riga office</small></div><a class="icon-btn" href="#/logout" title="Sign out" aria-label="Sign out">⎋</a></div></aside>
+      <div class="me"><div class="av">A</div><div><b>Aaron · owner</b><small>Full control</small></div><a class="icon-btn" href="#/logout" title="Sign out" aria-label="Sign out">⎋</a></div></aside>
       <div class="main"><div class="mob-nav">${NAVA.map(([k, n, l]) => `<a href="#/a${k ? "/" + k : ""}" class="${k === active ? "on" : ""}">${l}</a>`).join("")}<a href="#/logout">Sign out</a></div>
-      <div class="topbar"><div class="in"><div><div class="crumb">Admin portal</div><h1>${title}</h1></div><span class="spacer"></span><span class="badge ${A.bridgeReady() ? "ok" : ""}"><i></i>Google ${A.bridgeReady() ? "connected" : "not connected"}</span><span class="badge ${A.aiMode() !== "template" ? "ok" : ""}"><i></i>AI: ${{ gemini: "Gemini (this tab)", backend: "via backend", template: "templates" }[A.aiMode()]}</span></div></div>
+      <div class="topbar"><div class="in"><div><div class="crumb">Owner console</div><h1>${title}</h1></div><span class="spacer"></span><span class="badge ${A.bridgeReady() ? "ok" : ""}"><i></i>Google ${A.bridgeReady() ? "connected" : "not connected"}</span><span class="badge ${A.aiMode() !== "template" ? "ok" : ""}"><i></i>AI: ${{ gemini: "Gemini (this tab)", backend: "via backend", template: "templates" }[A.aiMode()]}</span></div></div>
       <div class="content">${intro ? `<div class="page-intro"><p style="margin:0">${intro}</p></div>` : ""}${body}</div></div></div>`;
     window.scrollTo(0, 0);
   }
@@ -474,5 +486,5 @@
     return `<div class="table-wrap"><table class="t"><thead><tr><th>Customer</th><th>Event</th><th>Plan · mode</th><th class="num">Sold</th><th>Needs attention</th><th></th></tr></thead><tbody>${rows.map(({ c, ws }) => { const R = A.compute(ws), att = AUTO.attention(ws, R, A.today(ws)), u = att.filter(a => a.level === "urgent").length;
       return `<tr><td><b>${esc(c.name)}</b>${c.demo ? ' <span class="badge primary">Example</span>' : ""}<span class="sub">${esc(c.email)}</span></td><td>${esc(ws.event.event.name)}<span class="sub">${esc(nice(ws.event.event.date))} · ${esc(ws.event.event.venue)}</span></td><td>${esc(A.PLANS[ws.plan]?.name)}<span class="sub">${esc(A.MODES[ws.mode]?.label)}</span></td><td class="num">${R ? R.T.sold + "/" + R.T.cap : "—"}</td><td>${u ? `<span class="badge bad">${u} urgent</span>` : ""} ${att.length - u ? `<span class="badge warn">${att.length - u}</span>` : u ? "" : '<span class="badge ok">Clear</span>'}</td><td style="white-space:nowrap"><a class="btn btn-xs btn-soft" href="#/a/view/${encodeURIComponent(c.id)}">Open dashboard</a> <a class="btn btn-xs btn-secondary" href="tickets.html?e=${encodeURIComponent(ws.id)}" target="_blank" rel="noopener">Shop</a></td></tr>`; }).join("")}</tbody></table></div>`;
   }
-  P.num = num; P.val = val; P.emailOk = emailOk;
+  P.num = num; P.val = val; P.emailOk = emailOk; P.adminShell = adminShell; P.custTable = custTable; P.rerender = route;
 })();

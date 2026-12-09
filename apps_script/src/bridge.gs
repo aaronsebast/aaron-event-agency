@@ -44,7 +44,7 @@ const SEND_HTML = true;                               // false = plain-text brie
 const SENDER_NAME = 'AARON Event Agency';
 const AGENCY = 'AARON AI Event Production Agency';
 const TZ = 'Europe/Riga';
-const BACKEND_VERSION = 4;
+const BACKEND_VERSION = 5;
 const LIMITS = { publicPerHour: 120, mailPerHour: 30, aiPerHour: 60, perRecipientPerDay: 3 };
 // --------------------------------------------------------------------------------------------
 
@@ -55,6 +55,7 @@ const TABS = {
   Messages: ['Timestamp', 'Event', 'Type', 'To', 'Subject', 'Status'],
   Finance: ['Timestamp', 'Event', 'Section', 'Item', 'EUR'],
   Workspaces: ['Id', 'Updated', 'Event', 'Customer', 'Cloud automation', 'Data'],
+  Config: ['Key', 'Updated', 'Data'],
 };
 
 function recipient_() { return EMAIL_TO || Session.getEffectiveUser().getEmail(); }
@@ -91,7 +92,9 @@ function setup() {
   dash.setColumnWidth(1, 260);
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyAutomation') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dailyAutomation').timeBased().everyDays(1).atHour(9).inTimezone(TZ).create();
-  Logger.log('Setup done. Reports go to ' + recipient_() + '. The agents run every day around 09:00 Riga time.');
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'checkReportRequests') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('checkReportRequests').timeBased().everyMinutes(15).create();
+  Logger.log('Setup done. Reports go to ' + recipient_() + '. The agents run every day around 09:00 Riga time, and REPORT emails are answered every 15 minutes.');
 }
 
 /** Optional: check that email works. */
@@ -100,12 +103,13 @@ function sendTestEmail() {
   Logger.log('Test email sent to ' + recipient_() + '. Emails left today: ' + MailApp.getRemainingDailyQuota());
 }
 
-function send_(to, subject, body, replyTo) {
+function send_(to, subject, body, replyTo, attachments) {
   if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Gmail daily sending limit reached');
   if (DEMO_MODE && to !== recipient_()) { subject = '[Demo, intended for ' + to + '] ' + (subject || ''); to = recipient_(); replyTo = ''; }
   const msg = { to: to, subject: String(subject || AGENCY), body: String(body || ''), name: SENDER_NAME };
   if (SEND_HTML) msg.htmlBody = mailHtml_(msg.subject, msg.body);
   if (replyTo && /@/.test(replyTo)) msg.replyTo = replyTo;
+  if (attachments && attachments.length) msg.attachments = attachments;
   MailApp.sendEmail(msg);
 }
 /* every email in the website's look: dark card, animated aurora header (GIF), links as buttons */
@@ -157,7 +161,7 @@ function allWs_() {
 function dailyAutomation() {
   const today = today_();
   allWs_().forEach(function (ws) {
-    if (!ws.cloud) return;
+    if (!ws.cloud || ws.status === 'cancelled' || ws.status === 'deleted') return;
     try {
       ws.outbox = ws.outbox || []; ws.approvals = ws.approvals || []; ws.activity = ws.activity || []; ws.reports = ws.reports || [];
       const E = ws.event.event, res = AUTO.run(ws, today), stamp = now_().slice(0, 16);
@@ -166,7 +170,7 @@ function dailyAutomation() {
           const R = CORE.computeAll(ws.event, today);
           const since = ws.activity.filter(function (x) { return x.day === today; }).map(function (x) { return { agent: x.agent, text: x.text }; });
           const rep = a.report === 'final' ? AUTO.finalReport(ws, R, today) : AUTO.dailyReport(ws, R, today, since);
-          send_(ws.customer.email, rep.subject, rep.body); logMessage_(E.name, 'report', ws.customer.email, rep.subject, 'Sent');
+          send_(ws.customer.email, rep.subject, rep.body + (a.report === 'final' ? '\n\nThe full Excel workbook is attached.' : '\n\nReply REPORT to this email any time for your Excel financial report.'), '', a.report === 'final' ? [xlsx_(ws, R, today)] : null); logMessage_(E.name, 'report', ws.customer.email, rep.subject, 'Sent');
           ws.reports.unshift({ id: 'rep-' + Date.now(), at: stamp, day: today, kind: a.report, subject: rep.subject, body: rep.body });
           if (a.report === 'final') { const fin = sheet_('Finance'); R.Bu.costsFix.forEach(function (c) { fin.appendRow([now_(), E.name, 'Cost', c[0], c[1]]); }); fin.appendRow([now_(), E.name, 'Income', 'Tickets', R.T.revenue]); fin.appendRow([now_(), E.name, 'Income', 'Sponsors', R.Bu.sponsor]); }
           return;
@@ -179,6 +183,13 @@ function dailyAutomation() {
         ws.outbox.unshift({ id: 'msg-' + Date.now() + Math.random(), at: stamp, day: today, kind: a.kind, to: a.to, subject: a.subject, body: a.body, ref: a.ref, status: status, note: note });
       });
       res.log.forEach(function (l) { ws.activity.unshift({ at: stamp, day: today, agent: l.agent, text: l.text + ' (morning run)', level: l.level }); });
+      // Mondays: the Excel financial report and/or the to-do list, if the organiser switched them on
+      const auto = ws.automation || {};
+      if (new Date().getDay() === 1 && (auto.weeklyExcel || auto.todoEmail)) {
+        const R2 = CORE.computeAll(ws.event, today);
+        if (auto.weeklyExcel) { const f = REPORT.financialEmail(ws, R2, today); send_(ws.customer.email, f.subject, f.body, '', [xlsx_(ws, R2, today)]); logMessage_(E.name, 'financial report', ws.customer.email, f.subject, 'Sent'); ws.activity.unshift({ at: stamp, day: today, agent: 'Budget Controller', text: 'Weekly Excel financial report emailed (morning run).' }); }
+        if (auto.todoEmail) { const t = REPORT.todoEmail(ws, R2, today); send_(ws.customer.email, t.subject, t.body); logMessage_(E.name, 'to-do list', ws.customer.email, t.subject, 'Sent'); ws.activity.unshift({ at: stamp, day: today, agent: 'Event Producer', text: 'Weekly to-do list emailed (morning run).' }); }
+      }
       ws.updatedAt = new Date().toISOString();
       saveWs_(ws);
     } catch (e) { Logger.log('Workspace ' + ws.id + ' failed: ' + e); }
@@ -219,10 +230,17 @@ function doPost(e) {
   if (TOKEN.indexOf('CHANGE-ME') === 0) return json_({ ok: false, error: 'TOKEN is still CHANGE-ME in Code.gs' });
   const admin = !!body && body.token === TOKEN;
   const a = body && body.action;
-  const PUBLIC = ['ping', 'order', 'message', 'venueRequest', 'ai', 'saveWorkspace', 'loadWorkspace', 'owner', 'report', 'resendTickets'];
+  const PUBLIC = ['ping', 'order', 'message', 'venueRequest', 'ai', 'saveWorkspace', 'loadWorkspace', 'owner', 'report', 'resendTickets', 'config', 'ownerSaveWorkspace', 'ownerDeleteWorkspace', 'ownerConfig', 'ownerReport'];
   if (!admin && PUBLIC.indexOf(a) < 0) return json_({ ok: false, error: 'this action needs the admin token (server only)' });
+  if (a === 'config') {   // public on purpose: event statuses and venues only, no personal data. Cached, with its own limit, because every open page asks
+    if (!count_('cfg', 1500, 3600)) return json_({ ok: false, error: 'busy, try again in a minute' });
+    const c = CacheService.getScriptCache(), hit = c.get('site-config');
+    if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+    const out = JSON.stringify({ ok: true, config: config_() }); if (out.length < 90000) c.put('site-config', out, 60); return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+  }
   if (!admin && !count_('pub', LIMITS.publicPerHour, 3600)) return json_({ ok: false, error: 'too many requests, try again later' });
   if (a === 'owner') return json_(owner_(body.passphrase, admin));
+  if (/^owner[A-Z]/.test(a) && !admin) { const chk = ownerOk_(body.passphrase); if (!chk.ok) return json_(chk); }
   if (a === 'ai') {   // no lock needed: nothing is written
     if (!admin && !count_('ai', LIMITS.aiPerHour, 3600)) return json_({ ok: false, error: 'AI limit reached for this hour' });
     return json_(gemini_(body.prompt, !!body.json));
@@ -292,11 +310,29 @@ function doPost(e) {
       if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)) return json_({ ok: false, error: 'no registered email' });
       if (!admin && !count_('report:' + sha_(id), 6, 86400)) return json_({ ok: false, error: 'You can ask for 6 updates a day. Your daily report still comes every morning.' });
       if (!admin && !count_('mail', LIMITS.mailPerHour, 3600)) return json_({ ok: false, error: 'mail limit reached for this hour' });
-      const today = today_(), R = CORE.computeAll(ws.event, today);
-      const since = (ws.activity || []).filter(function (x) { return x.day === today; }).map(function (x) { return { agent: x.agent, text: x.text }; });
-      const rep = AUTO.dailyReport(ws, R, today, since), subject = 'Your update now: ' + rep.subject;
-      send_(to, subject, 'You asked for an update, so here it is. Your daily report still arrives every morning as usual.\n\n' + rep.body);
-      logMessage_(ws.event.event && ws.event.event.name, 'update', DEMO_MODE ? 'owner (demo for customer)' : to, subject, 'Sent');
+      const r = sendReport_(ws, String(body.kind || 'daily'), true);
+      logMessage_(ws.event.event && ws.event.event.name, r.kind, DEMO_MODE ? 'owner (demo for customer)' : to, r.subject, 'Sent');
+      return json_({ ok: true, demoRouted: DEMO_MODE });
+    }
+    if (a === 'ownerSaveWorkspace') {
+      if (!body.workspace || !body.workspace.id || JSON.stringify(body.workspace).length > 2000000) return json_({ ok: false, error: 'no workspace' });
+      saveWs_(body.workspace); return json_({ ok: true });
+    }
+    if (a === 'ownerDeleteWorkspace') {
+      const f = findWs_(String(body.id || '')); if (f.row) f.sh.deleteRow(f.row);
+      PropertiesService.getScriptProperties().deleteProperty('wskey:' + String(body.id || ''));
+      return json_({ ok: true, deleted: !!f.row });
+    }
+    if (a === 'ownerConfig') {
+      const c = body.config || {}; if (JSON.stringify(c).length > 200000) return json_({ ok: false, error: 'config too large' });
+      saveConfig_({ venues: c.venues || { added: [], removed: [], edits: {} }, events: c.events || {}, updatedAt: c.updatedAt || new Date().toISOString() });
+      return json_({ ok: true });
+    }
+    if (a === 'ownerReport') {
+      if (body.workspace && body.workspace.id === body.id && JSON.stringify(body.workspace).length <= 2000000) saveWs_(body.workspace);
+      const ws = loadWs_(String(body.id || '')); if (!ws || !ws.event) return json_({ ok: false, error: 'workspace not found (turn on Cloud automation for it)' });
+      const r = sendReport_(ws, String(body.kind || 'daily'), false);
+      logMessage_(ws.event.event.name, r.kind, DEMO_MODE ? 'owner (demo for customer)' : ws.customer.email, r.subject, 'Sent');
       return json_({ ok: true, demoRouted: DEMO_MODE });
     }
     if (a === 'resendTickets') {   // "Email my tickets again": only to the email on that order, only ticket links from this website
@@ -320,6 +356,65 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- reports: Excel workbook (built by REPORT, zipped by Apps Script) ---------- */
+function xlsx_(ws, R, today) {
+  const parts = REPORT.xlsxParts(REPORT.financial(ws, R, today));
+  const blobs = Object.keys(parts).map(function (k) { return Utilities.newBlob(parts[k], 'application/xml', k); });
+  return Utilities.zip(blobs, REPORT.fileName(ws, today)).setContentType('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+// kind: financial (Excel attached) · todo · daily. Only ever to the workspace's registered email.
+function sendReport_(ws, kind, onRequest) {
+  const today = today_(), R = CORE.computeAll(ws.event, today), to = String((ws.customer && ws.customer.email) || '');
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)) throw new Error('no registered email');
+  let rep, files = null;
+  if (kind === 'financial') { rep = REPORT.financialEmail(ws, R, today); files = [xlsx_(ws, R, today)]; }
+  else if (kind === 'todo') rep = REPORT.todoEmail(ws, R, today);
+  else { kind = 'daily'; const since = (ws.activity || []).filter(function (x) { return x.day === today; }).map(function (x) { return { agent: x.agent, text: x.text }; }); rep = AUTO.dailyReport(ws, R, today, since); }
+  const subject = (onRequest ? 'As you asked: ' : '') + rep.subject;
+  send_(to, subject, rep.body, '', files);
+  return { kind: kind + ' report', subject: subject };
+}
+
+/* ---------- site settings the owner controls (event statuses, venues), readable by every page ---------- */
+function config_() {
+  const sh = sheet_('Config'), n = sh.getLastRow(); if (n < 2) return { venues: { added: [], removed: [], edits: {} }, events: {}, updatedAt: '' };
+  const r = sh.getRange(2, 1, n - 1, 3).getValues().filter(function (x) { return x[0] === 'site'; })[0];
+  if (!r) return { venues: { added: [], removed: [], edits: {} }, events: {}, updatedAt: '' };
+  const c = JSON.parse(r[2] || '{}');
+  const ev = {}; Object.keys(c.events || {}).forEach(function (k) { ev[k] = { status: c.events[k].status, reason: String(c.events[k].reason || '').slice(0, 200) }; });   // nothing else leaves the sheet
+  return { venues: c.venues || { added: [], removed: [], edits: {} }, events: ev, updatedAt: c.updatedAt || '' };
+}
+function saveConfig_(c) {
+  const sh = sheet_('Config'), n = sh.getLastRow(); let row = 0;
+  if (n > 1) sh.getRange(2, 1, n - 1, 1).getValues().forEach(function (x, i) { if (x[0] === 'site') row = i + 2; });
+  if (!row) row = sh.getLastRow() + 1;
+  sh.getRange(row, 1, 1, 3).setValues([['site', now_(), JSON.stringify(c)]]);
+  CacheService.getScriptCache().remove('site-config');
+}
+
+/** Every 15 minutes: an organiser replies "REPORT" (or "TODO") to any AARON email and gets it back.
+    Only answers the email address registered on a workspace; in demo mode the owner's own address
+    may ask for any event by putting its name in the subject. */
+function checkReportRequests() {
+  const threads = GmailApp.search('in:inbox is:unread newer_than:3d (subject:report OR subject:todo OR subject:"to-do")', 0, 20);
+  if (!threads.length) return;
+  const all = allWs_(), me = String(recipient_()).toLowerCase(), label = GmailApp.getUserLabelByName('AARON/answered') || GmailApp.createLabel('AARON/answered');
+  threads.forEach(function (t) {
+    const m = t.getMessages().slice(-1)[0], from = String((m.getFrom().match(/<([^>]+)>/) || [0, m.getFrom()])[1]).toLowerCase().trim(), subj = String(m.getSubject() || '');
+    const wanted = /\b(to-?do|todo)\b/i.test(subj) ? 'todo' : /\breport\b/i.test(subj) ? 'financial' : '';
+    if (!wanted) return;
+    let ws = all.filter(function (w) { return String((w.customer && w.customer.email) || '').toLowerCase() === from; });
+    if (DEMO_MODE && from === me) ws = all.filter(function (w) { return w.event && w.event.event && subj.toLowerCase().indexOf(String(w.event.event.name).toLowerCase()) >= 0; });
+    if (ws.length > 1) ws = ws.filter(function (w) { return subj.toLowerCase().indexOf(String(w.event.event.name).toLowerCase()) >= 0; }).concat(ws).slice(0, 1);
+    if (!ws.length) return;   // not one of our organisers: leave it alone
+    const w = ws[0];
+    if (!count_('report:' + sha_(w.id), 6, 86400)) { m.reply('You have asked for 6 reports today already. Your daily report still arrives every morning.'); m.markRead(); t.addLabel(label); return; }
+    try { const r = sendReport_(w, wanted, true); logMessage_(w.event.event.name, r.kind + ' (email request)', DEMO_MODE ? 'owner (demo for customer)' : w.customer.email, r.subject, 'Sent'); }
+    catch (e) { Logger.log('Report request failed: ' + e); return; }
+    m.markRead(); t.addLabel(label);
+  });
 }
 
 /* ---------- owner panel (owner.html): everything in the sheet, for the owner only ---------- */
