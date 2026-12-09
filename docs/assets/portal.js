@@ -17,6 +17,7 @@
     if (area === "forgot") return viewForgot();
     if (area === "buy") { if (page === "v" && arg) { const st = B.get(); st.ev.venueId = arg; const v = window.VENUES && VENUES.byId(arg); if (v) prefillVenue(st, v); B.set(st); location.replace("#/buy"); return; } return viewBuy(page); }
     if (area === "logout") { A.session.clear(); location.hash = "#/login"; return; }
+    if (window.BRAND && !/^#\/c(\/|$)/.test(location.hash)) BRAND.reset();
     if (!P.s) { location.hash = "#/login"; return; }
     if (area === "a") { if (P.s.role !== "admin") { location.hash = "#/c"; return; } return viewAdmin(page || "", arg); }
     if (area === "c") {
@@ -42,12 +43,13 @@
 
   /* ---------- customer shell ---------- */
   const NAV = [["home", "◆", "Home"], ["tickets", "1", "Tickets & box office"], ["contracts", "2", "Contracts & riders"], ["promo", "3", "Promo studio"], ["sponsors", "4", "Sponsors"],
-    ["venue", "5", "Venue & run-of-show"], ["safety", "6", "Crowd safety"], ["budget", "7", "Budget & finance"], ["producer", "8", "Producer & reports"], ["settings", "⚙", "Settings"]];
+    ["venue", "5", "Venue & run-of-show"], ["safety", "6", "Crowd safety"], ["budget", "7", "Budget & finance"], ["producer", "8", "Producer & reports"], ["brand", "✦", "Brand & look"], ["settings", "⚙", "Settings"]];
   P.attention = () => (window.AUTO ? AUTO.attention(P.ws, P.R, A.today(P.ws)) : []);
   P.shell = (active, title, intro, body, { actions = "" } = {}) => {
     const ws = P.ws, E = ws.event.event, att = P.attention();
     const urgent = att.filter(a => a.level === "urgent").length, pend = ws.approvals.filter(a => a.status === "pending").length;
     const counts = { home: urgent ? [urgent, ""] : null, contracts: ws.event.bookings.filter(b => b.escalated && !b.contract_signed).length ? [ws.event.bookings.filter(b => b.escalated && !b.contract_signed).length, ""] : null, producer: pend ? [pend, "p"] : null };
+    if (window.BRAND) BRAND.apply(BRAND.get(ws).dash);
     const daysTo = A.days(A.today(ws), E.date);
     const adminView = P.s.role === "admin";
     $("#view").innerHTML = `
@@ -55,11 +57,11 @@
     <div class="app">
       <aside class="side"><div class="top"><a class="brand" href="#/c"><span class="mark">A</span><span>AARON<small>${esc(A.PLANS[ws.plan]?.name || "")} plan</small></span></a></div>
         <div class="ev-switch"><b>${esc(E.name)}</b><small>${esc(nice(E.date))} · ${esc(E.venue)} · ${daysTo >= 0 ? daysTo + " days to go" : "event passed"}</small></div>
-        <nav aria-label="Dashboard">${NAV.map(([k, n, l]) => `${k === "tickets" ? '<div class="grp">Your 8 agents</div>' : k === "settings" ? '<div class="grp">Account</div>' : ""}<a href="#/c${k === "home" ? "" : "/" + k}" class="${k === active ? "on" : ""}"><span class="n">${n}</span>${l}${counts[k] ? `<span class="cnt ${counts[k][1]}">${counts[k][0]}</span>` : ""}</a>`).join("")}
+        <nav aria-label="Dashboard">${NAV.map(([k, n, l]) => `${k === "tickets" ? '<div class="grp">Your 8 agents</div>' : k === "brand" ? '<div class="grp">Account</div>' : ""}<a href="#/c${k === "home" ? "" : "/" + k}" class="${k === active ? "on" : ""}"><span class="n">${n}</span>${l}${counts[k] ? `<span class="cnt ${counts[k][1]}">${counts[k][0]}</span>` : ""}</a>`).join("")}
           <div class="grp">Public</div><a href="tickets.html?e=${encodeURIComponent(ws.id)}" target="_blank" rel="noopener"><span class="n">↗</span>Your ticket shop</a><a href="dashboard.html?event=${encodeURIComponent(ws.id)}" target="_blank" rel="noopener"><span class="n">↗</span>Live AI agency run</a></nav>
         <div class="me"><div class="av">${esc(ws.customer.name[0] || "?")}</div><div><b>${esc(ws.customer.name)}</b><small>${esc(ws.customer.company || ws.customer.email)}</small></div><a class="icon-btn" href="#/logout" title="Sign out" aria-label="Sign out">⎋</a></div></aside>
       <div class="main">
-        <div class="mob-nav">${NAV.map(([k, n, l]) => `<a href="#/c${k === "home" ? "" : "/" + k}" class="${k === active ? "on" : ""}">${n === "◆" || n === "⚙" ? "" : n + " "}${l.split(" ")[0]}${counts[k] ? " · " + counts[k][0] : ""}</a>`).join("")}<a href="#/logout">Sign out</a></div>
+        <div class="mob-nav">${NAV.map(([k, n, l]) => `<a href="#/c${k === "home" ? "" : "/" + k}" class="${k === active ? "on" : ""}">${n === "◆" || n === "⚙" || n === "✦" ? "" : n + " "}${l.split(" ")[0]}${counts[k] ? " · " + counts[k][0] : ""}</a>`).join("")}<a href="#/logout">Sign out</a></div>
         <div class="topbar"><div class="in"><div><div class="crumb">${esc(E.name)}${ws.clockOffset ? ` · <span class="badge warn">Simulated date ${esc(A.today(ws))}</span>` : ""}</div><h1>${title}</h1></div><span class="spacer"></span>
           <div class="seg" role="group" aria-label="Automation mode">${["manual", "semi", "full"].map(m => `<button type="button" data-mode="${m}" aria-pressed="${ws.mode === m}" title="${esc(A.MODES[m].short)}">${{ manual: "Manual", semi: "Semi-auto", full: "Full auto" }[m]}</button>`).join("")}</div>${actions}</div></div>
         <div class="content">${intro ? `<div class="page-intro"><div><p style="margin:0">${intro}</p></div></div>` : ""}${body}</div></div></div>`;
@@ -301,7 +303,7 @@
     const welcome = ws.activity.length <= 2 && ws.orders.length === 0;
     P.shell("home", `${hi}, <span class="it">${esc(ws.customer.name.split(" ")[0])}</span>`, "",
       `${welcome ? `<div class="callout ok" style="margin-bottom:18px"><b>You're all set.</b> Your ticket shop is live at <a href="tickets.html?e=${encodeURIComponent(ws.id)}" target="_blank" rel="noopener">${esc(A.shopUrl(ws.id))}</a>. The agents run every time you open the dashboard${ws.cloud ? ", and every morning through Google" : ""}. Start with Contracts &amp; riders to send your first contract.</div>` : ""}
-      <div class="grid g4">
+      <div class="grid g4" data-w="kpis">
         <div class="kpi accent"><div class="k">Days to go</div><div class="v">${daysTo >= 0 ? daysTo : "Done"}</div><div class="n">${esc(niceLong(E.date))}</div></div>
         <div class="kpi"><div class="row" style="gap:14px;flex-wrap:nowrap">${A.ring(T?.pct, 58, 6)}<div><div class="k">Tickets sold</div><div class="v" style="font-size:26px">${T ? T.sold + " / " + T.cap : "—"}</div></div></div></div>
         <div class="kpi"><div class="k">Ticket revenue</div><div class="v">${eur(T?.revenue)}</div><div class="n">Sell-out forecast: ${T?.selloutDate ? nice(T.selloutDate) : "not yet"}</div></div>
@@ -311,15 +313,15 @@
         <div class="card lift"><div class="card-head"><h3>Needs your attention</h3>${att.length ? `<span class="badge ${att.some(a => a.level === "urgent") ? "bad" : "warn"}">${att.length} item${att.length === 1 ? "" : "s"}</span>` : '<span class="badge ok">All clear</span>'}</div>
           ${att.length ? att.slice(0, 7).map(P.alertHTML).join("") + (att.length > 7 ? `<p class="small muted" style="margin:12px 0 0">and ${att.length - 7} more</p>` : "") : `<div class="empty">Nothing needs you right now. The agents will tell you when something does.</div>`}</div>
         <div class="stack">
-          <div class="card"><div class="card-head"><h4>Automation: ${esc(A.MODES[ws.mode].label)}</h4><a class="btn btn-xs btn-ghost" href="#/c/settings">Change</a></div><p class="small muted" style="margin:0">${esc(A.MODES[ws.mode].desc)}</p>
+          <div class="card" data-w="auto"><div class="card-head"><h4>Automation: ${esc(A.MODES[ws.mode].label)}</h4><a class="btn btn-xs btn-ghost" href="#/c/settings">Change</a></div><p class="small muted" style="margin:0">${esc(A.MODES[ws.mode].desc)}</p>
             <div class="row" style="margin-top:14px"><button class="btn btn-sm btn-primary" id="runNow">Run the agents now</button><button class="btn btn-sm btn-secondary" id="ffwd" title="For demos: move the dashboard's clock forward to see reminders, escalations and reports happen">Simulate +5 days</button>${ws.clockOffset ? '<button class="btn btn-sm btn-ghost" id="resetClock">Back to today</button>' : ""}</div></div>
-          ${(() => { const bk = ws.venueBooking; if (!bk) return `<div class="card"><div class="card-head"><h4>Venue</h4><span class="badge">Not booked via AARON</span></div><p class="small muted" style="margin:0 0 12px">${esc(E.venue)}. Want the AI to request a Riga club, bar, pub or open-air space for you?</p><a class="btn btn-sm btn-secondary" href="#/c/venue">Choose a venue</a></div>`;
+          ${(() => { const bk = ws.venueBooking; if (!bk) return `<div class="card" data-w="venue"><div class="card-head"><h4>Venue</h4><span class="badge">Not booked via AARON</span></div><p class="small muted" style="margin:0 0 12px">${esc(E.venue)}. Want the AI to request a Riga club, bar, pub or open-air space for you?</p><a class="btn btn-sm btn-secondary" href="#/c/venue">Choose a venue</a></div>`;
             const b = { pending: ["warn", "Waiting for the venue"], approved: ["ok", "Approved"], declined: ["bad", "Declined"] }[bk.status] || ["", bk.status];
-            return `<div class="card"><div class="card-head"><h4>Venue booking</h4><span class="badge ${b[0]}"><i></i>${b[1]}</span></div><p class="small" style="margin:0 0 12px"><b>${esc(bk.venueName)}</b><span class="muted"> · requested ${esc(bk.at)}</span></p><div class="row">${bk.status === "pending" ? `<a class="btn btn-xs btn-soft" href="venue-reply.html#${encodeURIComponent(bk.token)}" target="_blank" rel="noopener">Open as the venue (demo) ↗</a>` : ""}<a class="btn btn-xs btn-secondary" href="#/c/venue">Details</a></div></div>`; })()}
-          <div class="card"><div class="card-head"><h4>Your ticket shop</h4><span class="badge ok"><i></i>Live</span></div><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="qr" id="homeQr"></div><div class="small" style="min-width:0"><p class="muted" style="margin:0 0 10px;word-break:break-all">${esc(A.shopUrl(ws.id))}</p><div class="row"><a class="btn btn-xs btn-soft" target="_blank" rel="noopener" href="tickets.html?e=${encodeURIComponent(ws.id)}">Open</a><button class="btn btn-xs btn-secondary" id="copyShop">Copy link</button></div></div></div></div>
-          <div class="card"><div class="card-head"><h4>Need an update now?</h4></div><p class="small muted" style="margin:0 0 12px">Get a fresh report at <b>${esc(ws.customer.email)}</b> straight away. Your daily email still comes every morning.</p><button class="btn btn-sm btn-primary" id="mailNow">Email me an update</button></div>
+            return `<div class="card" data-w="venue"><div class="card-head"><h4>Venue booking</h4><span class="badge ${b[0]}"><i></i>${b[1]}</span></div><p class="small" style="margin:0 0 12px"><b>${esc(bk.venueName)}</b><span class="muted"> · requested ${esc(bk.at)}</span></p><div class="row">${bk.status === "pending" ? `<a class="btn btn-xs btn-soft" href="venue-reply.html#${encodeURIComponent(bk.token)}" target="_blank" rel="noopener">Open as the venue (demo) ↗</a>` : ""}<a class="btn btn-xs btn-secondary" href="#/c/venue">Details</a></div></div>`; })()}
+          <div class="card" data-w="shop"><div class="card-head"><h4>Your ticket shop</h4><span class="badge ok"><i></i>Live</span></div><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="qr" id="homeQr"></div><div class="small" style="min-width:0"><p class="muted" style="margin:0 0 10px;word-break:break-all">${esc(A.shopUrl(ws.id))}</p><div class="row"><a class="btn btn-xs btn-soft" target="_blank" rel="noopener" href="tickets.html?e=${encodeURIComponent(ws.id)}">Open</a><button class="btn btn-xs btn-secondary" id="copyShop">Copy link</button></div></div></div></div>
+          <div class="card" data-w="update"><div class="card-head"><h4>Need an update now?</h4></div><p class="small muted" style="margin:0 0 12px">Get a fresh report at <b>${esc(ws.customer.email)}</b> straight away. Your daily email still comes every morning.</p><button class="btn btn-sm btn-primary" id="mailNow">Email me an update</button></div>
         </div></div>
-      <div class="grid g2" style="margin-top:20px">
+      <div class="grid g2" style="margin-top:20px" data-w="activity">
         <div class="card"><div class="card-head"><h4>What the agents did</h4><a class="btn btn-xs btn-ghost" href="#/c/producer">All activity</a></div>${activity.length ? activity.map(a => `<div class="list-item"><div class="ic">${a.level === "urgent" ? "⚠" : "✦"}</div><div class="body"><b>${esc(a.agent)}</b><p>${esc(a.text)}</p></div><span class="tiny faint" style="white-space:nowrap">${esc(a.at.slice(5))}</span></div>`).join("") : '<div class="empty">Nothing yet.</div>'}</div>
         <div class="card"><div class="card-head"><h4>Messages</h4><a class="btn btn-xs btn-ghost" href="#/c/producer">Outbox</a></div>${out.length ? out.map(m => `<div class="list-item"><div class="ic">✉</div><div class="body"><b>${esc(m.subject)}</b><p>To ${esc(m.to || "—")} · ${esc(m.at)}</p></div>${P.msgBadge(m.status)}</div>`).join("") : '<div class="empty">No messages yet. Reminders, pitches and reports will show here.</div>'}</div>
       </div>`);

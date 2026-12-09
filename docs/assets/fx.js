@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   const FX = window.FX = {};
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "off";
 
   const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const FRAG = `precision highp float;
@@ -70,7 +70,8 @@ void main(){
       gl.uniform2f(uR, W, H); gl.uniform1f(uT, reduce ? 12 : (now - t0) / 1000); gl.uniform2f(uM, mx, my); gl.uniform1f(uS, scrollY); gl.uniform1f(uK, intensity);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const loop = now => { raf = 0; if (!on || document.hidden) { last = 0; return; } frame(now || performance.now()); raf = requestAnimationFrame(loop); };
+    const loop = now => { raf = 0; if (!on || document.hidden || canvas.dataset.paused) { last = 0; return; } frame(now || performance.now()); raf = requestAnimationFrame(loop); };
+    canvas._resume = () => { if (!raf && !reduce && on) loop(); };
     if (reduce) frame(performance.now()); else loop();
     document.addEventListener("visibilitychange", () => { if (!document.hidden && on && !raf && !reduce) loop(); });
   };

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-intro>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -18,9 +18,15 @@
 <meta name="theme-color" content="#07070C">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/syne-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/prefs.js"></script>
 <link rel="stylesheet" href="assets/aaron.css">
+<link rel="stylesheet" href="assets/motion.css">
 </head>
 <body>
+<div class="intro" aria-hidden="true"><div class="intro-panel"></div><div class="intro-panel"></div>
+  <div class="intro-core"><div class="intro-word"><span>A</span><span>A</span><span>R</span><span>O</span><span>N</span></div>
+  <div class="intro-meta"><span>AI event production · Riga</span><span class="intro-num">000</span></div><div class="intro-bar"><i></i></div></div></div>
+<canvas class="stage" id="stage" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 <div class="demo-ribbon" role="note"><span class="badge demo">Demo</span><span>This is a working demo: checkout is simulated and no money is taken.</span></div>
 <header class="nav" id="nav"><div class="wrap">
@@ -34,15 +40,15 @@
 <nav class="mobile-menu" id="mmenu" aria-label="Mobile"><a href="#agents">Agents</a><a href="venues.html">Venues in Riga</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="app.html#/login">Log in</a><a href="app.html#/buy">Plan your event →</a></nav>
 
 <main id="main">
-<section class="hero hero-fx">
+<section class="hero hero-fx" data-shape="0">
   <canvas class="fx" id="fx" aria-hidden="true"></canvas>
   <div class="wrap hero-inner">
     <a class="pill-link reveal" href="#pricing">Launch offer: up to 75% off every plan →</a>
     <h1 data-split>Your event, run by <span class="it">AI employees</span></h1>
     <p class="lead reveal">Planning a party, concert or club night in Riga? AARON is an online event agency with eight AI employees. They sell your tickets, book the venue, remind your artists, write your posts and send you a simple email every morning. You only make the big decisions.</p>
     <div class="cta reveal">
-      <a class="btn btn-primary btn-lg" href="app.html#/buy">Plan your event <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-      <a class="btn btn-secondary btn-lg" href="tickets.html?e=northern-lights">See a ticket shop</a>
+      <a class="btn btn-primary btn-lg" href="app.html#/buy" data-cursor="Start">Plan your event <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="btn btn-secondary btn-lg" href="tickets.html?e=northern-lights" data-cursor="Shop">See a ticket shop</a>
     </div>
     <div class="trust reveal" aria-label="What's included"><span>✦ 8 AI employees</span><span>✦ 39 Riga venues</span><span>✦ Works 24/7</span><span>✦ From €99 per event</span><span>✦ A QR code for every guest</span></div>
   </div>
@@ -50,26 +56,27 @@
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="track"><span>Tickets</span><span>Venues</span><span>Contracts</span><span>Promo</span><span>Sponsors</span><span>Run-of-show</span><span>Crowd safety</span><span>Budget</span><span>Tickets</span><span>Venues</span><span>Contracts</span><span>Promo</span><span>Sponsors</span><span>Run-of-show</span><span>Crowd safety</span><span>Budget</span></div></div>
+<div class="bigword" aria-hidden="true"><div data-xspeed="-.35">RIGA <span>✦</span> LIVE <span>✦</span> TONIGHT <span>✦</span> RIGA <span>✦</span> LIVE</div></div>
 
-<section class="s"><div class="wrap">
+<section class="s" data-shape="1"><div class="wrap">
   <div class="grid g-side" style="align-items:end">
     <h2 class="reveal" style="font-size:clamp(34px,5.4vw,76px)">What is AARON? <span class="it">In simple words.</span></h2>
     <p class="lead reveal">Think of a full event team that lives on the internet. Instead of hiring eight people, you get eight AI employees. Each one has one job, works day and night, and asks you before anything important happens.</p>
   </div>
-  <div class="grid g4" style="margin-top:56px">
-    <div class="reveal"><div class="bigstat"><span data-count="8">8</span></div><p class="muted">AI employees, each with one job: tickets, contracts, posts, sponsors, venue, safety, money and reports</p></div>
-    <div class="reveal"><div class="bigstat"><span data-count="39">39</span></div><p class="muted">Riga places to choose from: 9 clubs, 7 pubs, 6 bars, 8 halls, 8 open-air spaces and 1 arena</p></div>
-    <div class="reveal"><div class="bigstat">24/7</div><p class="muted">they work day and night, even while you sleep</p></div>
-    <div class="reveal"><div class="bigstat"><span data-count="1">1</span></div><p class="muted">simple email every morning: what sold, what's late and what needs you</p></div>
+  <div class="grid g4" style="margin-top:56px" data-stagger>
+    <div><div class="bigstat"><span data-count="8">8</span></div><p class="muted">AI employees, each with one job: tickets, contracts, posts, sponsors, venue, safety, money and reports</p></div>
+    <div><div class="bigstat"><span data-count="39">39</span></div><p class="muted">Riga places to choose from: 9 clubs, 7 pubs, 6 bars, 8 halls, 8 open-air spaces and 1 arena</p></div>
+    <div><div class="bigstat">24/7</div><p class="muted">they work day and night, even while you sleep</p></div>
+    <div><div class="bigstat"><span data-count="1">1</span></div><p class="muted">simple email every morning: what sold, what's late and what needs you</p></div>
   </div>
 </div></section>
 
-<section class="s" style="padding-top:0"><div class="wrap">
+<section class="s" style="padding-top:0" data-shape="2"><div class="wrap">
   <div class="feature reveal">
     <div><span class="eyebrow">01 · Tickets</span><h2 style="margin-top:16px">A ticket shop that <span class="it">scans</span></h2>
       <p class="lead" style="margin-top:18px">Every guest gets their own QR code. Point any phone camera or Google Lens at it and it opens the ticket check: valid, already used or refunded. Card, Apple Pay and Google Pay in an animated checkout, in English, Latvian or Russian.</p>
       <div class="row" style="margin-top:26px"><a class="btn btn-primary" href="tickets.html?e=northern-lights">Try buying a ticket</a><a class="btn btn-ghost" href="tickets.html?mine=1">My tickets</a></div></div>
-    <div class="mock tilt" aria-hidden="true">
+    <div class="mock tilt reveal-clip" data-speed=".06" data-cursor="Scan" aria-hidden="true">
       <div class="win"><div class="row" style="margin-bottom:12px"><b style="font-size:17px">Northern Lights Night</b><span class="spacer"></span><span class="badge ok"><i></i>On sale</span></div>
         <div class="row" style="flex-wrap:nowrap;gap:18px;align-items:center"><div class="qr" id="heroQr"></div><div><div class="tiny muted">ADMIT ONE · VIP</div><b style="font-size:20px">Guest 1 of 2</b><p class="small muted" style="margin:6px 0 0">Scan with your camera to check this demo ticket.</p></div></div></div>
       <div class="win" style="margin-left:14%"><span class="ai-tag">✦ Box Office Analyst</span><p style="margin:6px 0 0;font-size:14px">147 places left. At this pace you sell out 12 days early. VIP is slow, so I've drafted a balcony push.</p></div>
@@ -82,7 +89,7 @@
     <div><span class="eyebrow">02 · Venues</span><h2 style="margin-top:16px">Pick a venue. <span class="it">AI books it.</span></h2>
       <p class="lead" style="margin-top:18px">Choose from Riga's clubs, bars, pubs, halls and open-air spaces with capacity and rent guides. The Venue Planner writes the booking request, the venue approves or declines with one click, and your checklist updates itself.</p>
       <div class="row" style="margin-top:26px"><a class="btn btn-primary" href="venues.html">Browse venues</a></div></div>
-    <div class="mock tilt"><div class="win"><div class="timeline">
+    <div class="mock tilt reveal-clip" data-speed=".06"><div class="win"><div class="timeline">
       <div class="ti ok"><b>You picked Hanzas Perons</b><p class="small muted" style="margin:2px 0 0">Up to 2,100 guests · rent guide €3,300–4,800</p></div>
       <div class="ti"><b>Booking request written by AI</b><p class="small muted" style="margin:2px 0 0">"Hello Hanzas Perons team, we'd like to book…"</p></div>
       <div class="ti ok"><b>Venue approved</b><p class="small muted" style="margin:2px 0 0">"Date is free. Deposit 30%." · checklist ticked</p></div>
@@ -94,7 +101,7 @@
   <div class="feature reveal">
     <div><span class="eyebrow">03 · Contracts &amp; riders</span><h2 style="margin-top:16px">Nobody forgets to sign. <span class="it">Ever.</span></h2>
       <p class="lead" style="margin-top:18px">The agency sends the contract and a polite reminder every five days. After two tries with no reply it stops and tells you, at the top of your dashboard. Prefer to send things yourself? Switch automatic sending off and the AI just drafts.</p></div>
-    <div class="mock tilt"><div class="win"><div class="timeline">
+    <div class="mock tilt reveal-clip" data-speed=".06"><div class="win"><div class="timeline">
       <div class="ti ok"><b>Contract sent to Mira Vale</b><p class="small muted" style="margin:2px 0 0">10 Nov · by email</p></div>
       <div class="ti"><b>Reminder 1 sent automatically</b><p class="small muted" style="margin:2px 0 0">15 Nov · "Hi Mira, a quick reminder…"</p></div>
       <div class="ti"><b>Reminder 2 sent automatically</b><p class="small muted" style="margin:2px 0 0">20 Nov · rider requested too</p></div>
@@ -108,7 +115,7 @@
     <div><span class="eyebrow">04 · Every day</span><h2 style="margin-top:16px">What your AI team does <span class="it">every day</span></h2>
       <p class="lead" style="margin-top:18px">No more checking ten apps. Every morning the team checks everything, emails you a short report and gets on with the work. Need news right now? Press "Email me an update" in your dashboard and a fresh report arrives in seconds.</p>
       <div class="row" style="margin-top:26px"><a class="btn btn-primary" href="app.html#/demo">See the demo dashboard</a></div></div>
-    <div class="mock tilt"><div class="win"><div class="timeline">
+    <div class="mock tilt reveal-clip" data-speed=".06"><div class="win"><div class="timeline">
       <div class="ti ok"><b>08:00 · Morning check</b><p class="small muted" style="margin:2px 0 0">Tickets, contracts, money and the venue, all checked</p></div>
       <div class="ti ok"><b>09:00 · Your report by email</b><p class="small muted" style="margin:2px 0 0">What sold, what's late and the one thing that needs you</p></div>
       <div class="ti"><b>All day · The work gets done</b><p class="small muted" style="margin:2px 0 0">Tickets with QR codes go out, artists get reminders, posts are written</p></div>
@@ -117,21 +124,29 @@
   </div>
 </div></section>
 
-<section class="s" id="agents" style="border-top:1px solid var(--line)"><div class="wrap">
+<section class="fly" id="agents" data-shape="3" aria-label="Meet the eight AI employees">
+  <div class="fly-sticky">
+    <div class="fly-head"><span class="eyebrow">Meet the team</span><h2 style="margin-top:16px">Eight AI employees. <span class="it">One night.</span></h2><p>Scroll to fly through</p></div>
+    <div class="fly-world" aria-hidden="true"></div>
+    <div class="fly-hud" aria-hidden="true"><span class="fly-count"><b>01</b> / 08</span><span class="fly-progress"><i></i></span></div>
+  </div>
+</section>
+
+<section class="s" id="agents-list" data-shape="3" data-fade=".5"><div class="wrap">
   <div class="s-head center"><span class="eyebrow reveal">8 AI employees</span><h2 data-split style="margin-top:16px">One production team, <span class="it">eight specialists</span></h2><p class="lead reveal">Every plan includes all eight. Each one looks after one part of your event and has its own page in your dashboard.</p></div>
-  <div class="services" style="margin-top:48px">
-    <div class="service reveal"><div class="num">01</div><h4>Ticket sales &amp; box office</h4><p>Your own shop, live sales and a sell-out forecast.</p><ul><li>One QR code per guest</li><li>Promo codes and tier limits</li><li>Door check-in by camera</li></ul></div>
-    <div class="service reveal"><div class="num">02</div><h4>Contracts &amp; riders</h4><p>Contracts sent, chased and tracked for every act.</p><ul><li>Reminders every 5 days</li><li>Urgent alert after 2 tries</li><li>Automatic or draft-only</li></ul></div>
-    <div class="service reveal"><div class="num">03</div><h4>Promo studio</h4><p>Content for every channel, in your tone.</p><ul><li>Posts, stories, reels, SMS</li><li>Posters with your QR code</li><li>You post; the AI never does</li></ul></div>
-    <div class="service reveal"><div class="num">04</div><h4>Sponsors</h4><p>A pipeline from first pitch to signed deal.</p><ul><li>AI scores each brand's fit</li><li>Pitches need your approval</li><li>Deliverables tracked</li></ul></div>
-    <div class="service reveal"><div class="num">05</div><h4>Venue &amp; run-of-show</h4><p>The venue, then the night minute by minute.</p><ul><li>Riga venue directory</li><li>AI booking request + approval</li><li>Running order within curfew</li></ul></div>
-    <div class="service reveal"><div class="num">06</div><h4>Crowd safety</h4><p>Enough guards, short queues, never over capacity.</p><ul><li>Guard and entry-lane plan</li><li>Live capacity counter</li><li>Incident log on the night</li></ul></div>
-    <div class="service reveal"><div class="num">07</div><h4>Budget &amp; finance</h4><p>Every cost and every euro of income.</p><ul><li>Profit, loss and break-even date</li><li>VAT shown at 21%</li><li>Synced to your Google Sheet</li></ul></div>
-    <div class="service reveal"><div class="num">08</div><h4>Producer &amp; reports</h4><p>Checks the others and tells you what matters.</p><ul><li>Approvals in one inbox</li><li>Daily report by email</li><li>Final report on event day</li></ul></div>
+  <div class="services" style="margin-top:48px" data-stagger>
+    <div class="service"><div class="num">01</div><h4>Ticket sales &amp; box office</h4><p>Your own shop, live sales and a sell-out forecast.</p><ul><li>One QR code per guest</li><li>Promo codes and tier limits</li><li>Door check-in by camera</li></ul></div>
+    <div class="service"><div class="num">02</div><h4>Contracts &amp; riders</h4><p>Contracts sent, chased and tracked for every act.</p><ul><li>Reminders every 5 days</li><li>Urgent alert after 2 tries</li><li>Automatic or draft-only</li></ul></div>
+    <div class="service"><div class="num">03</div><h4>Promo studio</h4><p>Content for every channel, in your tone.</p><ul><li>Posts, stories, reels, SMS</li><li>Posters with your QR code</li><li>You post; the AI never does</li></ul></div>
+    <div class="service"><div class="num">04</div><h4>Sponsors</h4><p>A pipeline from first pitch to signed deal.</p><ul><li>AI scores each brand's fit</li><li>Pitches need your approval</li><li>Deliverables tracked</li></ul></div>
+    <div class="service"><div class="num">05</div><h4>Venue &amp; run-of-show</h4><p>The venue, then the night minute by minute.</p><ul><li>Riga venue directory</li><li>AI booking request + approval</li><li>Running order within curfew</li></ul></div>
+    <div class="service"><div class="num">06</div><h4>Crowd safety</h4><p>Enough guards, short queues, never over capacity.</p><ul><li>Guard and entry-lane plan</li><li>Live capacity counter</li><li>Incident log on the night</li></ul></div>
+    <div class="service"><div class="num">07</div><h4>Budget &amp; finance</h4><p>Every cost and every euro of income.</p><ul><li>Profit, loss and break-even date</li><li>VAT shown at 21%</li><li>Synced to your Google Sheet</li></ul></div>
+    <div class="service"><div class="num">08</div><h4>Producer &amp; reports</h4><p>Checks the others and tells you what matters.</p><ul><li>Approvals in one inbox</li><li>Daily report by email</li><li>Final report on event day</li></ul></div>
   </div>
 </div></section>
 
-<section class="s" id="venues" style="padding-top:0"><div class="wrap">
+<section class="s" id="venues" style="padding-top:0" data-shape="0" data-fade=".55"><div class="wrap">
   <div class="row" style="align-items:flex-end;gap:24px"><div class="s-head"><span class="eyebrow reveal">Venues in Riga</span><h2 data-split style="margin-top:16px">Where it <span class="it">happens</span></h2></div><span class="spacer"></span><a class="btn btn-secondary reveal" href="venues.html">All 39 venues →</a></div>
   <div class="vgrid" id="vteaser" style="margin-top:36px"></div>
   <div class="row" id="vcounts" style="margin-top:24px"></div>
@@ -139,26 +154,27 @@
   <p class="tiny muted" style="margin-top:16px">Rents are planning guides, not quotes. Venues marked "sample" are made up so you can try the booking flow. The demo never emails a real venue.</p>
 </div></section>
 
-<section class="s" id="modes" style="padding-top:0"><div class="wrap">
+<section class="s" id="modes" style="padding-top:0" data-shape="1" data-fade=".5"><div class="wrap">
   <div class="s-head"><span class="eyebrow reveal">Automation</span><h2 data-split style="margin-top:16px">You choose how much <span class="it">the AI decides</span></h2><p class="lead reveal">All three modes are included in every plan, and you can switch any time.</p></div>
-  <div class="modes" style="margin-top:40px">
-    <div class="mode reveal"><div class="mi">M</div><h4>Manual</h4><p>The agents prepare every message, post and plan. Nothing goes out until you press approve.</p></div>
-    <div class="mode reveal"><div class="mi">S</div><h4>Semi-automated</h4><p>Routine work runs on its own: reminders, follow-ups, order confirmations. First contact, escalations and anything about money wait for you.</p></div>
-    <div class="mode reveal"><div class="mi">F</div><h4>Fully automated</h4><p>The agents send, chase and decide. Every evening you get a report of everything they did.</p></div>
+  <div class="modes" style="margin-top:40px" data-stagger>
+    <div class="mode"><div class="mi">M</div><h4>Manual</h4><p>The agents prepare every message, post and plan. Nothing goes out until you press approve.</p></div>
+    <div class="mode"><div class="mi">S</div><h4>Semi-automated</h4><p>Routine work runs on its own: reminders, follow-ups, order confirmations. First contact, escalations and anything about money wait for you.</p></div>
+    <div class="mode"><div class="mi">F</div><h4>Fully automated</h4><p>The agents send, chase and decide. Every evening you get a report of everything they did.</p></div>
   </div>
 </div></section>
 
-<section class="s" id="how" style="padding-top:0"><div class="wrap">
+<section class="s" id="how" style="padding-top:0" data-shape="2" data-fade=".5"><div class="wrap">
   <div class="s-head"><span class="eyebrow reveal">How it works</span><h2 data-split style="margin-top:16px">From plan to <span class="it">opening night</span></h2></div>
-  <div class="grid g4" style="margin-top:40px">
-    <div class="card reveal"><div class="service" style="padding:0;border:0;background:none"><div class="num">1</div></div><h4 style="margin-top:12px">Choose a plan</h4><p class="muted small">Pick the size of your event. VAT is added at checkout.</p></div>
-    <div class="card reveal"><div class="service" style="padding:0;border:0;background:none"><div class="num">2</div></div><h4 style="margin-top:12px">Pick your venue</h4><p class="muted small">Choose from the Riga directory or add your own. The AI sends the booking request.</p></div>
-    <div class="card reveal"><div class="service" style="padding:0;border:0;background:none"><div class="num">3</div></div><h4 style="margin-top:12px">Tell us about the night</h4><p class="muted small">Audience, prices, line-up and contacts. About ten minutes.</p></div>
-    <div class="card reveal"><div class="service" style="padding:0;border:0;background:none"><div class="num">4</div></div><h4 style="margin-top:12px">Reports until the night</h4><p class="muted small">Your shop opens straight away; a daily brief keeps you on track.</p></div>
+  <div class="grid g4" style="margin-top:40px" data-stagger>
+    <div class="card"><div class="service" style="padding:0;border:0;background:none"><div class="num">1</div></div><h4 style="margin-top:12px">Choose a plan</h4><p class="muted small">Pick the size of your event. VAT is added at checkout.</p></div>
+    <div class="card"><div class="service" style="padding:0;border:0;background:none"><div class="num">2</div></div><h4 style="margin-top:12px">Pick your venue</h4><p class="muted small">Choose from the Riga directory or add your own. The AI sends the booking request.</p></div>
+    <div class="card"><div class="service" style="padding:0;border:0;background:none"><div class="num">3</div></div><h4 style="margin-top:12px">Tell us about the night</h4><p class="muted small">Audience, prices, line-up and contacts. About ten minutes.</p></div>
+    <div class="card"><div class="service" style="padding:0;border:0;background:none"><div class="num">4</div></div><h4 style="margin-top:12px">Reports until the night</h4><p class="muted small">Your shop opens straight away; a daily brief keeps you on track.</p></div>
   </div>
 </div></section>
 
-<section class="s" id="pricing" style="padding-top:0"><div class="wrap">
+<div class="bigword" aria-hidden="true"><div data-xspeed=".3" style="margin-left:-40%">ONE PRICE <span>✦</span> PER EVENT <span>✦</span> ONE PRICE <span>✦</span> PER EVENT</div></div>
+<section class="s" id="pricing" style="padding-top:0" data-shape="3" data-fade=".45"><div class="wrap">
   <div class="s-head center"><span class="eyebrow reveal">Pricing</span><h2 data-split style="margin-top:16px">One price <span class="it">per event</span></h2><p class="lead reveal">Launch offer: save up to 75%. All eight AI employees and all three automation modes are in every plan. Prices exclude 21% VAT.</p></div>
   <div class="plans" style="margin-top:48px" id="plans"></div>
 </div></section>
@@ -168,7 +184,7 @@
   <div class="muted small" style="margin-top:16px">Our promise to every customer</div>
 </div></div></section>
 
-<section class="s" id="faq" style="padding-top:0"><div class="wrap narrow">
+<section class="s" id="faq" style="padding-top:0" data-shape="2" data-fade=".35"><div class="wrap narrow">
   <div class="s-head"><span class="eyebrow reveal">Questions</span><h2 style="margin-top:16px" class="reveal">Good to know</h2></div>
   <div style="margin-top:24px" class="faqs">
     <details class="faq"><summary>What is AARON, in one sentence?</summary><p>An online event agency where eight AI employees do the busy work of your event, and you make the decisions.</p></details>
@@ -192,7 +208,7 @@
   </div>
 </div></section>
 
-<section class="s" style="padding-top:0"><div class="wrap"><div class="cta-band reveal">
+<section class="s" style="padding-top:0" data-shape="0"><div class="wrap"><div class="cta-band reveal-scale">
   <h2>Ready for a calmer <span class="it">show week?</span></h2>
   <p class="lead" style="max-width:560px;margin:16px auto 0">Set up your event in about ten minutes, or look around the example dashboard first.</p>
   <div class="row" style="justify-content:center;margin-top:28px"><a class="btn btn-primary btn-lg" href="app.html#/buy">Plan your event</a><a class="btn btn-secondary btn-lg" href="app.html#/demo">Try the demo dashboard</a></div>
@@ -215,6 +231,7 @@
 <script src="assets/lang-data.js" defer></script>
 <script src="assets/lang.js" defer></script>
 <script src="assets/fx.js" defer></script>
+<script src="assets/motion.js" defer></script>
 <script src="assets/chat.js" defer></script>
 <script src="assets/home.js" defer></script>
 </body>

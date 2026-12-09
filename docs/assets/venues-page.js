@@ -39,7 +39,7 @@
     $("#vdlg").addEventListener("click", e => { if (e.target.id === "vdlg") e.target.close(); });
     $("#vtype").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; type = b.dataset.t; document.querySelectorAll("#vtype .chip").forEach(c => { const on = c.dataset.t === type; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); }); draw(); });
     ["#vq", "#vcap", "#vkind"].forEach(s => $(s).addEventListener("input", draw));
-    draw(); FX.init(); FX.field($("#fx"), { intensity: .7 });
+    draw(); FX.init(); FX.field($("#fx"), { intensity: .7 }); if (window.MOTION) MOTION.init();
     if (location.hash) { const v = V.byId(location.hash.slice(1)); if (v) { setTimeout(() => { document.getElementById(v.id)?.scrollIntoView({ block: "center" }); more(v); }, 200); } }
   });
 })();

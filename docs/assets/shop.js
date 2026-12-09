@@ -51,6 +51,31 @@
     const cart = {}; let promo = null, step = "pick", buyer = { name: "", email: "", phone: "" }, last = null;
     const lineup = ws.event.bookings.slice().sort((a, b) => CORE.toMin(a.set[0]) - CORE.toMin(b.set[0])).map(b => b.act);
     const doorsAt = zoned(E.date, E.doors, E.tz || "Europe/Riga");
+    // the organiser's look (Brand & look in their dashboard)
+    const preview = qs.get("preview") === "1";
+    const BR = () => (window.BRAND ? BRAND.get(ws).shop : { hero: "poster", countdown: true, stock: true, lineup: true });
+    if (window.BRAND) BRAND.apply(BR(), { shop: true });
+    if (preview) { const n = document.createElement("div"); n.className = "preview-note"; n.textContent = "PREVIEW"; document.body.appendChild(n); }
+    let heroGL = null, bump = null;
+    const heroKey = () => { const b = BR(); return [b.hero, b.cover, b.tagline, b.countdown, b.stock, b.lineup, b.motion, b.tilt, b.parallax].join("|"); };
+    let drawnKey = "";
+    const killHero = () => { if (heroGL) { heroGL.destroy(); heroGL = null; } const c = $("#poster"); if (c && c.dataset.gl) { const g = c.getContext("webgl"); const x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } };
+    const startHero = () => {
+      const b = BR(), c = $("#poster"); if (!c) return;
+      if (b.hero === "particles" && window.MOTION) { heroGL = MOTION.particles(c, { auto: 5, seq: [0, 3, 2], accent: b.accent, gain: 1.25, size: innerWidth < 760 ? 3 : 2.6, count: innerWidth < 760 ? 3000 : 6500 }); if (heroGL) { c.dataset.gl = "1"; return; } }
+      if (b.hero === "light" && document.documentElement.dataset.motion !== "off") { c.dataset.gl = "1"; FX.field(c, { intensity: .9 }); return; }
+      FX.art(c, ws.id + E.name);
+    };
+    // 3D tilt toward the pointer and parallax on scroll, for the top of the shop
+    const fineP = matchMedia("(pointer:fine)").matches;
+    document.addEventListener("pointermove", e => { const h = e.target.closest && e.target.closest(".shop-hero.tiltable"); if (!h) return; const r = h.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; h.style.transform = `perspective(1200px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`; }, { passive: true });
+    document.addEventListener("pointerout", e => { const h = e.target.closest && e.target.closest(".shop-hero.tiltable"); if (h && !h.contains(e.relatedTarget)) h.style.transform = ""; });
+    addEventListener("scroll", () => { const h = $(".shop-hero.parallax .copy"); if (h) h.style.translate = `0 ${Math.min(120, scrollY * .25).toFixed(1)}px`; const bg = $(".shop-hero.parallax>*:first-child"); if (bg) bg.style.translate = `0 ${Math.min(160, scrollY * .4).toFixed(1)}px`; }, { passive: true });
+    addEventListener("message", e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== "aaron-brand" || !e.data.shop) return;
+      ws.brand = Object.assign({}, ws.brand, { shop: e.data.shop }); BRAND.apply(BR(), { shop: true });
+      if (heroKey() !== drawnKey) draw(); else if (heroGL) heroGL.setAccent(BR().accent);
+    });
     // schema.org Event, so search engines can read the event (audit 6.3)
     const ld = document.createElement("script"); ld.type = "application/ld+json";
     ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Event", name: E.name, startDate: new Date(doorsAt).toISOString(), eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -71,12 +96,15 @@
     }
     function draw() {
       const tt = totals();
+      const b = BR(), cover = window.BRAND ? BRAND.safeCover(b.cover) : "", tag = b.tagline || E.tagline || "", still = document.documentElement.dataset.motion === "off";
+      const heroBg = b.hero === "image" && cover ? `<div class="cover" style="background-image:url('${cover}')"></div>` : b.hero === "plain" ? '<div class="plain"></div>' : '<canvas id="poster"></canvas>';
+      killHero(); drawnKey = heroKey();
       root.innerHTML = `<section class="hero" style="padding:0"><div class="wrap" style="padding-top:28px">
-        <div style="position:relative;border-radius:28px;overflow:hidden;min-height:clamp(260px,40vw,420px);display:flex;align-items:flex-end;border:1px solid var(--line2)"><canvas id="poster" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-          <div style="position:relative;padding:clamp(20px,4vw,44px);width:100%;background:linear-gradient(transparent,rgba(7,7,12,.85))"><span class="eyebrow">${esc(E.genre || "Live event")} · ${esc(E.city || "Riga")}</span><h1 style="font-size:clamp(38px,6.6vw,92px);margin-top:12px">${esc(E.name)}</h1>${E.tagline ? `<p class="lead" style="max-width:720px;margin:12px 0 0">${esc(E.tagline)}</p>` : ""}</div></div>
-        <div class="row" style="justify-content:space-between;margin-top:20px;gap:16px"><div class="row" style="gap:10px 22px;color:var(--ink2);font-weight:500"><span>📅 ${esc(dateFmt(E.date))}</span><span>🕘 ${esc(t("doors"))} ${esc(E.doors)}</span><span>📍 ${esc(A.place(E))}</span></div><div class="row" id="cd" aria-label="Countdown"></div></div>
-        ${lineup.length ? `<div class="chips" style="margin-top:14px">${lineup.map(a => `<span class="chip" style="cursor:default">${esc(a)}</span>`).join("")}</div>` : ""}</div></section>
-      <div class="wrap" style="padding-top:34px;padding-bottom:80px">${step === "pick" ? `<div class="shop"><div><h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:18px">${esc(t("choose"))}</h2>${tt.stock.map(s => `<div class="tier ${cart[s.name] ? "sel" : ""} ${s.open ? "" : "off"}"><div class="info"><b style="font-size:17px">${esc(s.name)}</b><div class="small muted">${esc((t("tiers") || {})[s.name] || "")}</div><div class="tiny" style="margin-top:4px;color:${s.left < 30 && s.open ? "var(--warn)" : "var(--muted)"}">${s.open ? (s.left < 30 ? esc(t("onlyLeft", { n: s.left })) : esc(t("available"))) : s.left <= 0 ? esc(t("soldOut")) : esc(t("notOnSale"))}</div></div><div class="price">${eur2(s.price)}</div>${s.open ? `<div class="stepq"><button type="button" data-q="${esc(s.name)}" data-d="-1" aria-label="− ${esc(s.name)}">−</button><b aria-live="polite">${cart[s.name] || 0}</b><button type="button" data-q="${esc(s.name)}" data-d="1" aria-label="+ ${esc(s.name)}">+</button></div>` : ""}</div>`).join("")}
+        <div class="shop-hero ${b.tilt && fineP && !still ? "tiltable" : ""} ${b.parallax && !still ? "parallax" : ""}" style="background:radial-gradient(120% 90% at 70% 0%,#1A1830,#07070C)">${heroBg}
+          <div class="copy"><span class="eyebrow">${esc(E.genre || "Live event")} · ${esc(E.city || "Riga")}</span><h1 style="font-size:clamp(38px,6.6vw,92px);margin-top:12px">${esc(E.name)}</h1>${tag ? `<p class="lead" style="max-width:720px;margin:12px 0 0">${esc(tag)}</p>` : ""}</div></div>
+        <div class="row" style="justify-content:space-between;margin-top:20px;gap:16px"><div class="row" style="gap:10px 22px;color:var(--ink2);font-weight:500"><span>📅 ${esc(dateFmt(E.date))}</span><span>🕘 ${esc(t("doors"))} ${esc(E.doors)}</span><span>📍 ${esc(A.place(E))}</span></div>${b.countdown ? '<div class="row" id="cd" aria-label="Countdown"></div>' : ""}</div>
+        ${lineup.length && b.lineup ? `<div class="chips" style="margin-top:14px">${lineup.map(a => `<span class="chip" style="cursor:default">${esc(a)}</span>`).join("")}</div>` : ""}</div></section>
+      <div class="wrap" style="padding-top:34px;padding-bottom:80px">${step === "pick" ? `<div class="shop"><div><h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:18px">${esc(t("choose"))}</h2>${tt.stock.map(s => `<div class="tier ${cart[s.name] ? "sel" : ""} ${s.open ? "" : "off"}"><div class="info"><b style="font-size:17px">${esc(s.name)}</b><div class="small muted">${esc((t("tiers") || {})[s.name] || "")}</div><div class="tiny" style="margin-top:4px;color:${s.left < 30 && s.open && b.stock ? "var(--warn)" : "var(--muted)"}">${s.open ? (s.left < 30 && b.stock ? esc(t("onlyLeft", { n: s.left })) : esc(t("available"))) : s.left <= 0 ? esc(t("soldOut")) : esc(t("notOnSale"))}</div></div><div class="price">${eur2(s.price)}</div>${s.open ? `<div class="stepq"><button type="button" data-q="${esc(s.name)}" data-d="-1" aria-label="− ${esc(s.name)}">−</button><b aria-live="polite">${cart[s.name] || 0}</b><button type="button" data-q="${esc(s.name)}" data-d="1" aria-label="+ ${esc(s.name)}">+</button></div>` : ""}</div>`).join("")}
           <p class="tiny muted" style="margin-top:14px">${esc(t("inclVat"))}</p></div>
         ${summary(tt, `<button class="btn btn-primary btn-lg" style="width:100%;margin-top:14px" id="next" ${tt.n ? "" : "disabled"}>${esc(t("cont"))}</button>`)}</div>`
       : step === "details" ? `<div class="shop"><form class="card" id="df" novalidate><h2 style="font-size:28px">${esc(t("details"))}</h2><p class="muted small">${esc(t("sentTo"))}</p><div class="form-grid" style="margin-top:14px"><div class="field full"><label for="bn">${esc(t("fullName"))}</label><input id="bn" autocomplete="name" value="${esc(buyer.name)}" required></div><div class="field"><label for="be">${esc(t("email"))}</label><input id="be" type="email" autocomplete="email" value="${esc(buyer.email)}" required></div><div class="field"><label for="bp">${esc(t("phone"))}</label><input id="bp" type="tel" autocomplete="tel" value="${esc(buyer.phone)}"></div></div>
@@ -84,8 +112,9 @@
           <div class="row" style="margin-top:14px"><button type="button" class="btn btn-secondary" id="back">${esc(t("back"))}</button><span class="spacer"></span><button type="submit" class="btn btn-primary btn-lg">${esc(t("toPay"))}</button></div></form>${summary(tt, "")}</div>`
       : step === "pay" ? `<div class="shop"><div class="card"><div class="row" style="margin-bottom:16px"><h2 style="font-size:28px;flex:1">${esc(t("payment"))}</h2><button type="button" class="btn btn-sm btn-secondary" id="back">${esc(t("back"))}</button></div><div id="pay"></div></div>${summary(tt, `<p class="small muted" style="margin:12px 0 0">${esc(t("ticketsFor"))} <b>${esc(buyer.name)}</b> · ${esc(buyer.email)}</p>`)}</div>` : ""}
       ${step === "done" ? doneHTML() : ""}</div>`;
-      FX.art($("#poster"), ws.id + E.name); countdown();
-      $$("[data-q]").forEach(b => b.addEventListener("click", () => { const s = tt.stock.find(x => x.name === b.dataset.q); const n = Math.max(0, Math.min((cart[s.name] || 0) + +b.dataset.d, s.left, 10 - (tt.n - (cart[s.name] || 0)))); cart[s.name] = n; draw(); $(`[data-q="${CSS.escape(s.name)}"][data-d="${b.dataset.d}"]`)?.focus(); }));
+      startHero(); countdown();
+      if (bump) { const q = $(`[data-q="${CSS.escape(bump)}"]`); const v = q && q.parentElement.querySelector("b"); if (v) { v.classList.add("bump"); setTimeout(() => v.classList.remove("bump"), 260); } bump = null; }
+      $$("[data-q]").forEach(b => b.addEventListener("click", () => { const s = tt.stock.find(x => x.name === b.dataset.q); const n = Math.max(0, Math.min((cart[s.name] || 0) + +b.dataset.d, s.left, 10 - (tt.n - (cart[s.name] || 0)))); cart[s.name] = n; bump = s.name; draw(); $(`[data-q="${CSS.escape(s.name)}"][data-d="${b.dataset.d}"]`)?.focus(); }));
       $("#pc")?.addEventListener("submit", e => { e.preventDefault(); const c = $("#pci").value.trim().toUpperCase(); const p = ws.promo.codes.find(x => x.code === c); if (!p) { $("#pcm").textContent = t("badCode"); $("#pci").setAttribute("aria-invalid", "true"); return; } promo = p; draw(); });
       $("#rmpc")?.addEventListener("click", () => { promo = null; draw(); });
       $("#next")?.addEventListener("click", () => { step = "details"; draw(); scrollTo({ top: $(".shop").offsetTop - 90, behavior: "smooth" }); });
@@ -126,5 +155,6 @@
       });
     }
     drawLang(draw); draw(); setInterval(countdown, 30000);
+    if (!preview && window.BRAND && BR().loader) BRAND.shopIntro(ws.id, E.name);
   });
 })();
