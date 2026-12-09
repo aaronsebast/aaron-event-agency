@@ -31,6 +31,18 @@ AARON is set up as an AI event production agency based in **Riga, Latvia**. The 
 - **Languages:** the website switches between English, Latvian, Russian, Ukrainian, German, French and Spanish (`assets/lang-data.js`).
 - **Daily emails** use the site's look: a dark card with an animated aurora header.
 
+**Motion and personal style.** The public pages open with a short intro loader. Then a 3D particle cloud follows you down the page and changes shape for each section: a mirror ball, the AARON "A", a sound wave and a ring of light. In "Meet the team" you scroll past the eight agents as glass cards in 3D. There's also parallax, scroll reveals, spotlight borders on hover, ripples on buttons and a cursor that labels what it's pointing at. Visitors can choose an accent colour, a motion level (Cinematic, Calm or Off) and high-contrast text from the **Experience** button. Anyone whose device asks for reduced motion gets a still page.
+
+**Brand & look (for plan buyers).** In the dashboard, Brand & look styles the customer's own ticket shop:
+- theme: Midnight, Daylight or High contrast;
+- accent colour, with a live contrast check;
+- headline font and corner style;
+- the top of the shop: 3D particles, light flow, poster art, their own photo or a plain colour;
+- tagline and motion level;
+- which details guests see: intro, parallax, 3D tilt, countdown, tickets left, line-up.
+
+A live preview updates as they click. The same page sets up their dashboard: dark, light or high-contrast theme, accent, density, motion and which home cards show.
+
 **Try it:** open `app.html#/demo` (or "Try the demo dashboard" on the log-in page) to see the example event's dashboard. There are no shared demo passwords. The agency admin is created per browser at `app.html#/admin-setup`. Accounts and events are stored in the browser; see [SECURITY.md](SECURITY.md) for what that means.
 
 **Why not Python for the website?** GitHub Pages only serves static files, so Python can't run there. Python *can* run on GitHub Actions, but the agents already run there in Node and share one rule set with the website and the Apps Script backend. For a real launch, the natural next step is a small server (Python with FastAPI is a good choice) plus a payment provider such as Stripe or Montonio.
