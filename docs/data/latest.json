@@ -1,9 +1,9 @@
 {
  "agency": "AARON AI Event Production Agency",
- "ran_at": "2026-12-09 22:24:00",
- "report_date": "2026-12-09",
+ "ran_at": "2026-12-11 00:22:41",
+ "report_date": "2026-12-11",
  "mode": "gemini",
- "model": "gemini-3.5-flash-lite",
+ "model": "gemini-flash-latest",
  "data": {
   "event": {
    "name": "Northern Lights Night",
@@ -37,7 +37,7 @@
    ]
   },
   "brief": "# Event brief: Northern Lights Night (fictional example)\n\n> A made-up event so the agency has something to work on. Replace it with your own event.\n\n**What it is:** a one-night electronic and live music event in Riga, Latvia, on Saturday 19 December 2026. Doors 21:00, music must stop at 02:45, venue closes at 03:00.\n\n**Venue:** Hall Saule, a restored 1930s concert hall with a balcony. Capacity 600 people including the balcony.\n\n**Line-up:** DJ Kalns (headliner, from Berlin), Mira Vale (live set), Ostra Duo, and Lina K (opening).\n\n**Audience:** students and young professionals aged 20 to 35 in Riga, plus visitors in town for the holidays.\n\n**Tickets:** Early bird 22 EUR (150 tickets, sold out), Regular 32 EUR, VIP 65 EUR (60 tickets, balcony access and fast entry). Sold online only.\n\n**Goal:** sell out the 600 places, break even at least a week before the event, and run a safe night with no entry queue longer than 30 minutes.\n\n**Promo budget:** 600 EUR of paid promotion in total.\n\n**Tone:** elegant and exciting, a little mysterious. Never cheap or pushy.\n\n**Facts the team can use:** the venue is fully seated on the balcony and standing downstairs; there is a cloakroom; no re-entry after 01:00; ID is checked at the door (18+).\n\n**Things we must never say:** \"free drinks\", \"guaranteed\", \"last tickets\" (until fewer than 30 remain), or any attendance or sales number that has not been measured.",
-  "tickets_csv": "date,channel,tier,qty\n2026-10-20,Website,Early bird,5\n2026-10-20,Instagram link,Early bird,3\n2026-10-20,Student union,Early bird,2\n2026-10-21,Website,Early bird,4\n2026-10-21,Instagram link,Early bird,2\n2026-10-21,Student union,Early bird,3\n2026-10-22,Website,Early bird,3\n2026-10-22,Instagram link,Early bird,2\n2026-10-22,Student union,Early bird,2\n2026-10-23,Website,Early bird,3\n2026-10-23,Instagram link,Early bird,2\n2026-10-23,Student union,Early bird,2\n2026-10-24,Website,Early bird,3\n2026-10-24,Instagram link,Early bird,2\n2026-10-24,Student union,Early bird,2\n2026-10-25,Website,Early bird,5\n2026-10-25,Instagram link,Early bird,2\n2026-10-25,Student union,Early bird,1\n2026-10-26,Website,Early bird,3\n2026-10-26,Instagram link,Early bird,3\n2026-10-26,Student union,Early bird,2\n2026-10-27,Website,Early bird,5\n2026-10-27,Instagram link,Early bird,3\n2026-10-27,Student union,Early bird,2\n2026-10-28,Website,Early bird,3\n2026-10-28,Instagram link,Early bird,3\n2026-10-28,Student union,Early bird,3\n2026-10-29,Website,Early bird,4\n2026-10-29,Instagram link,Early bird,3\n2026-10-29,Student union,Early bird,2\n2026-10-30,Website,Early bird,6\n2026-10-30,Instagram link,Early bird,3\n2026-10-30,Student union,Early bird,3\n2026-10-31,Website,Early bird,6\n2026-10-31,Instagram link,Early bird,2\n2026-10-31,Student union,Early bird,2\n2026-11-01,Website,Early bird,6\n2026-11-01,Instagram link,Early bird,3\n2026-11-01,Student union,Early bird,2\n2026-11-02,Website,Early bird,3\n2026-11-02,Instagram link,Early bird,3\n2026-11-02,Student union,Early bird,1\n2026-11-03,Website,Early bird,6\n2026-11-03,Instagram link,Early bird,2\n2026-11-03,Student union,Early bird,2\n2026-11-04,Website,Early bird,5\n2026-11-04,Instagram link,Early bird,2\n2026-11-04,Student union,Early bird,2\n2026-11-05,Website,Early bird,5\n2026-11-05,Instagram link,Early bird,2\n2026-11-05,Instagram link,Regular,1\n2026-11-05,Student union,Regular,3\n2026-11-06,Website,Regular,6\n2026-11-06,Instagram link,Regular,2\n2026-11-06,Student union,Regular,1\n2026-11-07,Website,VIP,1\n2026-11-07,Website,Regular,3\n2026-11-07,Instagram link,Regular,3\n2026-11-07,Student union,Regular,2\n2026-11-08,Website,VIP,1\n2026-11-08,Website,Regular,2\n2026-11-08,Instagram link,Regular,3\n2026-11-08,Student union,Regular,3\n2026-11-09,Website,VIP,1\n2026-11-09,Website,Regular,4\n2026-11-09,Instagram link,Regular,3\n2026-11-09,Student union,Regular,1\n2026-11-10,Website,Regular,4\n2026-11-10,Instagram link,Regular,4\n2026-11-10,Student union,Regular,2\n2026-11-11,Website,VIP,1\n2026-11-11,Website,Regular,2\n2026-11-11,Instagram link,Regular,3\n2026-11-11,Student union,Regular,1\n2026-11-12,Website,VIP,1\n2026-11-12,Website,Regular,4\n2026-11-12,Instagram link,Regular,2\n2026-11-12,Student union,Regular,2\n2026-11-13,Website,VIP,1\n2026-11-13,Website,Regular,3\n2026-11-13,Instagram link,Regular,2\n2026-11-13,Student union,Regular,3\n2026-11-14,Website,Regular,7\n2026-11-14,Instagram link,Regular,2\n2026-11-14,Student union,Regular,3\n2026-11-15,Website,VIP,1\n2026-11-15,Website,Regular,12\n2026-11-15,Instagram link,Regular,6\n2026-11-15,Student union,Regular,7\n2026-11-16,Website,Regular,16\n2026-11-16,Instagram link,Regular,7\n2026-11-16,Student union,Regular,6\n2026-11-17,Website,VIP,1\n2026-11-17,Website,Regular,16\n2026-11-17,Instagram link,Regular,7\n2026-11-17,Student union,Regular,4\n2026-11-18,Website,Regular,15\n2026-11-18,Instagram link,Regular,5\n2026-11-18,Student union,Regular,4\n2026-11-19,Website,Regular,6\n2026-11-19,Instagram link,Regular,2\n2026-11-19,Student union,Regular,2\n2026-11-20,Website,VIP,1\n2026-11-20,Website,Regular,5\n2026-11-20,Instagram link,Regular,4\n2026-11-20,Student union,Regular,3\n2026-11-21,Website,Regular,8\n2026-11-21,Instagram link,Regular,4\n2026-11-21,Student union,Regular,2\n2026-11-22,Website,VIP,1\n2026-11-22,Website,Regular,5\n2026-11-22,Instagram link,Regular,3\n2026-11-22,Student union,Regular,2\n2026-11-23,Website,VIP,1\n2026-11-23,Website,Regular,6\n2026-11-23,Instagram link,Regular,3\n2026-11-23,Student union,Regular,4\n2026-11-24,Website,Regular,6\n2026-11-24,Instagram link,Regular,3\n2026-11-24,Student union,Regular,3\n2026-11-25,Website,VIP,1\n2026-11-25,Website,Regular,4\n2026-11-25,Instagram link,Regular,3\n2026-11-25,Student union,Regular,3\n2026-11-26,Website,Regular,8\n2026-11-26,Instagram link,Regular,2\n2026-11-26,Student union,Regular,3\n2026-11-27,Website,VIP,1\n2026-11-27,Website,Regular,5\n2026-11-27,Instagram link,Regular,2\n2026-11-27,Student union,Regular,3\n2026-11-28,Website,Regular,7\n2026-11-28,Instagram link,Regular,4\n2026-11-28,Student union,Regular,3\n2026-11-29,Website,VIP,1\n2026-11-29,Website,Regular,6\n2026-11-29,Instagram link,Regular,3\n2026-11-29,Student union,Regular,3\n2026-11-30,Website,VIP,1\n2026-11-30,Website,Regular,6\n2026-11-30,Instagram link,Regular,3\n2026-11-30,Student union,Regular,2\n2026-12-01,Website,Regular,5\n2026-12-01,Instagram link,Regular,4\n2026-12-01,Student union,Regular,3\n2026-12-02,Website,Regular,5\n2026-12-02,Instagram link,Regular,3\n2026-12-02,Student union,Regular,3\n2026-12-03,Website,VIP,1\n2026-12-03,Website,Regular,4\n2026-12-03,Instagram link,Regular,5\n2026-12-03,Student union,Regular,3\n2026-12-04,Website,VIP,1\n2026-12-04,Website,Regular,4\n2026-12-04,Instagram link,Regular,4\n2026-12-04,Student union,Regular,3\n2026-12-05,Website,VIP,1\n2026-12-05,Website,Regular,4\n2026-12-05,Instagram link,Regular,3\n2026-12-05,Student union,Regular,3\n2026-12-06,Website,VIP,1\n2026-12-06,Website,Regular,4\n2026-12-06,Instagram link,Regular,5\n2026-12-06,Student union,Regular,4\n2026-12-07,Website,VIP,1\n2026-12-07,Website,Regular,4\n2026-12-07,Instagram link,Regular,4\n2026-12-07,Student union,Regular,4\n2026-12-08,Website,VIP,1\n2026-12-08,Website,Regular,4\n2026-12-08,Instagram link,Regular,3\n2026-12-08,Student union,Regular,4\n",
+  "tickets_csv": "date,channel,tier,qty\n2026-10-20,Website,Early bird,5\n2026-10-20,Instagram link,Early bird,3\n2026-10-20,Student union,Early bird,2\n2026-10-21,Website,Early bird,4\n2026-10-21,Instagram link,Early bird,2\n2026-10-21,Student union,Early bird,3\n2026-10-22,Website,Early bird,3\n2026-10-22,Instagram link,Early bird,2\n2026-10-22,Student union,Early bird,2\n2026-10-23,Website,Early bird,3\n2026-10-23,Instagram link,Early bird,2\n2026-10-23,Student union,Early bird,2\n2026-10-24,Website,Early bird,3\n2026-10-24,Instagram link,Early bird,2\n2026-10-24,Student union,Early bird,2\n2026-10-25,Website,Early bird,5\n2026-10-25,Instagram link,Early bird,2\n2026-10-25,Student union,Early bird,1\n2026-10-26,Website,Early bird,3\n2026-10-26,Instagram link,Early bird,3\n2026-10-26,Student union,Early bird,2\n2026-10-27,Website,Early bird,5\n2026-10-27,Instagram link,Early bird,3\n2026-10-27,Student union,Early bird,2\n2026-10-28,Website,Early bird,3\n2026-10-28,Instagram link,Early bird,3\n2026-10-28,Student union,Early bird,3\n2026-10-29,Website,Early bird,4\n2026-10-29,Instagram link,Early bird,3\n2026-10-29,Student union,Early bird,2\n2026-10-30,Website,Early bird,6\n2026-10-30,Instagram link,Early bird,3\n2026-10-30,Student union,Early bird,3\n2026-10-31,Website,Early bird,6\n2026-10-31,Instagram link,Early bird,2\n2026-10-31,Student union,Early bird,2\n2026-11-01,Website,Early bird,6\n2026-11-01,Instagram link,Early bird,3\n2026-11-01,Student union,Early bird,2\n2026-11-02,Website,Early bird,3\n2026-11-02,Instagram link,Early bird,3\n2026-11-02,Student union,Early bird,1\n2026-11-03,Website,Early bird,6\n2026-11-03,Instagram link,Early bird,2\n2026-11-03,Student union,Early bird,2\n2026-11-04,Website,Early bird,5\n2026-11-04,Instagram link,Early bird,2\n2026-11-04,Student union,Early bird,2\n2026-11-05,Website,Early bird,5\n2026-11-05,Instagram link,Early bird,2\n2026-11-05,Instagram link,Regular,1\n2026-11-05,Student union,Regular,3\n2026-11-06,Website,Regular,6\n2026-11-06,Instagram link,Regular,2\n2026-11-06,Student union,Regular,1\n2026-11-07,Website,VIP,1\n2026-11-07,Website,Regular,3\n2026-11-07,Instagram link,Regular,3\n2026-11-07,Student union,Regular,2\n2026-11-08,Website,VIP,1\n2026-11-08,Website,Regular,2\n2026-11-08,Instagram link,Regular,3\n2026-11-08,Student union,Regular,3\n2026-11-09,Website,VIP,1\n2026-11-09,Website,Regular,4\n2026-11-09,Instagram link,Regular,3\n2026-11-09,Student union,Regular,1\n2026-11-10,Website,Regular,4\n2026-11-10,Instagram link,Regular,4\n2026-11-10,Student union,Regular,2\n2026-11-11,Website,VIP,1\n2026-11-11,Website,Regular,2\n2026-11-11,Instagram link,Regular,3\n2026-11-11,Student union,Regular,1\n2026-11-12,Website,VIP,1\n2026-11-12,Website,Regular,4\n2026-11-12,Instagram link,Regular,2\n2026-11-12,Student union,Regular,2\n2026-11-13,Website,VIP,1\n2026-11-13,Website,Regular,3\n2026-11-13,Instagram link,Regular,2\n2026-11-13,Student union,Regular,3\n2026-11-14,Website,Regular,7\n2026-11-14,Instagram link,Regular,2\n2026-11-14,Student union,Regular,3\n2026-11-15,Website,VIP,1\n2026-11-15,Website,Regular,12\n2026-11-15,Instagram link,Regular,6\n2026-11-15,Student union,Regular,7\n2026-11-16,Website,Regular,16\n2026-11-16,Instagram link,Regular,7\n2026-11-16,Student union,Regular,6\n2026-11-17,Website,VIP,1\n2026-11-17,Website,Regular,16\n2026-11-17,Instagram link,Regular,7\n2026-11-17,Student union,Regular,4\n2026-11-18,Website,Regular,15\n2026-11-18,Instagram link,Regular,5\n2026-11-18,Student union,Regular,4\n2026-11-19,Website,Regular,6\n2026-11-19,Instagram link,Regular,2\n2026-11-19,Student union,Regular,2\n2026-11-20,Website,VIP,1\n2026-11-20,Website,Regular,5\n2026-11-20,Instagram link,Regular,4\n2026-11-20,Student union,Regular,3\n2026-11-21,Website,Regular,8\n2026-11-21,Instagram link,Regular,4\n2026-11-21,Student union,Regular,2\n2026-11-22,Website,VIP,1\n2026-11-22,Website,Regular,5\n2026-11-22,Instagram link,Regular,3\n2026-11-22,Student union,Regular,2\n2026-11-23,Website,VIP,1\n2026-11-23,Website,Regular,6\n2026-11-23,Instagram link,Regular,3\n2026-11-23,Student union,Regular,4\n2026-11-24,Website,Regular,6\n2026-11-24,Instagram link,Regular,3\n2026-11-24,Student union,Regular,3\n2026-11-25,Website,VIP,1\n2026-11-25,Website,Regular,4\n2026-11-25,Instagram link,Regular,3\n2026-11-25,Student union,Regular,3\n2026-11-26,Website,Regular,8\n2026-11-26,Instagram link,Regular,2\n2026-11-26,Student union,Regular,3\n2026-11-27,Website,VIP,1\n2026-11-27,Website,Regular,5\n2026-11-27,Instagram link,Regular,2\n2026-11-27,Student union,Regular,3\n2026-11-28,Website,Regular,7\n2026-11-28,Instagram link,Regular,4\n2026-11-28,Student union,Regular,3\n2026-11-29,Website,VIP,1\n2026-11-29,Website,Regular,6\n2026-11-29,Instagram link,Regular,3\n2026-11-29,Student union,Regular,3\n2026-11-30,Website,VIP,1\n2026-11-30,Website,Regular,6\n2026-11-30,Instagram link,Regular,3\n2026-11-30,Student union,Regular,2\n2026-12-01,Website,Regular,5\n2026-12-01,Instagram link,Regular,4\n2026-12-01,Student union,Regular,3\n2026-12-02,Website,Regular,5\n2026-12-02,Instagram link,Regular,3\n2026-12-02,Student union,Regular,3\n2026-12-03,Website,VIP,1\n2026-12-03,Website,Regular,4\n2026-12-03,Instagram link,Regular,5\n2026-12-03,Student union,Regular,3\n2026-12-04,Website,VIP,1\n2026-12-04,Website,Regular,4\n2026-12-04,Instagram link,Regular,4\n2026-12-04,Student union,Regular,3\n2026-12-05,Website,VIP,1\n2026-12-05,Website,Regular,4\n2026-12-05,Instagram link,Regular,3\n2026-12-05,Student union,Regular,3\n2026-12-06,Website,VIP,1\n2026-12-06,Website,Regular,4\n2026-12-06,Instagram link,Regular,5\n2026-12-06,Student union,Regular,4\n2026-12-07,Website,VIP,1\n2026-12-07,Website,Regular,4\n2026-12-07,Instagram link,Regular,4\n2026-12-07,Student union,Regular,4\n2026-12-08,Website,VIP,1\n2026-12-08,Website,Regular,4\n2026-12-08,Instagram link,Regular,3\n2026-12-08,Student union,Regular,4\n2026-12-09,Website,Regular,5\n2026-12-09,Instagram link,Regular,5\n",
   "bookings": [
    {
     "act": "DJ Kalns",
@@ -150,224 +150,146 @@
   "sponsors_csv": "company,contact,email,category,audience,past_events,note\nVilnis Craft Soda,Elina Ozola,elina@vilnis.example.com,Drinks,students and young professionals,3 club nights in 2026,Already confirmed for 500 EUR\nBaltic Board Co,Daniel Kim,daniel@balticboard.example.com,Skate and streetwear shop,18 to 30 urban,Sponsored a skate contest,Asked for logo on screens\nNordlight Energy,  marta liepa ,MARTA@NORDLIGHT.EXAMPLE.COM,Energy drink,students,Festivals in Lithuania,Interested in sampling at the door\nNordlight Energy,Marta Liepa,marta@nordlight.example.com,Energy drink,students,Festivals in Lithuania,(sent twice)\nRitums Coffee,Arjun Menon,arjun@ritums.example.com,Coffee roaster,professionals 25 to 40,Pop-up at a design week,Could run an after-midnight coffee bar\nEastside Barbers,Laura Berzina,laura@eastside.example.com,Barber shop,men 20 to 35,None,Small budget\nTest,Test,not-an-email,,,,\nSaule Cinema Club,Matiss Kalnins,matiss@saulecinema.example.com,Independent cinema,students and film fans,Partnered with a music festival,Could cross-promote to 4000 members\n"
  },
  "outputs": {
-  "ticket": "Hi. Here is the ticket sales update for Northern Lights Night.\n\nWe have sold **590** tickets so far. Total revenue stands at **18073** EUR. Only **10** tickets are left to reach our capacity of **600**. At the current pace of **12.28** sales per day, we forecast a complete sell-out today, on 2026-12-09. \n\nOur biggest sales spike happened right after the line-up was announced on 15 Nov, bringing in **107** tickets over three days. Looking at sales channels, the main website leads with **296** tickets, followed by Instagram with **159**, and the student union with **135**. \n\nFor VIP tickets, we have sold **21** out of the **60** available. We project ending up with **29** VIP sales by the event date, leaving **31** unsold. \n\nHere are two short recommendations for the final days:\n\n* Focus remaining promotion on the website link to clear the last **10** general tickets today.\n* Consider a targeted push for the remaining **31** VIP seats using balcony perks in the messaging.",
-  "booking": "Here is the booking status update for the upcoming event. \n\nWe have signed **3** out of **4** contracts, and everything is moving forward well with Ostra Duo. \n\nHowever, we have a few urgent items to fix. Mira Vale has still not signed the contract we sent on 2026-11-10, and we are missing riders for both Mira and Lina K. We also need to book the Berlin flight for DJ Kalns. \n\nWe have a serious set-time conflict to resolve. Mira Vale and DJ Kalns overlap by **15** minutes between **01:30** and **01:45**. On top of that, DJ Kalns is scheduled to finish at **03:00**, which is **15** minutes past our hard music cut-off at **02:45**. \n\nRegarding finances, total fees are **4550** euros with **1550** euros paid in deposits so far. That leaves **3000** euros still owed to the acts. \n\n* Follow up with Mira Vale on the overdue contract and missing rider today.\n* Collect the missing technical rider from Lina K.\n* Book the flight from Berlin for DJ Kalns and adjust the schedule to fix the overlap and end before **02:45**.",
+  "ticket": "We have reached full capacity for Hall Saule, with all **600** tickets sold and total revenue reaching **18,393** EUR. This includes **150** early bird tickets, **429** regular tickets, and **21** VIP tickets. \n\nOver the last 14 days, sales maintained a steady pace of **12.2** tickets per day, totaling **171** sales. This momentum allowed us to hit our forecast sell-out date on 9 December 2026, well ahead of the event date. \n\nOur largest sales spike took place between 15 November and 18 November, right after the line-up announcement. That four-day window brought in **10",
+  "booking": "Here is a quick booking update for the show.\n\nWe have **3** of our **4** contracts signed. Ostra Duo is completely ready with their rider in. DJ Kalns and Lina K have also signed.\n\nOn the missing side, Mira Vale has not signed her agreement sent on 2026-11-10. We also lack technical riders from Mira Vale and Lina K, and DJ Kalns still needs his Berlin flight booked.\n\nWe face two set-time issues. Mira Vale and DJ Kalns overlap by **15** minutes from **01:30** to **01:45**. Also, DJ Kalns finishes at **03:00**, which exceeds the **02:45** music cutoff by **1",
   "promo": {
    "drafts": [
     {
      "channel": "Instagram post",
-     "text": "The lights return to Hall Saule on Saturday 19 December 2026. Join us for a night of live electronic music with DJ Kalns, Mira Vale, Ostra Duo, and Lina K. Step up to the balcony with a VIP ticket for fast entry and dedicated views. Only 10 tickets remain in total. Secure your place at northernlights.example.com/tickets."
+     "text": "Hall Saule opens its doors at 21:00 on 19 December 2026. Downstairs offers standing space, while the balcony provides a dedicated seat. For balcony access and fast entry, VIP tickets are 65 EUR. Lina K, Ostra Duo, Mira Vale, and Berlin's DJ Kalns share the night. Book online at northernlights.example.com/tickets"
     },
     {
      "channel": "Instagram story",
-     "text": "Saturday 19 December 2026. Hall Saule comes alive in Riga. Only 10 tickets left for Northern Lights Night. Upgrade your evening with a VIP pass for balcony access. Visit northernlights.example.com/tickets."
+     "text": "Sound and shadow meet inside Hall Saule on 19 December 2026. Music runs from 21:00 to 02:45. Find your admission online at northernlights.example.com/tickets"
     },
     {
      "channel": "Facebook event update",
-     "text": "We are just days away from Northern Lights Night at Hall Saule on Saturday 19 December 2026. Doors open at 21:00 for an unforgettable evening of electronic music in Riga. There are only 10 tickets remaining across all tiers. If you prefer a faster arrival and balcony views, a few VIP passes are still available. Find yours at northernlights.example.com/tickets."
+     "text": "A restored 1930s hall becomes the setting for Northern Lights Night on 19 December 2026. Music begins at 21:00 with Lina K, leading into Ostra Duo, Mira Vale live, and DJ Kalns. Regular admission is 32 EUR. VIP admission is 65 EUR and includes seated balcony access with fast entry. Online booking is open at northernlights.example.com/tickets"
     },
     {
      "channel": "Email newsletter",
-     "text": "Subject: Northern Lights Night is almost here\n\nHello everyone,\n\nOur evening of electronic music at Hall Saule in Riga is taking shape for Saturday 19 December 2026. With DJ Kalns and Mira Vale joining us, the atmosphere will be something special.\n\nOnly 10 tickets are still available for the entire event. Consider a VIP ticket if you would like fast entry and access to the 1930s hall balcony.\n\nExplore the details and join us at northernlights.example.com/tickets."
+     "text": "Subject: An evening at Hall Saule\n\nOn Saturday 19 December 2026, Northern Lights Night brings four distinct sets to Hall Saule. Doors open at 21:00. Regular tickets are 32 EUR. For seated balcony access and fast entry, VIP tickets are 65 EUR. Entry is restricted to ages 18 and over. Learn more and reserve your place at northernlights.example.com/tickets"
     },
     {
      "channel": "Student union post",
-     "text": "Looking for plans in Riga before the holidays begin? Northern Lights Night takes over Hall Saule on Saturday 19 December 2026 with live electronic music starting at 21:00. Just 10 tickets remain for students and friends. Grab yours before they are gone at northernlights.example.com/tickets."
+     "text": "A night of electronic and live sound arrives at Hall Saule on Saturday 19 December 2026. Doors open at 21:00, with music from Lina K, Ostra Duo, Mira Vale, and DJ Kalns. Tickets are 32 EUR online. Cloakroom is available and ID is checked at the door for this 18+ event. Tickets are at northernlights.example.com/tickets"
     },
     {
      "channel": "SMS reminder",
-     "text": "Northern Lights Night is this Saturday at Hall Saule. Only 10 tickets left, including a few VIP options with fast entry. Get yours now at northernlights.example.com/tickets."
+     "text": "Northern Lights Night takes place on 19 December 2026 at Hall Saule. Doors open at 21:00. Tickets are available online at northernlights.example.com/tickets"
     }
    ]
   },
   "sponsor": {
    "scores": [
     {
+     "company": "Ritums Coffee",
+     "score": 9,
+     "why": "An after-midnight coffee bar is an ideal low-risk activation for our sold-out crowd of young professionals staying until music ends."
+    },
+    {
      "company": "Baltic Board Co",
-     "score": 6,
-     "why": "Their skate and streetwear focus fits our young urban crowd well, though their logo request on screens needs a careful check."
+     "score": 8,
+     "why": "Their streetwear focus matches our young urban demographic well, and screen branding is effortless to execute."
     },
     {
      "company": "Nordlight Energy",
-     "score": 9,
-     "why": "An energy drink brand aligns perfectly with students at a music night running until 02:45."
-    },
-    {
-     "company": "Ritums Coffee",
-     "score": 8,
-     "why": "Their audience overlaps with our young professionals, and a late-night coffee bar fits the schedule nicely."
-    },
-    {
-     "company": "Eastside Barbers",
-     "score": 5,
-     "why": "They reach men in the right age bracket, but their small budget and lack of past event experience make this a tougher fit."
+     "score": 7,
+     "why": "The product suits late-night partygoers, but door sampling requires careful coordination so entry wait times do not increase."
     },
     {
      "company": "Saule Cinema Club",
-     "score": 7,
-     "why": "They have a good student overlap and a large subscriber base for cross-promotion."
+     "score": 5,
+     "why": "The audience matches well, but ticket cross-promotion offers little value since the event is already sold out."
+    },
+    {
+     "company": "Eastside Barbers",
+     "score": 4,
+     "why": "Their narrow male audience and small budget make them a less impactful fit for this venue."
     }
    ],
    "pitch": {
-    "to": "marta@nordlight.example.com",
-    "subject": "Northern Lights Night sampling partnership",
-    "body": "Hi Marta,\n\nWe are wrapping up our preparations for Northern Lights Night on Saturday, 19 December 2026 at Hall Saule. We are expecting 600 guests aged 20 to 35, and we are almost fully sold out with just 10 tickets left.\n\nGiven your strong connection with students, I think your energy drinks would be a great fit for our crowd at the door. Since you mentioned an interest in sampling, I would love to set up a small station near the entrance when doors open at 21:00. We can keep it simple and low-risk for both sides, with just a basic product drop for our attendees as they arrive.\n\nLet me know if you have time for a quick chat this week to see if this works for you.\n\nBest,\nAaron, Northern Lights Night"
+    "to": "arjun@ritums.example.com",
+    "subject": "Pop-up coffee bar at Northern Lights Night",
+    "body": "Hi Arjun,\n\nNorthern Lights Night takes place on Saturday, 19 December 2026 at Hall Saule in Riga. The event has reached capacity, with 600 young professionals and students confirmed to attend.\n\nDoors open at 21:00 and music ends at 02:45. We would love to host Ritums Coffee for an after-midnight pop-up bar inside the hall. It is a straightforward, low-risk way to serve your roasts to a full room of late-night guests.\n\nWe will set up the counter space and power connections for you. Your team would only need to bring coffee and equipment.\n\nLet me know if you are open to a brief chat this week.\n\nBest,\nAaron, Northern Lights Night"
    }
   },
-  "venue": {
-   "run_of_show": [
-    {
-     "start": "14:00",
-     "end": "16:00",
-     "item": "Crew load-in and initial site setup",
-     "owner": "Venue & Logistics Planner",
-     "music": false
-    },
-    {
-     "start": "16:00",
-     "end": "18:00",
-     "item": "Sound check and technical rehearsals",
-     "owner": "Audio Lead",
-     "music": false
-    },
-    {
-     "start": "18:30",
-     "end": "19:00",
-     "item": "Staff briefing on operations and safety",
-     "owner": "Venue & Logistics Planner",
-     "music": false
-    },
-    {
-     "start": "19:00",
-     "end": "19:30",
-     "item": "Security briefing and gate positioning",
-     "owner": "Head of Security",
-     "music": false
-    },
-    {
-     "start": "21:00",
-     "end": "22:00",
-     "item": "Doors open to public",
-     "owner": "Front of House",
-     "music": false
-    },
-    {
-     "start": "22:00",
-     "end": "23:00",
-     "item": "Lina K performance",
-     "owner": "Artist Liaison",
-     "music": true
-    },
-    {
-     "start": "23:00",
-     "end": "00:30",
-     "item": "Ostra Duo performance",
-     "owner": "Artist Liaison",
-     "music": true
-    },
-    {
-     "start": "00:30",
-     "end": "01:30",
-     "item": "Mira Vale performance",
-     "owner": "Artist Liaison",
-     "music": true
-    },
-    {
-     "start": "01:00",
-     "end": "01:00",
-     "item": "Last entry for attendees",
-     "owner": "Box Office",
-     "music": false
-    },
-    {
-     "start": "01:30",
-     "end": "02:45",
-     "item": "DJ Kalns performance",
-     "owner": "Artist Liaison",
-     "music": true
-    },
-    {
-     "start": "02:45",
-     "end": "03:00",
-     "item": "House lights up and guest exit",
-     "owner": "Front of House",
-     "music": false
-    },
-    {
-     "start": "03:00",
-     "end": "04:30",
-     "item": "Load-out and venue lockup",
-     "owner": "Venue & Logistics Planner",
-     "music": false
-    }
-   ],
-   "notes": "To resolve the overlap and respect the strict music curfew, Mira Vale's set was shortened by 15 minutes to end at 01:30. DJ Kalns now starts immediately at 01:30 and runs until 02:45, cutting 15 minutes off the end to comply with the 02:45 music cutoff. No acts were dropped, and the headliner keeps a substantial 75-minute set."
-  },
-  "safety": "Hi. Here is the crowd safety plan for our Riga event this month. We are on track for a sell-out by today, 2026-12-09. \n\nWith our capacity at **600** guests, winter weather in December means we must manage the outdoor queue carefully so people do not stand in the cold too long. \n\nDuring the peak arrival window from 22:00 to 23:00, **420** guests will arrive. Two entry lanes would mean a **45** minute wait and a backlog of **180** people. By opening **3** lanes instead, we cut the wait to **10** minutes and clear the queue by 23:10. \n\nWe need **8** guards based on the venue ratio, but we currently have **6** booked. Adding **2** guards for the entrances covers the gap at an extra cost of **400** EUR, with each guard working **8** hours at **25** EUR per hour. The extra lane costs **150** EUR. \n\nHere are the key operational points to keep in mind:\n* We are strictly capped at **600** attendees and will monitor entry counts closely.\n* There is a strict no re-entry policy after 01:00.\n* The cloakroom will be fully staffed to handle winter coats quickly. \n\nLet me know if you need any adjustments before load-in at 14:00 on event day.",
-  "budget": "Hi. Here is the budget update for our upcoming event. \n\nOur current costs are **€14,900**. If we add the safety fixes, the total goes up by **€550** to **€15,450**. This covers two extra guards and extra entry lane staff. \n\nIncome so far is **€18,573**, combining our ticket sales and sponsor funds. We actually broke even yesterday on **2026-12-08**, so we are already past that point. \n\nBased on our projected revenue of **€18,657**, we are looking at a forecast profit of **€3,707**. If every ticket sells, that profit could reach **€4,730**. \n\nHere are two things to watch right now:\n* Artist fees still unpaid total **€3,000**.\n* Final staffing and safety costs need a last check before **2026-12-12**.\n\nLet me know if you want to go over the numbers.",
+  "safety": "Here is the safety plan for our upcoming Riga event.\n\nWe need to adjust security staffing before doors open at **21:00**. For our expected sell-out attendance of **600**, venue rules require **1** guard per **100** guests plus **2** at the entrances, totaling **8** guards. We currently have **6** booked, leaving a gap of **2** guards. Booking them for **8** hours at **25** euros per hour will cost an extra **400** euros.\n\nOutdoor queues in Riga in December are a serious concern. Between **22:00** and **23:00**, **420** guests will arrive. Our current **2** lanes process **4** guests per minute.",
+  "budget": "Here is the latest budget update for our event.\n\nOur current total costs are **€14,900**. With the safety fixes included, total costs will be **€15,450**, which adds an extra **€550** for two more security guards and entry lane staff.\n\nIncome so far stands at **€18,393** from ticket sales, alongside **€500** from our sponsor. \n\nWe have already reached break-even. We crossed that milestone on 2026-12-09, well ahead of our target date of 2026-12-12. Therefore, we need **0** further tickets and **€0** in revenue to break even",
   "pm": {
-   "headline": "All agents are aligned with our core event parameters and ready for final execution.",
+   "headline": "The event is fully sold out and financially secure, but promo messaging, artist schedules, and entrance staffing need quick adjustments.",
    "agent_reviews": [
     {
      "agent": "ticket",
-     "verdict": "Approved",
-     "note": "Ticket numbers and sell-out forecast match the source data accurately."
+     "verdict": "Needs review",
+     "note": "Sales figures match our data exactly, but the update cuts off mid-sentence."
     },
     {
      "agent": "booking",
-     "verdict": "Approved",
-     "note": "Correctly flags the set-time conflict and schedule adjustment to meet the 02:45 curfew."
+     "verdict": "Needs review",
+     "note": "It correctly identifies the schedule overlap and curfew breach, though the text ends abruptly."
     },
     {
      "agent": "promo",
-     "verdict": "Approved",
-     "note": "All copy formats meet character limits and include the proper link."
+     "verdict": "Redo",
+     "note": "All copy promotes ticket purchases even though the event is completely sold out."
     },
     {
      "agent": "sponsor",
      "verdict": "Approved",
-     "note": "Picks Nordlight Energy as the top match and drafts an appropriate outreach."
+     "note": "All details align with our facts and the pitch targets the highest-scoring partner."
     },
     {
      "agent": "venue",
-     "verdict": "Approved",
-     "note": "Run of show successfully resolves the artist schedule overlap and respects the 02:45 music curfew."
+     "verdict": "Needs review",
+     "note": "The venue agent did not submit a report for this review."
     },
     {
      "agent": "safety",
      "verdict": "Approved",
-     "note": "Accurately factors in the 600-person capacity, guard deficit, and 3-lane entry queue times."
+     "note": "Staffing calculations match our requirement of eight guards and the queue risk is clearly highlighted."
     },
     {
      "agent": "budget",
      "verdict": "Approved",
-     "note": "Reflects the correct base costs, safety fix additions, and break-even status."
+     "note": "Cost and income figures match our verified totals, including the safety adjustments."
     }
    ],
    "links": [
-    "Booking agent schedule fixes align with venue run of show to respect the 02:45 music cutoff",
-    "Safety agent guard additions match the budget agent provisions for safety fixes",
-    "Ticket sales pace supports the budget and promo projections for a sell-out"
+    "Safety staffing additions for two guards and a third lane are already incorporated into the updated budget costs.",
+    "Promo copy continues selling tickets, which contradicts the confirmed sell-out recorded by ticketing.",
+    "Booking schedule overruns past the 02:45 music curfew directly affect venue and security staffing hours."
    ],
    "risks": [
-    "Mira Vale contract remains unsigned and technical riders are still missing from Mira Vale and Lina K",
-    "Two security guards still need to be booked to meet the requirement of eight total guards"
+    "Guests face up to 45 minutes of winter queue time if we do not add a third entry lane.",
+    "DJ Kalns playing past 02:45 risks curfew fines and venue overtime charges.",
+    "Unsigned contracts and missing riders for Mira Vale and Lina K threaten set production."
    ],
    "next_actions": [
     {
-     "owner": "Artist Liaison",
-     "action": "Secure overdue contract from Mira Vale and technical riders from Mira Vale and Lina K",
-     "due": "2026-12-11"
-    },
-    {
-     "owner": "Venue & Logistics Planner",
-     "action": "Book the two remaining security guards and finalize entry lane setup",
+     "owner": "promo",
+     "action": "Rewrite all public copy to announce a sell-out and share door times instead of ticket links.",
      "due": "2026-12-12"
     },
     {
-     "owner": "Artist Liaison",
-     "action": "Book Berlin flight for DJ Kalns",
-     "due": "2026-12-11"
+     "owner": "booking",
+     "action": "Adjust set times to resolve artist overlap and enforce the 02:45 music curfew.",
+     "due": "2026-12-12"
+    },
+    {
+     "owner": "booking",
+     "action": "Secure Mira Vale contract, collect missing riders, and book travel for DJ Kalns.",
+     "due": "2026-12-13"
+    },
+    {
+     "owner": "safety",
+     "action": "Confirm bookings for two additional guards and prepare a third check-in lane.",
+     "due": "2026-12-14"
+    },
+    {
+     "owner": "Producer",
+     "action": "Request the missing operational checklist from the venue manager.",
+     "due": "2026-12-12"
     }
    ]
   }
@@ -376,42 +298,42 @@
   "promo": [
    {
     "channel": "Instagram post",
-    "chars": 322,
+    "chars": 313,
     "hasLink": true,
     "banned": [],
     "ok": true
    },
    {
     "channel": "Instagram story",
-    "chars": 205,
+    "chars": 157,
     "hasLink": true,
     "banned": [],
     "ok": true
    },
    {
     "channel": "Facebook event update",
-    "chars": 362,
+    "chars": 343,
     "hasLink": true,
     "banned": [],
     "ok": true
    },
    {
     "channel": "Email newsletter",
-    "chars": 466,
+    "chars": 355,
     "hasLink": true,
     "banned": [],
     "ok": true
    },
    {
     "channel": "Student union post",
-    "chars": 291,
+    "chars": 319,
     "hasLink": true,
     "banned": [],
     "ok": true
    },
    {
     "channel": "SMS reminder",
-    "chars": 173,
+    "chars": 156,
     "hasLink": true,
     "banned": [],
     "ok": true
@@ -419,73 +341,67 @@
   ],
   "sponsor": {
    "flag": false
-  },
-  "venue": {
-   "ok": true,
-   "errs": [],
-   "lastMusic": "02:45",
-   "flag": false
   }
  },
  "ledger": [
   {
-   "ts": "2026-12-09 22:23:26",
+   "ts": "2026-12-11 00:15:09",
    "agent": "Box Office Analyst",
-   "task": "Ticket sales report: 590/600 sold, sell-out forecast 9 Dec",
-   "status": "Completed",
+   "task": "Ticket sales report: 600/600 sold, sell-out forecast 9 Dec",
+   "status": "Completed - needs review",
    "id": "ticket"
   },
   {
-   "ts": "2026-12-09 22:23:33",
+   "ts": "2026-12-11 00:15:50",
    "agent": "Artist Liaison",
    "task": "Booking check: 4 acts, 6 issues found",
-   "status": "Completed",
+   "status": "Completed - needs review",
    "id": "booking"
   },
   {
-   "ts": "2026-12-09 22:23:35",
+   "ts": "2026-12-11 00:16:19",
    "agent": "Promo Writer",
    "task": "Wrote 6 promo drafts; code check: 0 flagged",
-   "status": "Completed",
+   "status": "Redo requested",
    "id": "promo"
   },
   {
-   "ts": "2026-12-09 22:23:37",
+   "ts": "2026-12-11 00:17:06",
    "agent": "Sponsorship Lead",
    "task": "Cleaned 8 sponsor leads (2 dropped), scored 5, drafted 1 pitch",
    "status": "Completed",
    "id": "sponsor"
   },
   {
-   "ts": "2026-12-09 22:23:40",
+   "ts": "2026-12-11 00:19:27",
    "agent": "Venue & Logistics Planner",
-   "task": "Built run-of-show, music ends 02:45; code check passed",
-   "status": "Completed",
+   "task": "Built run-of-show, music ends ?; code check failed",
+   "status": "Failed",
    "id": "venue"
   },
   {
-   "ts": "2026-12-09 22:23:41",
+   "ts": "2026-12-11 00:20:23",
    "agent": "Crowd Safety Planner",
    "task": "Safety plan: 8 guards needed (6 booked), entry wait 45→10 min with 3 lanes",
    "status": "Completed",
    "id": "safety"
   },
   {
-   "ts": "2026-12-09 22:23:47",
+   "ts": "2026-12-11 00:21:47",
    "agent": "Budget Controller",
    "task": "Budget: costs €15,450, break-even reached",
    "status": "Completed",
    "id": "budget"
   },
   {
-   "ts": "2026-12-09 22:23:55",
+   "ts": "2026-12-11 00:22:34",
    "agent": "Event Producer",
-   "task": "Reviewed 7 outputs, 0 flagged for review",
+   "task": "Reviewed 7 outputs, 4 flagged for review",
    "status": "Completed",
    "id": "pm"
   },
   {
-   "ts": "2026-12-09 22:23:58",
+   "ts": "2026-12-11 00:22:38",
    "agent": "Event Producer",
    "task": "Producer's brief emailed to the owner",
    "status": "Sent",
@@ -493,7 +409,7 @@
   }
  ],
  "brief": {
-  "subject": "Northern Lights Night · Producer's brief · Wed 9 Dec",
-  "text": "Good morning Aaron,\n\nAll agents are aligned with our core event parameters and ready for final execution.\n\nSold: 590 of 600 · Tickets: €18,073 · Sell-out forecast: 9 Dec · Break-even: reached · 10 days to go\n\nHOW TODAY'S FINDINGS CONNECT\n- Booking agent schedule fixes align with venue run of show to respect the 02:45 music cutoff\n- Safety agent guard additions match the budget agent provisions for safety fixes\n- Ticket sales pace supports the budget and promo projections for a sell-out\n\nWHAT NEEDS DOING\n- 2026-12-11: Secure overdue contract from Mira Vale and technical riders from Mira Vale and Lina K (Artist Liaison)\n- 2026-12-12: Book the two remaining security guards and finalize entry lane setup (Venue & Logistics Planner)\n- 2026-12-11: Book Berlin flight for DJ Kalns (Artist Liaison)\n\nRISKS\n- Mira Vale contract remains unsigned and technical riders are still missing from Mira Vale and Lina K\n- Two security guards still need to be booked to meet the requirement of eight total guards\n\nDashboard: https://aaronsebast.github.io/aaron-event-agency/dashboard.html\n\nYour Event Producer"
+  "subject": "Northern Lights Night · Producer's brief · Fri 11 Dec",
+  "text": "Good morning Aaron,\n\nThe event is fully sold out and financially secure, but promo messaging, artist schedules, and entrance staffing need quick adjustments.\n\nSold: 600 of 600 · Tickets: €18,393 · Sell-out forecast: 9 Dec · Break-even: reached · 8 days to go\n\nHOW TODAY'S FINDINGS CONNECT\n- Safety staffing additions for two guards and a third lane are already incorporated into the updated budget costs.\n- Promo copy continues selling tickets, which contradicts the confirmed sell-out recorded by ticketing.\n- Booking schedule overruns past the 02:45 music curfew directly affect venue and security staffing hours.\n\nWHAT NEEDS DOING\n- 2026-12-12: Rewrite all public copy to announce a sell-out and share door times instead of ticket links. (promo)\n- 2026-12-12: Adjust set times to resolve artist overlap and enforce the 02:45 music curfew. (booking)\n- 2026-12-13: Secure Mira Vale contract, collect missing riders, and book travel for DJ Kalns. (booking)\n- 2026-12-14: Confirm bookings for two additional guards and prepare a third check-in lane. (safety)\n- 2026-12-12: Request the missing operational checklist from the venue manager. (Producer)\n\nRISKS\n- Guests face up to 45 minutes of winter queue time if we do not add a third entry lane.\n- DJ Kalns playing past 02:45 risks curfew fines and venue overtime charges.\n- Unsigned contracts and missing riders for Mira Vale and Lina K threaten set production.\n\nHELD BACK FOR YOUR REVIEW\n- Box Office Analyst: Sales figures match our data exactly, but the update cuts off mid-sentence.\n- Artist Liaison: It correctly identifies the schedule overlap and curfew breach, though the text ends abruptly.\n- Promo Writer: All copy promotes ticket purchases even though the event is completely sold out.\n- Venue & Logistics Planner: The venue agent did not submit a report for this review.\n\nDashboard: https://aaronsebast.github.io/aaron-event-agency/dashboard.html\n\nYour Event Producer"
  }
 }
